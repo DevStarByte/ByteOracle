@@ -13,13 +13,16 @@
     <Style Selector="Grid.row">
       <Setter Property="Margin" Value="18,14" />
     </Style>
+    <Style Selector="TextBlock.rowTitle">
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
   </UserControl.Styles>
   <ScrollViewer>
-    <StackPanel Margin="28,24,28,28" Spacing="20" MaxWidth="860" HorizontalAlignment="Left">
-      <TextBlock Classes="title" Text="{l:Tr Settings.Title}" />
+    <StackPanel Margin="28,22,28,28" Spacing="16" MaxWidth="880" HorizontalAlignment="Left">
+      <TextBlock Classes="title" Text="{l:Tr Settings.Title}" Margin="0,0,0,2" />
 
       <!-- General -->
-      <Border Classes="panel">
+      <c:CyberPanel Cut="10">
         <StackPanel>
           <Border Classes="panelHeader">
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -29,7 +32,7 @@
           </Border>
           <Grid Classes="row" ColumnDefinitions="*,220">
             <StackPanel Spacing="2">
-              <TextBlock Text="{l:Tr Settings.Language}" FontWeight="Medium" />
+              <TextBlock Classes="rowTitle" Text="{l:Tr Settings.Language}" />
               <TextBlock Classes="muted small" Text="{l:Tr Settings.LanguageHint}" />
             </StackPanel>
             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
@@ -38,11 +41,19 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
           </Grid>
+          <Border Classes="hairline" />
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="rowTitle" Text="{l:Tr Settings.ReduceMotion}" />
+              <TextBlock Classes="muted small" Text="{l:Tr Settings.ReduceMotionHint}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}" />
+          </Grid>
         </StackPanel>
-      </Border>
+      </c:CyberPanel>
 
       <!-- Security -->
-      <Border Classes="panel">
+      <c:CyberPanel Cut="10">
         <StackPanel>
           <Border Classes="panelHeader">
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -52,7 +63,7 @@
           </Border>
           <Grid Classes="row" ColumnDefinitions="*,220">
             <StackPanel Spacing="2">
-              <TextBlock Text="{l:Tr Settings.AutoLock}" FontWeight="Medium" />
+              <TextBlock Classes="rowTitle" Text="{l:Tr Settings.AutoLock}" />
               <TextBlock Classes="muted small" Text="{l:Tr Settings.AutoLockHint}" />
             </StackPanel>
             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding AutoLockOptions}" SelectedItem="{Binding SelectedAutoLock}">
@@ -63,7 +74,7 @@
           </Grid>
           <Border Classes="hairline" />
           <StackPanel Margin="18,14,18,18" Spacing="12">
-            <TextBlock Text="{l:Tr Settings.ChangePassword}" FontWeight="Medium" />
+            <TextBlock Classes="rowTitle" Text="{l:Tr Settings.ChangePassword}" />
             <Grid ColumnDefinitions="*,12,*,12,*">
               <StackPanel>
                 <TextBlock Classes="label" Text="{l:Tr Settings.CurrentPassword}" />
@@ -85,10 +96,10 @@
             </Grid>
           </StackPanel>
         </StackPanel>
-      </Border>
+      </c:CyberPanel>
 
       <!-- Vault -->
-      <Border Classes="panel">
+      <c:CyberPanel Cut="10">
         <StackPanel>
           <Border Classes="panelHeader">
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -96,29 +107,29 @@
               <TextBlock Classes="heading" Text="{l:Tr Settings.Vault}" />
             </StackPanel>
           </Border>
-          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" Margin="18,12">
-            <TextBlock Classes="muted small" Text="{l:Tr Settings.VaultName}" Margin="0,5" />
-            <TextBlock Grid.Column="1" Text="{Binding VaultName}" Margin="0,5" />
-            <TextBlock Grid.Row="1" Classes="muted small" Text="{l:Tr Settings.VaultId}" Margin="0,5" />
-            <SelectableTextBlock Grid.Row="1" Grid.Column="1" FontFamily="{StaticResource MonoFont}" FontSize="12" Text="{Binding VaultId}" Margin="0,5" />
-            <TextBlock Grid.Row="2" Classes="muted small" Text="{l:Tr Settings.VaultPath}" Margin="0,5" />
-            <SelectableTextBlock Grid.Row="2" Grid.Column="1" FontFamily="{StaticResource MonoFont}" FontSize="12" Text="{Binding VaultPath}" Margin="0,5" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto" Margin="18,12">
+            <TextBlock Classes="small subtitle" Text="{l:Tr Settings.VaultName}" Margin="0,6" />
+            <TextBlock Grid.Column="1" Text="{Binding VaultName}" Margin="0,6" />
+            <TextBlock Grid.Row="1" Classes="small subtitle" Text="{l:Tr Settings.VaultId}" Margin="0,6" />
+            <SelectableTextBlock Grid.Row="1" Grid.Column="1" FontFamily="{StaticResource MonoFont}" FontSize="12" Text="{Binding VaultId}" Margin="0,6" />
+            <TextBlock Grid.Row="2" Classes="small subtitle" Text="{l:Tr Settings.VaultPath}" Margin="0,6" />
+            <SelectableTextBlock Grid.Row="2" Grid.Column="1" FontFamily="{StaticResource MonoFont}" FontSize="12" Text="{Binding VaultPath}" Margin="0,6" TextWrapping="Wrap" />
           </Grid>
         </StackPanel>
-      </Border>
+      </c:CyberPanel>
 
       <!-- About -->
-      <Border Classes="panel" Padding="18,14">
+      <c:CyberPanel Cut="10" Padding="18,14">
         <Grid ColumnDefinitions="Auto,*">
-          <c:LogoMark Width="26" Height="26" Margin="0,0,14,0" />
-          <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="ByteOracle" FontWeight="SemiBold" />
-            <TextBlock Classes="mono muted">
-              <Run Text="{Binding VersionLabel}" /><Run Text="  ·  DevStarByte" />
+          <c:LogoMark Width="28" Height="28" Margin="0,0,14,0" />
+          <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center">
+            <TextBlock Text="BYTEORACLE" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="16" LetterSpacing="3" />
+            <TextBlock Classes="meta">
+              <Run Text="{Binding VersionLabel}" /><Run Text="   DevStarByte" />
             </TextBlock>
           </StackPanel>
         </Grid>
-      </Border>
+      </c:CyberPanel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

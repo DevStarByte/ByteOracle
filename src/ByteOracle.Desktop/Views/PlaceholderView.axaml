@@ -5,19 +5,22 @@
              xmlns:l="using:ByteOracle.Desktop.Localization"
              x:Class="ByteOracle.Desktop.Views.PlaceholderView"
              x:DataType="vm:PlaceholderPageViewModel">
-  <Grid RowDefinitions="Auto,*" Margin="28,24">
+  <Grid RowDefinitions="Auto,*" Margin="28,22,28,28">
     <TextBlock Classes="title" Text="{Binding Title}" />
-    <Border Grid.Row="1" Classes="panel" Margin="0,20,0,0" Background="{StaticResource GridPattern}">
-      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" MaxWidth="420">
-        <Border Width="52" Height="52" CornerRadius="12" Background="{StaticResource BgRaised}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" HorizontalAlignment="Center">
-          <c:Icon Kind="{Binding Icon}" Size="22" Foreground="{StaticResource Accent}" />
-        </Border>
-        <TextBlock Text="{Binding Description}" TextAlignment="Center" TextWrapping="Wrap" Classes="subtitle" FontSize="14" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-          <Border Classes="kbd"><TextBlock Text="{Binding PhaseLabel}" /></Border>
-          <TextBlock Classes="muted small" Text="{l:Tr Common.ComingSoon}" VerticalAlignment="Center" />
+    <c:CyberPanel Grid.Row="1" Margin="0,18,0,0" Cut="16">
+      <Panel>
+        <Border Background="{StaticResource GridPattern}" />
+        <Border Background="{StaticResource GridPatternMajor}" />
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16" MaxWidth="440">
+          <Panel Width="72" Height="72" HorizontalAlignment="Center">
+            <Path Data="M0,12 L12,0 L72,0 L72,60 L60,72 L0,72 Z" Stroke="{StaticResource BorderStrong}" StrokeThickness="1" Fill="{StaticResource BgRaised}" />
+            <c:Icon Kind="{Binding Icon}" Size="26" Foreground="{StaticResource Accent}" />
+          </Panel>
+          <TextBlock Classes="heading" HorizontalAlignment="Center" Text="{l:Tr Placeholder.Offline}" />
+          <TextBlock Text="{Binding Description}" TextAlignment="Center" TextWrapping="Wrap" Classes="subtitle" />
+          <Border Classes="chip" HorizontalAlignment="Center"><TextBlock Text="{Binding PhaseLabel}" /></Border>
         </StackPanel>
-      </StackPanel>
-    </Border>
+      </Panel>
+    </c:CyberPanel>
   </Grid>
 </UserControl>

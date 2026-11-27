@@ -60,6 +60,35 @@ DEK (256-bit random, created once, never stored in plaintext)
 window size and the **paths and names** of recently opened vaults. Nothing else. Logs
 (`~/.local/share/ByteOracle/logs`) never contain record contents, passwords or keys.
 
+## Design system
+
+Tokens live in `src/ByteOracle.Desktop/Themes/Tokens.axaml`, control styles in `Controls.axaml`.
+
+| Role | Value | Use |
+|---|---|---|
+| Void / Hull / Hull+ | `#080B10` / `#101720` / `#16202B` | background / panels / raised surfaces |
+| Signal | `#00E5FF` | active state, focus, key data, "secure" status — used sparingly |
+| Trace | `#1677FF` | relationships, graph edges, second data series |
+| Alert | `#FF3B55` | errors and destructive actions only |
+| Entity types | `#3987E5 #D95926 #199E70 #C98500 #D55181 #0CA30C` | categorical, fixed order, validated against `#101720` (CVD ΔE ≥ 8.4, normal-vision ΔE ≥ 19.3, ≥ 3:1 contrast) |
+
+Type: **Rajdhani** for display (wordmark, titles, navigation, buttons — never below 13px), **Inter** for
+body and forms, **JetBrains Mono** only for real data (identifiers, timestamps, paths, counts).
+
+Surfaces use `CyberPanel` (chamfered corners). Corner brackets mark key panels only: the access
+terminal, the intelligence core and the command palette. Glow is limited to focus, primary-button
+hover, the logo and the active navigation marker.
+
+**Motion.** Continuous ambient motion (status beacons, caret, scan beam, intelligence core) is drawn by
+custom controls on one shared 30 fps `AmbientClock`. XAML animations tick at the display refresh rate
+(180 Hz here) and repaint the window each tick; moving to the shared clock cut idle CPU on the lock
+screen from ~19% to ~2–5% of one core. Static textured layers use `BitmapCache`. Settings → General →
+*Reduce motion* stops all ambient motion and transitions.
+
+**Data honesty.** Every number on screen is real: counts, per-day activity from the activity log,
+database size, process memory, session time and the auto-lock countdown. Pulses in the intelligence
+core travel only along connections to entity types that have records.
+
 ## Localization
 
 `src/ByteOracle.Desktop/Localization/Strings.resx` (English) and `Strings.de.resx` (German).

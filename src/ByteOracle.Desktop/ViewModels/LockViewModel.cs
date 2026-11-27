@@ -17,6 +17,9 @@ public enum LockStep
     Recover,
 }
 
+/// <summary>One line of the lock screen's start-up log. Every line states a real fact about this install.</summary>
+public sealed record BootLine(string Text, string Status, bool IsHighlight);
+
 public sealed record RecentVaultItem(string Name, string Path, DateTime LastOpenedUtc, bool Exists)
 {
     public string LastOpenedDisplay => LastOpenedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
@@ -72,12 +75,16 @@ public sealed partial class LockViewModel : ViewModelBase
     [ObservableProperty]
     private bool _recoveryKeyCopied;
 
-    public LockViewModel(IVaultService vault, AppSettings settings, IPlatformServices platform)
+    private readonly INotifier _notifier;
+
+    public LockViewModel(IVaultService vault, AppSettings settings, IPlatformServices platform, INotifier notifier)
     {
         _vault = vault;
         _settings = settings;
         _platform = platform;
+        _notifier = notifier;
         ReloadRecent();
+        _ = RunBootSequenceAsync();
         if (RecentVaults.FirstOrDefault(v => v.Exists) is { } last)
         {
             SelectedVault = last;
@@ -92,6 +99,11 @@ public sealed partial class LockViewModel : ViewModelBase
     public bool HoldOnUnlock { get; private set; }
 
     public ObservableCollection<RecentVaultItem> RecentVaults { get; } = [];
+
+    public ObservableCollection<BootLine> BootLog { get; } = [];
+
+    [ObservableProperty]
+    private bool _bootComplete;
 
     public bool HasRecentVaults => RecentVaults.Count > 0;
 
@@ -305,6 +317,7 @@ public sealed partial class LockViewModel : ViewModelBase
     {
         await _platform.CopySensitiveAsync(GeneratedRecoveryKey, TimeSpan.FromSeconds(60));
         RecoveryKeyCopied = true;
+        _notifier.Info(Loc.Get("Notify.CopiedTitle"), Loc.Get("Notify.CopiedBody"));
     }
 
     [RelayCommand(CanExecute = nameof(RecoveryKeyStored))]
@@ -349,6 +362,31 @@ public sealed partial class LockViewModel : ViewModelBase
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>Prints the start-up log line by line (instantly when motion is reduced).</summary>
+    private async Task RunBootSequenceAsync()
+    {
+        var lines = new[]
+        {
+            new BootLine("argon2id key derivation", "ready", false),
+            new BootLine("aes-256-gcm key wrapping", "ready", false),
+            new BootLine("sqlcipher 4 storage engine", "ready", false),
+            new BootLine("network access", "none", true),
+            new BootLine("known vaults", RecentVaults.Count(v => v.Exists).ToString(CultureInfo.InvariantCulture), false),
+        };
+
+        foreach (var line in lines)
+        {
+            if (!MotionPreference.Reduced)
+            {
+                await Task.Delay(140);
+            }
+
+            BootLog.Add(line);
+        }
+
+        BootComplete = true;
     }
 
     private void ReloadRecent()

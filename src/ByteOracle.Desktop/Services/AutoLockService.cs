@@ -27,6 +27,11 @@ public sealed class AutoLockService : IDisposable
     /// <summary>Minutes of inactivity before locking; 0 = disabled.</summary>
     public int TimeoutMinutes { get; private set; }
 
+    /// <summary>Time left before auto-lock, or <c>null</c> when auto-lock is off.</summary>
+    public TimeSpan? Remaining => TimeoutMinutes > 0
+        ? TimeSpan.FromMinutes(TimeoutMinutes) - (DateTime.UtcNow - _lastInputUtc)
+        : null;
+
     public void RegisterActivity() => _lastInputUtc = DateTime.UtcNow;
 
     public async Task SetTimeoutAsync(int minutes)

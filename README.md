@@ -57,5 +57,5 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for decisions and the security 
 
 ## Third-party assets
 
-- Inter (Avalonia.Fonts.Inter) and JetBrains Mono — SIL Open Font License
+- Inter (Avalonia.Fonts.Inter), JetBrains Mono and Rajdhani — SIL Open Font License
 - Lucide icons — ISC License (`src/ByteOracle.Desktop/Assets/Fonts/lucide-LICENSE.txt`)

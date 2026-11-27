@@ -13,16 +13,16 @@
   <data name="Common.Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Common.Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="Common.ComingSoon" xml:space="preserve"><value>Planned for a later phase</value></data>
-  <data name="Lock.Welcome.Title" xml:space="preserve"><value>Open an intelligence vault</value></data>
+  <data name="Lock.Welcome.Title" xml:space="preserve"><value>Choose a vault</value></data>
   <data name="Lock.Welcome.Subtitle" xml:space="preserve"><value>All data is encrypted on this device. Nothing leaves it.</value></data>
   <data name="Lock.Recent" xml:space="preserve"><value>Recent vaults</value></data>
   <data name="Lock.NoRecent" xml:space="preserve"><value>No vaults opened yet.</value></data>
   <data name="Lock.CreateVault" xml:space="preserve"><value>Create new vault</value></data>
   <data name="Lock.OpenVault" xml:space="preserve"><value>Open existing vault…</value></data>
-  <data name="Lock.Unlock.Title" xml:space="preserve"><value>Unlock vault</value></data>
+  <data name="Lock.Unlock.Title" xml:space="preserve"><value>Authenticate</value></data>
   <data name="Lock.Password" xml:space="preserve"><value>Password</value></data>
   <data name="Lock.Unlock" xml:space="preserve"><value>Unlock</value></data>
-  <data name="Lock.Unlocking" xml:space="preserve"><value>Deriving key…</value></data>
+  <data name="Lock.Unlocking" xml:space="preserve"><value>Deriving key</value></data>
   <data name="Lock.ForgotPassword" xml:space="preserve"><value>Use recovery key</value></data>
   <data name="Lock.SwitchVault" xml:space="preserve"><value>Other vault</value></data>
   <data name="Lock.Create.Title" xml:space="preserve"><value>Create vault</value></data>
@@ -60,8 +60,8 @@
   <data name="Nav.Files" xml:space="preserve"><value>Documents</value></data>
   <data name="Nav.Search" xml:space="preserve"><value>Search</value></data>
   <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Nav.Section.Intelligence" xml:space="preserve"><value>INTELLIGENCE</value></data>
-  <data name="Nav.Section.System" xml:space="preserve"><value>SYSTEM</value></data>
+  <data name="Nav.Section.Intelligence" xml:space="preserve"><value>Intelligence</value></data>
+  <data name="Nav.Section.System" xml:space="preserve"><value>System</value></data>
   <data name="Shell.SearchPlaceholder" xml:space="preserve"><value>Search or run a command…</value></data>
   <data name="Shell.Lock" xml:space="preserve"><value>Lock vault</value></data>
   <data name="Shell.Encrypted" xml:space="preserve"><value>Encrypted</value></data>
@@ -69,16 +69,16 @@
   <data name="Palette.Placeholder" xml:space="preserve"><value>Type a command…</value></data>
   <data name="Palette.GoTo" xml:space="preserve"><value>Go to {0}</value></data>
   <data name="Palette.NoResults" xml:space="preserve"><value>No matching commands</value></data>
-  <data name="Dashboard.Title" xml:space="preserve"><value>Dashboard</value></data>
-  <data name="Dashboard.Subtitle" xml:space="preserve"><value>Vault overview</value></data>
+  <data name="Dashboard.Title" xml:space="preserve"><value>Command overview</value></data>
+  <data name="Dashboard.Subtitle" xml:space="preserve"><value>Everything in this vault at a glance.</value></data>
   <data name="Dashboard.Dossiers" xml:space="preserve"><value>Dossiers</value></data>
   <data name="Dashboard.Entities" xml:space="preserve"><value>Entities</value></data>
   <data name="Dashboard.Documents" xml:space="preserve"><value>Documents</value></data>
   <data name="Dashboard.Links" xml:space="preserve"><value>Relationships</value></data>
-  <data name="Dashboard.Activity" xml:space="preserve"><value>Activity log</value></data>
+  <data name="Dashboard.Activity" xml:space="preserve"><value>Event stream</value></data>
   <data name="Dashboard.NoActivity" xml:space="preserve"><value>No activity recorded yet.</value></data>
   <data name="Dashboard.EntityTypes" xml:space="preserve"><value>Entity types</value></data>
-  <data name="Dashboard.VaultStatus" xml:space="preserve"><value>Vault status</value></data>
+  <data name="Dashboard.VaultStatus" xml:space="preserve"><value>System status</value></data>
   <data name="Dashboard.Cipher" xml:space="preserve"><value>Cipher</value></data>
   <data name="Dashboard.Created" xml:space="preserve"><value>Created</value></data>
   <data name="Dashboard.Location" xml:space="preserve"><value>Location</value></data>
@@ -127,4 +127,36 @@
   <data name="Settings.VaultPath" xml:space="preserve"><value>Folder</value></data>
   <data name="Settings.About" xml:space="preserve"><value>About</value></data>
   <data name="Settings.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Nav.Section.Analysis" xml:space="preserve"><value>Analysis</value></data>
+  <data name="Nav.Section.Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Nav.SearchHint" xml:space="preserve"><value>Search records</value></data>
+  <data name="Lock.Unlock.Prompt" xml:space="preserve"><value>Enter the master password for this vault.</value></data>
+  <data name="Lock.Boot.Title" xml:space="preserve"><value>System check</value></data>
+  <data name="Lock.Boot.Awaiting" xml:space="preserve"><value>Awaiting authentication</value></data>
+  <data name="Lock.Panel.Title" xml:space="preserve"><value>Access terminal</value></data>
+  <data name="Dashboard.Core" xml:space="preserve"><value>Intelligence core</value></data>
+  <data name="Dashboard.CoreHint" xml:space="preserve"><value>Entity types around the vault, sized by record count. Hover a node for details.</value></data>
+  <data name="Dashboard.ActivityChart" xml:space="preserve"><value>Vault activity, last 14 days</value></data>
+  <data name="Dashboard.ActivityTotal" xml:space="preserve"><value>{0} events</value></data>
+  <data name="Dashboard.Kdf" xml:space="preserve"><value>Key derivation</value></data>
+  <data name="Dashboard.DatabaseSize" xml:space="preserve"><value>Database size</value></data>
+  <data name="Dashboard.LastUnlock" xml:space="preserve"><value>Last unlock</value></data>
+  <data name="Dashboard.Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Dashboard.NetworkOffline" xml:space="preserve"><value>No connections</value></data>
+  <data name="Dashboard.RecordsUnit" xml:space="preserve"><value>records</value></data>
+  <data name="Dashboard.EventsUnit" xml:space="preserve"><value>events</value></data>
+  <data name="Dashboard.Secure" xml:space="preserve"><value>SECURE</value></data>
+  <data name="Shell.Session" xml:space="preserve"><value>Session</value></data>
+  <data name="Shell.AutoLock" xml:space="preserve"><value>Auto-lock</value></data>
+  <data name="Shell.Memory" xml:space="preserve"><value>Memory</value></data>
+  <data name="Shell.Node" xml:space="preserve"><value>Vault</value></data>
+  <data name="Placeholder.Offline" xml:space="preserve"><value>Module not deployed yet</value></data>
+  <data name="Settings.ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="Settings.ReduceMotionHint" xml:space="preserve"><value>Stops animated scans, pulses and transitions.</value></data>
+  <data name="Notify.UnlockedTitle" xml:space="preserve"><value>Vault unlocked</value></data>
+  <data name="Notify.CopiedTitle" xml:space="preserve"><value>Recovery key copied</value></data>
+  <data name="Notify.CopiedBody" xml:space="preserve"><value>The clipboard is cleared again in 60 seconds.</value></data>
+  <data name="Notify.PasswordChangedBody" xml:space="preserve"><value>Use the new password next time you unlock.</value></data>
+  <data name="Dashboard.ActivityTotalOne" xml:space="preserve"><value>{0} event</value></data>
+  <data name="Dashboard.EventsUnitOne" xml:space="preserve"><value>event</value></data>
 </root>

@@ -1,5 +1,6 @@
 using Avalonia.Threading;
 using ByteOracle.Application.Vault;
+using ByteOracle.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,15 +11,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _services;
     private readonly IVaultService _vault;
+    private readonly INotifier _notifier;
     private bool _disposed;
 
     [ObservableProperty]
     private ViewModelBase _content;
 
-    public MainWindowViewModel(IServiceProvider services, IVaultService vault)
+    public MainWindowViewModel(IServiceProvider services, IVaultService vault, INotifier notifier)
     {
         _services = services;
         _vault = vault;
+        _notifier = notifier;
         _content = CreateLock();
         _vault.StateChanged += OnVaultStateChangedAnyThread;
     }
@@ -69,5 +72,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var shell = _services.GetRequiredService<ShellViewModel>();
         Content = shell;
         _ = shell.InitializeAsync();
+        _notifier.Info(Localization.Loc.Get("Notify.UnlockedTitle"), _vault.Current?.Name ?? string.Empty);
     }
 }

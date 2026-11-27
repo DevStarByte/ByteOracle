@@ -3,26 +3,46 @@ using System.Globalization;
 using Avalonia.Media;
 using ByteOracle.Application.Dashboard;
 using ByteOracle.Application.Vault;
+using ByteOracle.Desktop.Controls;
 using ByteOracle.Desktop.Localization;
+using ByteOracle.Domain.Activity;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ByteOracle.Desktop.ViewModels;
 
 public sealed record StatTile(string Label, string Icon, int Value)
 {
-    public string Overline => Label.ToUpper(Loc.Instance.Culture);
-
     public string ValueDisplay => Value.ToString("N0", CultureInfo.CurrentCulture);
 }
 
-public sealed record ActivityRow(string Time, string Date, string Action, string Subject, string Icon);
+/// <summary>One row of the event stream. <see cref="Tone"/> marks security events in signal color.</summary>
+public sealed record ActivityRow(string Time, string Date, string Action, string Subject, string Icon, IBrush Tone);
 
 public sealed record TypeRow(string Label, string Icon, IBrush Color, int Count);
 
+public sealed record StatusRow(string Label, string Value);
+
 public sealed partial class DashboardViewModel(IDashboardQueries queries, IVaultService vault) : PageViewModel
 {
+    private static readonly IBrush SignalTone = new SolidColorBrush(Color.Parse("#00E5FF"));
+    private static readonly IBrush NeutralTone = new SolidColorBrush(Color.Parse("#5F6F82"));
+    private static readonly IBrush TraceTone = new SolidColorBrush(Color.Parse("#1677FF"));
+    private static readonly IBrush AlertTone = new SolidColorBrush(Color.Parse("#FF3B55"));
+
     [ObservableProperty]
     private bool _isLoading;
+
+    [ObservableProperty]
+    private IReadOnlyList<ActivityBar> _activityBars = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<CoreTypeNode> _coreTypes = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<CoreSatellite> _coreSatellites = [];
+
+    [ObservableProperty]
+    private int _activityTotal;
 
     public ObservableCollection<StatTile> Stats { get; } = [];
 
@@ -30,15 +50,21 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
 
     public ObservableCollection<TypeRow> EntityTypes { get; } = [];
 
+    public ObservableCollection<StatusRow> Status { get; } = [];
+
     public bool HasActivity => Activity.Count > 0;
 
     public string VaultName => vault.Current?.Name ?? string.Empty;
 
-    public string VaultId => vault.Current?.VaultId.ToString("D").ToUpperInvariant() ?? string.Empty;
+    public string VaultShortId => vault.Current?.VaultId.ToString("N")[..8].ToUpperInvariant() ?? string.Empty;
 
-    public string VaultPath => vault.Current?.FolderPath ?? string.Empty;
+    public string RecordsUnit => Loc.Get("Dashboard.RecordsUnit");
 
-    public string VaultCreated => vault.Current?.CreatedAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty;
+    public string EventsUnit => Loc.Get("Dashboard.EventsUnit");
+
+    public string EventsUnitSingular => Loc.Get("Dashboard.EventsUnitOne");
+
+    public string ActivityTotalLabel => Loc.Format(ActivityTotal == 1 ? "Dashboard.ActivityTotalOne" : "Dashboard.ActivityTotal", ActivityTotal);
 
     public override async Task ActivateAsync()
     {
@@ -58,25 +84,43 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
                 var local = item.OccurredAtUtc.ToLocalTime();
                 Activity.Add(new ActivityRow(
                     local.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
-                    local.ToString("d", CultureInfo.CurrentCulture),
+                    local.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                     Loc.Get($"Activity.{item.Action}"),
                     item.ObjectTitle ?? string.Empty,
-                    IconFor(item.Action)));
+                    IconFor(item.Action),
+                    ToneFor(item.Action)));
             }
 
             EntityTypes.Clear();
+            var nodes = new List<CoreTypeNode>();
             foreach (var type in snapshot.EntityTypes)
             {
-                var label = Loc.Instance[$"EntityType.{type.Key}"];
-                EntityTypes.Add(new TypeRow(
-                    label.StartsWith('[') ? type.Label : label,
-                    type.Icon,
-                    new SolidColorBrush(Color.Parse(type.Color)),
-                    type.Count));
+                var label = TypeLabel(type.Key, type.Label);
+                var color = Color.Parse(type.Color);
+                EntityTypes.Add(new TypeRow(label, type.Icon, new SolidColorBrush(color), type.Count));
+                nodes.Add(new CoreTypeNode(type.Key, label, color, type.Count));
             }
 
+            CoreTypes = nodes;
+            CoreSatellites = snapshot.CoreEntities.Select(e => new CoreSatellite(e.TypeKey)).ToList();
+            ActivityBars = snapshot.ActivityByDay.Select(d => new ActivityBar(d.Day, d.Count)).ToList();
+            ActivityTotal = snapshot.ActivityByDay.Sum(d => d.Count);
+
+            Status.Clear();
+            Status.Add(new StatusRow(Loc.Get("Dashboard.Cipher"), "SQLCipher 4 · AES-256"));
+            Status.Add(new StatusRow(Loc.Get("Dashboard.Kdf"), "Argon2id"));
+            Status.Add(new StatusRow(Loc.Get("Dashboard.DatabaseSize"), FormatBytes(snapshot.DatabaseBytes)));
+            Status.Add(new StatusRow(
+                Loc.Get("Dashboard.LastUnlock"),
+                snapshot.LastUnlockedUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "—"));
+            Status.Add(new StatusRow(Loc.Get("Dashboard.Created"), vault.Current?.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "—"));
+            Status.Add(new StatusRow(Loc.Get("Dashboard.Network"), Loc.Get("Dashboard.NetworkOffline")));
+
             OnPropertyChanged(nameof(HasActivity));
-            OnPropertyChanged(nameof(VaultCreated));
+            OnPropertyChanged(nameof(RecordsUnit));
+            OnPropertyChanged(nameof(EventsUnit));
+            OnPropertyChanged(nameof(EventsUnitSingular));
+            OnPropertyChanged(nameof(ActivityTotalLabel));
         }
         finally
         {
@@ -84,14 +128,36 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
         }
     }
 
-    private static string IconFor(Domain.Activity.ActivityAction action) => action switch
+    internal static string FormatBytes(long bytes) => bytes switch
     {
-        Domain.Activity.ActivityAction.VaultCreated => "shield-check",
-        Domain.Activity.ActivityAction.VaultUnlocked => "unlock",
-        Domain.Activity.ActivityAction.VaultLocked => "lock",
-        Domain.Activity.ActivityAction.PasswordChanged => "key-round",
-        Domain.Activity.ActivityAction.Linked or Domain.Activity.ActivityAction.Unlinked => "share-2",
-        Domain.Activity.ActivityAction.FileAttached => "file-text",
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => string.Create(CultureInfo.InvariantCulture, $"{bytes / 1024.0:F1} KB"),
+        _ => string.Create(CultureInfo.InvariantCulture, $"{bytes / (1024.0 * 1024):F1} MB"),
+    };
+
+    private static string TypeLabel(string key, string fallback)
+    {
+        var label = Loc.Instance[$"EntityType.{key}"];
+        return label.StartsWith('[') ? fallback : label;
+    }
+
+    private static string IconFor(ActivityAction action) => action switch
+    {
+        ActivityAction.VaultCreated => "shield-check",
+        ActivityAction.VaultUnlocked => "unlock",
+        ActivityAction.VaultLocked => "lock",
+        ActivityAction.PasswordChanged => "key-round",
+        ActivityAction.Linked or ActivityAction.Unlinked => "share-2",
+        ActivityAction.FileAttached => "file-text",
+        ActivityAction.Deleted => "x",
         _ => "activity",
+    };
+
+    private static IBrush ToneFor(ActivityAction action) => action switch
+    {
+        ActivityAction.VaultCreated or ActivityAction.VaultUnlocked or ActivityAction.PasswordChanged => SignalTone,
+        ActivityAction.Linked or ActivityAction.Unlinked => TraceTone,
+        ActivityAction.Deleted => AlertTone,
+        _ => NeutralTone,
     };
 }

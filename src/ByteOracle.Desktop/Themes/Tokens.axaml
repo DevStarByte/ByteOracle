@@ -1,40 +1,48 @@
 <!--
-  ByteOracle design tokens. Every color, size and font used by views comes from here.
-  Palette: near-black layered surfaces, hairline borders, one cyan accent, violet reserved for links/graph.
+  ByteOracle design tokens (cyber-intelligence theme). Every color, size and font used by views comes from here.
+
+  Color roles
+    Void #080B10 ....... window background
+    Hull #101720 ....... panels; Hull+ #16202B raised surfaces, popups
+    Signal #00E5FF ..... primary: active states, key data, focus. Used sparingly.
+    Trace  #1677FF ..... secondary: relationships, graph edges, second data series
+    Alert  #FF3B55 ..... errors and destructive actions only
+    Frost / Steel / Slate  text: primary / secondary / muted
+  There is deliberately no green: "secure" and "OK" states use Signal.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Surfaces (darkest to lightest) -->
-  <Color x:Key="BgBaseColor">#090B0E</Color>
-  <Color x:Key="BgSidebarColor">#0C0F13</Color>
-  <Color x:Key="BgPanelColor">#10141A</Color>
-  <Color x:Key="BgRaisedColor">#151A21</Color>
-  <Color x:Key="BgHoverColor">#1A2029</Color>
-  <Color x:Key="BgInputColor">#0D1116</Color>
-  <Color x:Key="BgSelectedColor">#132633</Color>
+  <!-- Surfaces -->
+  <Color x:Key="BgBaseColor">#080B10</Color>
+  <Color x:Key="BgSidebarColor">#0A0E14</Color>
+  <Color x:Key="BgPanelColor">#101720</Color>
+  <Color x:Key="BgRaisedColor">#16202B</Color>
+  <Color x:Key="BgHoverColor">#18242F</Color>
+  <Color x:Key="BgInputColor">#0B1016</Color>
+  <Color x:Key="BgSelectedColor">#0B2530</Color>
 
   <!-- Lines -->
-  <Color x:Key="BorderSubtleColor">#1A2029</Color>
-  <Color x:Key="BorderDefaultColor">#232B36</Color>
-  <Color x:Key="BorderStrongColor">#323C4A</Color>
+  <Color x:Key="BorderSubtleColor">#151F2A</Color>
+  <Color x:Key="BorderDefaultColor">#1E2B39</Color>
+  <Color x:Key="BorderStrongColor">#2A3B4F</Color>
 
   <!-- Text -->
-  <Color x:Key="TextPrimaryColor">#E4E9F0</Color>
-  <Color x:Key="TextSecondaryColor">#A1ACBA</Color>
-  <Color x:Key="TextMutedColor">#6A7584</Color>
-  <Color x:Key="TextFaintColor">#465061</Color>
+  <Color x:Key="TextPrimaryColor">#E6EEF5</Color>
+  <Color x:Key="TextSecondaryColor">#8A9AAB</Color>
+  <Color x:Key="TextMutedColor">#5F6F82</Color>
+  <Color x:Key="TextFaintColor">#3A4859</Color>
 
-  <!-- Accents & signals -->
-  <Color x:Key="AccentColor">#3FB8D4</Color>
-  <Color x:Key="AccentHoverColor">#5CC9E2</Color>
-  <Color x:Key="AccentPressedColor">#2C9BB6</Color>
-  <Color x:Key="AccentMutedColor">#1F3FB8D4</Color>
-  <Color x:Key="AccentForegroundColor">#061217</Color>
-  <Color x:Key="VioletColor">#8C7AE6</Color>
-  <Color x:Key="DangerColor">#E5484D</Color>
-  <Color x:Key="DangerMutedColor">#22E5484D</Color>
-  <Color x:Key="WarningColor">#D4A35F</Color>
-  <Color x:Key="SuccessColor">#4FB87A</Color>
+  <!-- Signals -->
+  <Color x:Key="AccentColor">#00E5FF</Color>
+  <Color x:Key="AccentHoverColor">#5FF0FF</Color>
+  <Color x:Key="AccentPressedColor">#00B8CF</Color>
+  <Color x:Key="AccentMutedColor">#1400E5FF</Color>
+  <Color x:Key="AccentGlowColor">#7700E5FF</Color>
+  <Color x:Key="AccentForegroundColor">#00161A</Color>
+  <Color x:Key="AccentBlueColor">#1677FF</Color>
+  <Color x:Key="DangerColor">#FF3B55</Color>
+  <Color x:Key="DangerMutedColor">#1FFF3B55</Color>
+  <Color x:Key="WarningColor">#F5A524</Color>
 
   <SolidColorBrush x:Key="BgBase" Color="{StaticResource BgBaseColor}" />
   <SolidColorBrush x:Key="BgSidebar" Color="{StaticResource BgSidebarColor}" />
@@ -55,36 +63,73 @@
   <SolidColorBrush x:Key="AccentPressed" Color="{StaticResource AccentPressedColor}" />
   <SolidColorBrush x:Key="AccentMuted" Color="{StaticResource AccentMutedColor}" />
   <SolidColorBrush x:Key="AccentForeground" Color="{StaticResource AccentForegroundColor}" />
-  <SolidColorBrush x:Key="Violet" Color="{StaticResource VioletColor}" />
+  <SolidColorBrush x:Key="AccentDim" Color="#4D00E5FF" />
+  <SolidColorBrush x:Key="AccentBlue" Color="{StaticResource AccentBlueColor}" />
+  <SolidColorBrush x:Key="AccentBlueMuted" Color="#1F1677FF" />
   <SolidColorBrush x:Key="Danger" Color="{StaticResource DangerColor}" />
   <SolidColorBrush x:Key="DangerMuted" Color="{StaticResource DangerMutedColor}" />
   <SolidColorBrush x:Key="Warning" Color="{StaticResource WarningColor}" />
-  <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}" />
+  <!-- Legacy alias: "success" states use Signal cyan in this theme. -->
+  <SolidColorBrush x:Key="Success" Color="{StaticResource AccentColor}" />
 
-  <!-- Typography -->
+  <!-- Glow is reserved for: focused input, primary button hover, the logo, the active nav marker. -->
+  <DropShadowEffect x:Key="GlowAccent" OffsetX="0" OffsetY="0" BlurRadius="12" Color="{StaticResource AccentGlowColor}" Opacity="1" />
+  <BoxShadows x:Key="GlowBox">0 0 14 0 #4400E5FF</BoxShadows>
+
+  <!-- Typography
+       Rajdhani: display - wordmark, page titles, section headings, navigation, buttons (>= 13px only)
+       Inter: body copy, form text, descriptions
+       JetBrains Mono: real data only - identifiers, timestamps, paths, counts, cipher names -->
+  <FontFamily x:Key="DisplayFont">avares://ByteOracle/Assets/Fonts#Rajdhani</FontFamily>
   <FontFamily x:Key="UiFont">fonts:Inter#Inter, $Default</FontFamily>
   <FontFamily x:Key="MonoFont">avares://ByteOracle/Assets/Fonts#JetBrains Mono</FontFamily>
   <FontFamily x:Key="IconFont">avares://ByteOracle/Assets/Fonts/lucide.ttf#lucide</FontFamily>
-  <x:Double x:Key="FontCaption">11</x:Double>
+  <x:Double x:Key="FontCaption">10.5</x:Double>
   <x:Double x:Key="FontSmall">12</x:Double>
   <x:Double x:Key="FontBody">13</x:Double>
   <x:Double x:Key="FontLarge">15</x:Double>
-  <x:Double x:Key="FontTitle">20</x:Double>
-  <x:Double x:Key="FontDisplay">26</x:Double>
+  <x:Double x:Key="FontHeading">16</x:Double>
+  <x:Double x:Key="FontTitle">26</x:Double>
+  <x:Double x:Key="FontDisplay">44</x:Double>
 
-  <!-- Geometry -->
-  <CornerRadius x:Key="RadiusSmall">4</CornerRadius>
-  <CornerRadius x:Key="RadiusDefault">6</CornerRadius>
-  <CornerRadius x:Key="RadiusLarge">8</CornerRadius>
+  <!-- Geometry: hard edges; chamfers come from CyberPanel -->
+  <CornerRadius x:Key="RadiusSmall">0</CornerRadius>
+  <CornerRadius x:Key="RadiusDefault">2</CornerRadius>
+  <CornerRadius x:Key="RadiusLarge">2</CornerRadius>
 
-  <!-- Subtle 24px grid used on the lock screen brand panel -->
+  <!-- 24px minor grid -->
   <DrawingBrush x:Key="GridPattern" TileMode="Tile" DestinationRect="0,0,24,24" SourceRect="0,0,24,24">
     <DrawingBrush.Drawing>
       <GeometryDrawing Geometry="M0,0 L24,0 M0,0 L0,24">
         <GeometryDrawing.Pen>
-          <Pen Brush="#0CFFFFFF" Thickness="1" />
+          <Pen Brush="#0B6FA8D3" Thickness="1" />
         </GeometryDrawing.Pen>
       </GeometryDrawing>
     </DrawingBrush.Drawing>
   </DrawingBrush>
+
+  <!-- 120px major grid with crosshair marks at intersections -->
+  <DrawingBrush x:Key="GridPatternMajor" TileMode="Tile" DestinationRect="0,0,120,120" SourceRect="0,0,120,120">
+    <DrawingBrush.Drawing>
+      <GeometryDrawing Geometry="M0,0 L6,0 M0,0 L0,6 M114,0 L120,0 M0,114 L0,120">
+        <GeometryDrawing.Pen>
+          <Pen Brush="#3300E5FF" Thickness="1" />
+        </GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+
+  <!-- CRT scanlines (lock screen hero and the Oracle Core only) -->
+  <DrawingBrush x:Key="Scanlines" TileMode="Tile" DestinationRect="0,0,4,3" SourceRect="0,0,4,3">
+    <DrawingBrush.Drawing>
+      <GeometryDrawing Brush="#1C000000" Geometry="M0,0 L4,0 L4,1 L0,1 Z" />
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+
+  <ImageBrush x:Key="Noise" Source="avares://ByteOracle/Assets/Textures/noise.png" TileMode="Tile" DestinationRect="0,0,128,128" />
+
+  <RadialGradientBrush x:Key="Vignette" GradientOrigin="50%,50%" Center="50%,50%" RadiusX="80%" RadiusY="80%">
+    <GradientStop Offset="0.5" Color="#00080B10" />
+    <GradientStop Offset="1" Color="#CC080B10" />
+  </RadialGradientBrush>
 </ResourceDictionary>

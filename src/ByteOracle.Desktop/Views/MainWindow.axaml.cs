@@ -38,7 +38,13 @@ public sealed partial class MainWindow : Window
         AddHandler(PointerMovedEvent, (_, _) => _autoLock?.RegisterActivity(), RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerPressedEvent, (_, _) => _autoLock?.RegisterActivity(), RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnGlobalKeyDown, RoutingStrategies.Tunnel);
+
+        // Continuous XAML animations are scoped under ".motion"; removing the class stops them all.
+        ApplyMotion();
+        MotionPreference.Changed += (_, _) => ApplyMotion();
     }
+
+    private void ApplyMotion() => Root.Classes.Set("motion", !MotionPreference.Reduced);
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {

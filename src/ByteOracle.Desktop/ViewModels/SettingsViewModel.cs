@@ -19,6 +19,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     private readonly IVaultService _vault;
     private readonly AppSettings _appSettings;
     private readonly AutoLockService _autoLock;
+    private readonly INotifier _notifications;
     private bool _loading;
 
     [ObservableProperty]
@@ -26,6 +27,9 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     [ObservableProperty]
     private AutoLockOption? _selectedAutoLock;
+
+    [ObservableProperty]
+    private bool _reduceMotion;
 
     [ObservableProperty]
     private string _currentPassword = string.Empty;
@@ -46,11 +50,12 @@ public sealed partial class SettingsViewModel : PageViewModel
     [NotifyCanExecuteChangedFor(nameof(ChangePasswordCommand))]
     private bool _isBusy;
 
-    public SettingsViewModel(IVaultService vault, AppSettings appSettings, AutoLockService autoLock)
+    public SettingsViewModel(IVaultService vault, AppSettings appSettings, AutoLockService autoLock, INotifier notifications)
     {
         _vault = vault;
         _appSettings = appSettings;
         _autoLock = autoLock;
+        _notifications = notifications;
     }
 
     public IReadOnlyList<LanguageOption> Languages { get; } = [new("en", "English"), new("de", "Deutsch")];
@@ -72,6 +77,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         OnPropertyChanged(nameof(AutoLockOptions));
         SelectedLanguage = Languages.First(l => l.Code == Loc.Instance.Culture.TwoLetterISOLanguageName);
         SelectedAutoLock = AutoLockOptions.FirstOrDefault(o => o.Minutes == _autoLock.TimeoutMinutes) ?? AutoLockOptions[2];
+        ReduceMotion = MotionPreference.Reduced;
         OnPropertyChanged(nameof(VersionLabel));
         _loading = false;
         return Task.CompletedTask;
@@ -86,6 +92,18 @@ public sealed partial class SettingsViewModel : PageViewModel
 
         Loc.Instance.Culture = CultureInfo.GetCultureInfo(value.Code);
         _appSettings.Data.Language = value.Code;
+        _appSettings.Save();
+    }
+
+    partial void OnReduceMotionChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        MotionPreference.Reduced = value;
+        _appSettings.Data.ReduceMotion = value;
         _appSettings.Save();
     }
 
@@ -124,6 +142,7 @@ public sealed partial class SettingsViewModel : PageViewModel
             CurrentPassword = NewPassword = ConfirmPassword = string.Empty;
             PasswordMessageIsError = false;
             PasswordMessage = Loc.Get("Settings.PasswordChanged");
+            _notifications.Success(Loc.Get("Settings.PasswordChanged"), Loc.Get("Notify.PasswordChangedBody"));
         }
         catch (InvalidCredentialsException)
         {

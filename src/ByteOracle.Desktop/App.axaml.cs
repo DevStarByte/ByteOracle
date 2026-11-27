@@ -24,11 +24,13 @@ public sealed class App : Avalonia.Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var platform = new WindowPlatformServices();
-            _services = ConfigureServices(platform);
+            var notifier = new WindowNotifier();
+            _services = ConfigureServices(platform, notifier);
 
             var settings = _services.GetRequiredService<AppSettings>();
             settings.Load();
             Loc.Instance.Culture = Loc.Resolve(settings.Data.Language);
+            MotionPreference.Reduced = settings.Data.ReduceMotion;
 
             _ = _services.GetRequiredService<AutoLockService>();
             var window = new MainWindow(settings, _services.GetRequiredService<AutoLockService>())
@@ -36,6 +38,7 @@ public sealed class App : Avalonia.Application
                 DataContext = _services.GetRequiredService<MainWindowViewModel>(),
             };
             platform.Attach(window);
+            notifier.Attach(window);
             desktop.MainWindow = window;
             desktop.ShutdownRequested += (_, _) =>
             {
@@ -48,12 +51,13 @@ public sealed class App : Avalonia.Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    internal static ServiceProvider ConfigureServices(IPlatformServices platform, Action<VaultCryptoOptions>? crypto = null)
+    internal static ServiceProvider ConfigureServices(IPlatformServices platform, INotifier notifier, Action<VaultCryptoOptions>? crypto = null)
     {
         var services = new ServiceCollection();
         services.AddLogging(builder => builder.AddSerilog(dispose: false));
         services.AddByteOracleInfrastructure(crypto);
         services.AddSingleton(platform);
+        services.AddSingleton(notifier);
         services.AddSingleton<AppSettings>();
         services.AddSingleton<AutoLockService>();
         services.AddSingleton<MainWindowViewModel>();

@@ -13,16 +13,16 @@
   <data name="Common.Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="Common.Copied" xml:space="preserve"><value>Kopiert</value></data>
   <data name="Common.ComingSoon" xml:space="preserve"><value>Für eine spätere Phase geplant</value></data>
-  <data name="Lock.Welcome.Title" xml:space="preserve"><value>Intelligence-Tresor öffnen</value></data>
+  <data name="Lock.Welcome.Title" xml:space="preserve"><value>Tresor wählen</value></data>
   <data name="Lock.Welcome.Subtitle" xml:space="preserve"><value>Alle Daten werden auf diesem Gerät verschlüsselt. Nichts verlässt es.</value></data>
   <data name="Lock.Recent" xml:space="preserve"><value>Zuletzt verwendet</value></data>
   <data name="Lock.NoRecent" xml:space="preserve"><value>Noch keine Tresore geöffnet.</value></data>
   <data name="Lock.CreateVault" xml:space="preserve"><value>Neuen Tresor anlegen</value></data>
   <data name="Lock.OpenVault" xml:space="preserve"><value>Vorhandenen Tresor öffnen…</value></data>
-  <data name="Lock.Unlock.Title" xml:space="preserve"><value>Tresor entsperren</value></data>
+  <data name="Lock.Unlock.Title" xml:space="preserve"><value>Authentifizieren</value></data>
   <data name="Lock.Password" xml:space="preserve"><value>Passwort</value></data>
   <data name="Lock.Unlock" xml:space="preserve"><value>Entsperren</value></data>
-  <data name="Lock.Unlocking" xml:space="preserve"><value>Schlüssel wird abgeleitet…</value></data>
+  <data name="Lock.Unlocking" xml:space="preserve"><value>Schlüssel wird abgeleitet</value></data>
   <data name="Lock.ForgotPassword" xml:space="preserve"><value>Wiederherstellungsschlüssel verwenden</value></data>
   <data name="Lock.SwitchVault" xml:space="preserve"><value>Anderer Tresor</value></data>
   <data name="Lock.Create.Title" xml:space="preserve"><value>Tresor anlegen</value></data>
@@ -60,8 +60,8 @@
   <data name="Nav.Files" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Nav.Search" xml:space="preserve"><value>Suche</value></data>
   <data name="Nav.Settings" xml:space="preserve"><value>Einstellungen</value></data>
-  <data name="Nav.Section.Intelligence" xml:space="preserve"><value>INTELLIGENCE</value></data>
-  <data name="Nav.Section.System" xml:space="preserve"><value>SYSTEM</value></data>
+  <data name="Nav.Section.Intelligence" xml:space="preserve"><value>Intelligence</value></data>
+  <data name="Nav.Section.System" xml:space="preserve"><value>System</value></data>
   <data name="Shell.SearchPlaceholder" xml:space="preserve"><value>Suchen oder Befehl ausführen…</value></data>
   <data name="Shell.Lock" xml:space="preserve"><value>Tresor sperren</value></data>
   <data name="Shell.Encrypted" xml:space="preserve"><value>Verschlüsselt</value></data>
@@ -69,16 +69,16 @@
   <data name="Palette.Placeholder" xml:space="preserve"><value>Befehl eingeben…</value></data>
   <data name="Palette.GoTo" xml:space="preserve"><value>Gehe zu {0}</value></data>
   <data name="Palette.NoResults" xml:space="preserve"><value>Keine passenden Befehle</value></data>
-  <data name="Dashboard.Title" xml:space="preserve"><value>Übersicht</value></data>
-  <data name="Dashboard.Subtitle" xml:space="preserve"><value>Tresorübersicht</value></data>
+  <data name="Dashboard.Title" xml:space="preserve"><value>Lageübersicht</value></data>
+  <data name="Dashboard.Subtitle" xml:space="preserve"><value>Alles in diesem Tresor auf einen Blick.</value></data>
   <data name="Dashboard.Dossiers" xml:space="preserve"><value>Dossiers</value></data>
   <data name="Dashboard.Entities" xml:space="preserve"><value>Entitäten</value></data>
   <data name="Dashboard.Documents" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Dashboard.Links" xml:space="preserve"><value>Beziehungen</value></data>
-  <data name="Dashboard.Activity" xml:space="preserve"><value>Aktivitätsprotokoll</value></data>
+  <data name="Dashboard.Activity" xml:space="preserve"><value>Ereignisprotokoll</value></data>
   <data name="Dashboard.NoActivity" xml:space="preserve"><value>Noch keine Aktivität aufgezeichnet.</value></data>
   <data name="Dashboard.EntityTypes" xml:space="preserve"><value>Entitätstypen</value></data>
-  <data name="Dashboard.VaultStatus" xml:space="preserve"><value>Tresorstatus</value></data>
+  <data name="Dashboard.VaultStatus" xml:space="preserve"><value>Systemstatus</value></data>
   <data name="Dashboard.Cipher" xml:space="preserve"><value>Verschlüsselung</value></data>
   <data name="Dashboard.Created" xml:space="preserve"><value>Angelegt</value></data>
   <data name="Dashboard.Location" xml:space="preserve"><value>Speicherort</value></data>
@@ -127,4 +127,36 @@
   <data name="Settings.VaultPath" xml:space="preserve"><value>Ordner</value></data>
   <data name="Settings.About" xml:space="preserve"><value>Über</value></data>
   <data name="Settings.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Nav.Section.Analysis" xml:space="preserve"><value>Analyse</value></data>
+  <data name="Nav.Section.Archive" xml:space="preserve"><value>Archiv</value></data>
+  <data name="Nav.SearchHint" xml:space="preserve"><value>Datensätze suchen</value></data>
+  <data name="Lock.Unlock.Prompt" xml:space="preserve"><value>Master-Passwort für diesen Tresor eingeben.</value></data>
+  <data name="Lock.Boot.Title" xml:space="preserve"><value>Systemprüfung</value></data>
+  <data name="Lock.Boot.Awaiting" xml:space="preserve"><value>Warte auf Authentifizierung</value></data>
+  <data name="Lock.Panel.Title" xml:space="preserve"><value>Zugangsterminal</value></data>
+  <data name="Dashboard.Core" xml:space="preserve"><value>Intelligence-Kern</value></data>
+  <data name="Dashboard.CoreHint" xml:space="preserve"><value>Entitätstypen um den Tresor, Größe nach Anzahl der Datensätze. Für Details auf einen Knoten zeigen.</value></data>
+  <data name="Dashboard.ActivityChart" xml:space="preserve"><value>Tresoraktivität, letzte 14 Tage</value></data>
+  <data name="Dashboard.ActivityTotal" xml:space="preserve"><value>{0} Ereignisse</value></data>
+  <data name="Dashboard.Kdf" xml:space="preserve"><value>Schlüsselableitung</value></data>
+  <data name="Dashboard.DatabaseSize" xml:space="preserve"><value>Datenbankgröße</value></data>
+  <data name="Dashboard.LastUnlock" xml:space="preserve"><value>Zuletzt entsperrt</value></data>
+  <data name="Dashboard.Network" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="Dashboard.NetworkOffline" xml:space="preserve"><value>Keine Verbindungen</value></data>
+  <data name="Dashboard.RecordsUnit" xml:space="preserve"><value>Datensätze</value></data>
+  <data name="Dashboard.EventsUnit" xml:space="preserve"><value>Ereignisse</value></data>
+  <data name="Dashboard.Secure" xml:space="preserve"><value>GESICHERT</value></data>
+  <data name="Shell.Session" xml:space="preserve"><value>Sitzung</value></data>
+  <data name="Shell.AutoLock" xml:space="preserve"><value>Auto-Sperre</value></data>
+  <data name="Shell.Memory" xml:space="preserve"><value>Speicher</value></data>
+  <data name="Shell.Node" xml:space="preserve"><value>Tresor</value></data>
+  <data name="Placeholder.Offline" xml:space="preserve"><value>Modul noch nicht verfügbar</value></data>
+  <data name="Settings.ReduceMotion" xml:space="preserve"><value>Bewegung reduzieren</value></data>
+  <data name="Settings.ReduceMotionHint" xml:space="preserve"><value>Stoppt animierte Scans, Impulse und Übergänge.</value></data>
+  <data name="Notify.UnlockedTitle" xml:space="preserve"><value>Tresor entsperrt</value></data>
+  <data name="Notify.CopiedTitle" xml:space="preserve"><value>Wiederherstellungsschlüssel kopiert</value></data>
+  <data name="Notify.CopiedBody" xml:space="preserve"><value>Die Zwischenablage wird in 60 Sekunden wieder geleert.</value></data>
+  <data name="Notify.PasswordChangedBody" xml:space="preserve"><value>Beim nächsten Entsperren das neue Passwort verwenden.</value></data>
+  <data name="Dashboard.ActivityTotalOne" xml:space="preserve"><value>{0} Ereignis</value></data>
+  <data name="Dashboard.EventsUnitOne" xml:space="preserve"><value>Ereignis</value></data>
 </root>

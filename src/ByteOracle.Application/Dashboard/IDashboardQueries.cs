@@ -6,15 +6,28 @@ public sealed record ActivityItem(DateTime OccurredAtUtc, ActivityAction Action,
 
 public sealed record EntityTypeCount(string Key, string Label, string Icon, string Color, int Count);
 
+/// <summary>Number of logged events on one local calendar day.</summary>
+public sealed record DailyActivity(DateOnly Day, int Count);
+
+/// <summary>A record shown as a satellite in the dashboard network view.</summary>
+public sealed record CoreEntity(Guid Id, string Title, string TypeKey);
+
 public sealed record DashboardSnapshot(
     int DossierCount,
     int EntityCount,
     int FileCount,
     int RelationshipCount,
     IReadOnlyList<EntityTypeCount> EntityTypes,
-    IReadOnlyList<ActivityItem> RecentActivity);
+    IReadOnlyList<ActivityItem> RecentActivity,
+    IReadOnlyList<DailyActivity> ActivityByDay,
+    IReadOnlyList<CoreEntity> CoreEntities,
+    long DatabaseBytes,
+    DateTime? LastUnlockedUtc);
 
 public interface IDashboardQueries
 {
-    Task<DashboardSnapshot> GetSnapshotAsync(int activityLimit = 25, CancellationToken cancellationToken = default);
+    /// <param name="activityLimit">Rows in the event stream.</param>
+    /// <param name="days">Length of the daily activity series, ending today (local time).</param>
+    /// <param name="cancellationToken">Cancels the query.</param>
+    Task<DashboardSnapshot> GetSnapshotAsync(int activityLimit = 25, int days = 14, CancellationToken cancellationToken = default);
 }

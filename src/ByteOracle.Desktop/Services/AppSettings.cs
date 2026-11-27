@@ -22,6 +22,8 @@ public sealed class AppSettingsData
     public double? WindowHeight { get; set; }
 
     public bool WindowMaximized { get; set; }
+
+    public bool ReduceMotion { get; set; }
 }
 
 public sealed partial class AppSettings(ILogger<AppSettings> logger)

@@ -11,7 +11,11 @@
         TransparencyLevelHint="None"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="44">
-  <Panel Background="{StaticResource BgBase}">
-    <ContentControl Content="{Binding Content}" />
+  <Panel x:Name="Root" Classes="motion" Background="{StaticResource BgBase}">
+    <TransitioningContentControl Content="{Binding Content}">
+      <TransitioningContentControl.PageTransition>
+        <CrossFade Duration="0:0:0.28" />
+      </TransitioningContentControl.PageTransition>
+    </TransitioningContentControl>
   </Panel>
 </Window>

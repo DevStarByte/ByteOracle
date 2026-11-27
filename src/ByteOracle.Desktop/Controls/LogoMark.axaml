@@ -1,14 +1,17 @@
-<!-- ByteOracle mark: a nested diamond "lens" with a focal point. Scales cleanly at any size. -->
+<!--
+  ByteOracle mark: an angular "oracle eye". Elongated hexagon lid, diamond iris, and a
+  horizontal scan line broken by the iris. Drawn on a 32x32 grid; scales cleanly.
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ByteOracle.Desktop.Controls.LogoMark"
              Width="28" Height="28">
   <Viewbox Stretch="Uniform">
     <Canvas Width="32" Height="32">
-      <Path Data="M16,1 L31,16 L16,31 L1,16 Z" Stroke="{StaticResource Accent}" StrokeThickness="1.6" StrokeJoin="Round" />
-      <Path Data="M16,7.5 L24.5,16 L16,24.5 L7.5,16 Z" Stroke="{StaticResource Accent}" StrokeThickness="1.2" StrokeJoin="Round" Opacity="0.45" />
-      <Path Data="M1,16 L7.5,16 M24.5,16 L31,16" Stroke="{StaticResource Accent}" StrokeThickness="1.2" Opacity="0.45" />
-      <Ellipse Canvas.Left="12.5" Canvas.Top="12.5" Width="7" Height="7" Fill="{StaticResource Accent}" />
+      <Path Data="M1,16 L9,6 L23,6 L31,16 L23,26 L9,26 Z" Stroke="{DynamicResource Accent}" StrokeThickness="1.8" StrokeJoin="Miter" />
+      <Path Data="M16,9.5 L22.5,16 L16,22.5 L9.5,16 Z" Fill="{DynamicResource Accent}" />
+      <Path Data="M16,13 L19,16 L16,19 L13,16 Z" Fill="{DynamicResource BgBase}" />
+      <Path Data="M-2,16 L7.5,16 M24.5,16 L34,16" Stroke="{DynamicResource AccentBlue}" StrokeThickness="1.4" />
     </Canvas>
   </Viewbox>
 </UserControl>
