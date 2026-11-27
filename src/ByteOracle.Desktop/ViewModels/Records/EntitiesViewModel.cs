@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Avalonia.Threading;
 using ByteOracle.Application.Records;
+using ByteOracle.Application.Relationships;
+using ByteOracle.Application.Search;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Desktop.Services;
 using ByteOracle.Domain.Common;
@@ -48,6 +50,9 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     private readonly EditSessions _sessions;
     private readonly DialogService _dialogs;
     private readonly INotifier _notifier;
+    private readonly IRelationshipService _relationships;
+    private readonly ISearchService _search;
+    private readonly RecordNavigator _navigator;
     private readonly DispatcherTimer _filterDebounce;
     private List<TypeChoice> _types = [];
     private bool _suppressSelection;
@@ -67,13 +72,16 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     private TypeFilter? _activeFilter;
 
-    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier)
+    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator)
     {
         _entities = entities;
         _taxonomy = taxonomy;
         _sessions = sessions;
         _dialogs = dialogs;
         _notifier = notifier;
+        _relationships = relationships;
+        _search = search;
+        _navigator = navigator;
         _filterDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
         _filterDebounce.Tick += async (_, _) =>
         {
@@ -288,6 +296,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
         var vm = new EntityDetailViewModel(detail, _entities, _types, tags);
         vm.Saved += async (_, _) => await ReloadAsync();
         Detail = vm;
+        await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships);
     }
 
     private void ClearDetail()

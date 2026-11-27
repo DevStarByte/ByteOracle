@@ -271,4 +271,25 @@
   <data name="Settings.DeleteVault" xml:space="preserve"><value>Delete this vault</value></data>
   <data name="Settings.DeleteVaultHint" xml:space="preserve"><value>Locks the vault and opens the delete screen. You confirm with the master password there.</value></data>
   <data name="Settings.DeleteVaultButton" xml:space="preserve"><value>Delete vault…</value></data>
+  <data name="Links.Title" xml:space="preserve"><value>Connections</value></data>
+  <data name="Links.Add" xml:space="preserve"><value>Add connection</value></data>
+  <data name="Links.Edit" xml:space="preserve"><value>Edit connection</value></data>
+  <data name="Links.Remove" xml:space="preserve"><value>Remove connection</value></data>
+  <data name="Links.Empty" xml:space="preserve"><value>No connections yet. Link people, organizations and dossiers to see them in the network.</value></data>
+  <data name="Links.Auto" xml:space="preserve"><value>auto</value></data>
+  <data name="Links.Relation" xml:space="preserve"><value>This record…</value></data>
+  <data name="Links.Target" xml:space="preserve"><value>…connects to</value></data>
+  <data name="Links.TargetPlaceholder" xml:space="preserve"><value>Search a record</value></data>
+  <data name="Links.Confidence" xml:space="preserve"><value>Confidence</value></data>
+  <data name="Links.From" xml:space="preserve"><value>Valid from</value></data>
+  <data name="Links.To" xml:space="preserve"><value>Valid until</value></data>
+  <data name="Links.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Links.NotePlaceholder" xml:space="preserve"><value>Source or context of this connection</value></data>
+  <data name="Links.ChooseType" xml:space="preserve"><value>Choose how the records are connected.</value></data>
+  <data name="Links.ChooseTarget" xml:space="preserve"><value>Choose the record to connect to.</value></data>
+  <data name="Links.Duplicate" xml:space="preserve"><value>These records are already connected this way.</value></data>
+  <data name="Links.BadDates" xml:space="preserve"><value>The end date is before the start date.</value></data>
+  <data name="Links.BadTarget" xml:space="preserve"><value>A record can't be connected to itself, or the other record no longer exists.</value></data>
+  <data name="Links.Added" xml:space="preserve"><value>Connection added</value></data>
+  <data name="Links.Removed" xml:space="preserve"><value>Connection removed</value></data>
 </root>

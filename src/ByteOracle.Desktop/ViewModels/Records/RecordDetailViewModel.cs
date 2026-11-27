@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia.Threading;
 using ByteOracle.Application.Records;
+using ByteOracle.Application.Relationships;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Domain.Common;
 using ByteOracle.Editor.Model;
@@ -28,6 +29,8 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
     private readonly DispatcherTimer _debounce;
     private bool _loading = true;
     private string _savedFingerprint = string.Empty;
+    private IRelationshipService? _relationships;
+    private HashSet<Guid> _syncedMentions = [];
     private bool _dirty;
     private Task _saving = Task.CompletedTask;
 
@@ -79,6 +82,9 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
         Tags.CollectionChanged += (_, _) => MarkDirty();
     }
 
+    [ObservableProperty]
+    private ConnectionsViewModel? _connections;
+
     /// <summary>Raised after a successful save so lists can refresh the row.</summary>
     public event EventHandler? Saved;
 
@@ -112,6 +118,15 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
     {
         _savedFingerprint = Fingerprint();
         _loading = false;
+    }
+
+    /// <summary>Connects the links panel and enables syncing of @-mentions into "mentioned in" links.</summary>
+    public async Task AttachConnectionsAsync(ConnectionsViewModel connections, IRelationshipService relationships)
+    {
+        _relationships = relationships;
+        _syncedMentions = EditorDocumentSerializer.GetMentions(Document).ToHashSet();
+        Connections = connections;
+        await connections.LoadAsync();
     }
 
     /// <summary>All persisted values as one comparable string.</summary>
@@ -208,6 +223,27 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void RemoveTag(string tag) => Tags.Remove(tag);
 
+    private async Task SyncMentionsAsync()
+    {
+        if (_relationships is null)
+        {
+            return;
+        }
+
+        var mentions = EditorDocumentSerializer.GetMentions(Document).ToHashSet();
+        if (mentions.SetEquals(_syncedMentions))
+        {
+            return;
+        }
+
+        await _relationships.SyncMentionsAsync(Id, mentions);
+        _syncedMentions = mentions;
+        if (Connections is { } connections)
+        {
+            await connections.ReloadAsync();
+        }
+    }
+
     private async Task SaveAndReportAsync()
     {
         try
@@ -215,6 +251,7 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
             var fingerprint = Fingerprint();
             UpdatedAtUtc = await SaveCoreAsync();
             _savedFingerprint = fingerprint;
+            await SyncMentionsAsync();
             ErrorMessage = null;
             SaveState = _dirty ? SaveState.Pending : SaveState.Saved;
             Saved?.Invoke(this, EventArgs.Empty);

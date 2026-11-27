@@ -271,4 +271,25 @@
   <data name="Settings.DeleteVault" xml:space="preserve"><value>Diesen Tresor löschen</value></data>
   <data name="Settings.DeleteVaultHint" xml:space="preserve"><value>Sperrt den Tresor und öffnet die Löschansicht. Dort wird mit dem Master-Passwort bestätigt.</value></data>
   <data name="Settings.DeleteVaultButton" xml:space="preserve"><value>Tresor löschen…</value></data>
+  <data name="Links.Title" xml:space="preserve"><value>Verbindungen</value></data>
+  <data name="Links.Add" xml:space="preserve"><value>Verbindung hinzufügen</value></data>
+  <data name="Links.Edit" xml:space="preserve"><value>Verbindung bearbeiten</value></data>
+  <data name="Links.Remove" xml:space="preserve"><value>Verbindung entfernen</value></data>
+  <data name="Links.Empty" xml:space="preserve"><value>Noch keine Verbindungen. Verknüpfen Sie Personen, Organisationen und Dossiers, um sie im Netzwerk zu sehen.</value></data>
+  <data name="Links.Auto" xml:space="preserve"><value>auto</value></data>
+  <data name="Links.Relation" xml:space="preserve"><value>Dieser Datensatz…</value></data>
+  <data name="Links.Target" xml:space="preserve"><value>…verbunden mit</value></data>
+  <data name="Links.TargetPlaceholder" xml:space="preserve"><value>Datensatz suchen</value></data>
+  <data name="Links.Confidence" xml:space="preserve"><value>Verlässlichkeit</value></data>
+  <data name="Links.From" xml:space="preserve"><value>Gültig ab</value></data>
+  <data name="Links.To" xml:space="preserve"><value>Gültig bis</value></data>
+  <data name="Links.Note" xml:space="preserve"><value>Notiz</value></data>
+  <data name="Links.NotePlaceholder" xml:space="preserve"><value>Quelle oder Kontext dieser Verbindung</value></data>
+  <data name="Links.ChooseType" xml:space="preserve"><value>Wählen Sie, wie die Datensätze verbunden sind.</value></data>
+  <data name="Links.ChooseTarget" xml:space="preserve"><value>Wählen Sie den Datensatz, mit dem verbunden werden soll.</value></data>
+  <data name="Links.Duplicate" xml:space="preserve"><value>Diese Datensätze sind bereits so verbunden.</value></data>
+  <data name="Links.BadDates" xml:space="preserve"><value>Das Enddatum liegt vor dem Startdatum.</value></data>
+  <data name="Links.BadTarget" xml:space="preserve"><value>Ein Datensatz kann nicht mit sich selbst verbunden werden, oder der andere existiert nicht mehr.</value></data>
+  <data name="Links.Added" xml:space="preserve"><value>Verbindung hinzugefügt</value></data>
+  <data name="Links.Removed" xml:space="preserve"><value>Verbindung entfernt</value></data>
 </root>

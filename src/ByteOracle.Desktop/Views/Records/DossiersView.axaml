@@ -139,7 +139,10 @@
                 <r:TagEditor Grid.Column="2" />
               </Grid>
 
-              <c:NotesEditor Grid.Row="5" Document="{Binding Document}" />
+              <Grid Grid.Row="5" ColumnDefinitions="*,14,330">
+                <c:NotesEditor Document="{Binding Document}" />
+                <r:ConnectionsPanel Grid.Column="2" DataContext="{Binding Connections}" />
+              </Grid>
 
               <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="18" Margin="0,8,0,0">
                 <TextBlock Classes="meta"><Run Text="{l:Tr Record.Created}" /><Run Text=" " /><Run Text="{Binding CreatedLabel}" /></TextBlock>

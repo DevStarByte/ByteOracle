@@ -155,7 +155,10 @@
               <TextBox Grid.Row="3" Classes="inline" Margin="0,10,0,0" Text="{Binding Summary}" PlaceholderText="{l:Tr Record.SummaryPlaceholder}"
                        AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" Foreground="{StaticResource TextSecondary}" />
               <r:TagEditor Grid.Row="4" Margin="0,12,0,10" />
-              <c:NotesEditor Grid.Row="5" Document="{Binding Document}" />
+              <Grid Grid.Row="5" ColumnDefinitions="*,14,330">
+                <c:NotesEditor Document="{Binding Document}" />
+                <r:ConnectionsPanel Grid.Column="2" DataContext="{Binding Connections}" />
+              </Grid>
               <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="18" Margin="0,8,0,0">
                 <TextBlock Classes="meta"><Run Text="{l:Tr Record.Created}" /><Run Text=" " /><Run Text="{Binding CreatedLabel}" /></TextBlock>
                 <TextBlock Classes="meta"><Run Text="{l:Tr Record.Updated}" /><Run Text=" " /><Run Text="{Binding UpdatedLabel}" /></TextBlock>

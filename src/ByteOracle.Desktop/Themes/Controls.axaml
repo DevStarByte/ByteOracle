@@ -438,6 +438,7 @@
 
   <!-- Thin "decrypting" bar shown while Argon2id derives the key -->
   <Style Selector="ProgressBar.scan">
+    <Setter Property="MinWidth" Value="0" />
     <Setter Property="MinHeight" Value="2" />
     <Setter Property="Height" Value="2" />
     <Setter Property="CornerRadius" Value="0" />

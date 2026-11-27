@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Avalonia.Threading;
 using ByteOracle.Application.Records;
+using ByteOracle.Application.Relationships;
+using ByteOracle.Application.Search;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Desktop.Services;
 using ByteOracle.Domain.Common;
@@ -40,6 +42,9 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
     private readonly EditSessions _sessions;
     private readonly DialogService _dialogs;
     private readonly INotifier _notifier;
+    private readonly IRelationshipService _relationships;
+    private readonly ISearchService _search;
+    private readonly RecordNavigator _navigator;
     private readonly DispatcherTimer _filterDebounce;
     private bool _suppressSelection;
     private bool _quiet;
@@ -62,13 +67,16 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     private bool _isLoading;
 
-    public DossiersViewModel(IDossierService dossiers, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier)
+    public DossiersViewModel(IDossierService dossiers, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator)
     {
         _dossiers = dossiers;
         _taxonomy = taxonomy;
         _sessions = sessions;
         _dialogs = dialogs;
         _notifier = notifier;
+        _relationships = relationships;
+        _search = search;
+        _navigator = navigator;
         _filterDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
         _filterDebounce.Tick += async (_, _) =>
         {
@@ -259,6 +267,7 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
         var vm = new DossierDetailViewModel(detail, _dossiers, _taxonomy, categories, tags);
         vm.Saved += async (_, _) => await RefreshRowAsync(vm.Id);
         Detail = vm;
+        await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships);
     }
 
     private async Task RefreshRowAsync(Guid id)
