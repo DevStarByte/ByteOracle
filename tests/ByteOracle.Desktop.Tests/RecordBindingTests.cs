@@ -77,7 +77,7 @@ public sealed class RecordBindingTests
 
     private sealed class NullPlatform : IPlatformServices
     {
-        public Task<string?> PickFolderAsync(string title) => Task.FromResult<string?>(null);
+        public Task<string?> PickFolderAsync(string title, string? startFolder = null) => Task.FromResult<string?>(null);
 
         public Task CopySensitiveAsync(string text, TimeSpan clearAfter) => Task.CompletedTask;
     }

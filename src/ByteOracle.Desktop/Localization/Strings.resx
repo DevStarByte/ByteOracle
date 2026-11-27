@@ -253,4 +253,22 @@
   <data name="Time.MinutesAgo" xml:space="preserve"><value>{0} min ago</value></data>
   <data name="Time.HoursAgo" xml:space="preserve"><value>{0} h ago</value></data>
   <data name="Time.Yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="Lock.VaultActions" xml:space="preserve"><value>Vault actions</value></data>
+  <data name="Lock.RemoveFromList" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="Lock.DeleteVault" xml:space="preserve"><value>Delete vault…</value></data>
+  <data name="Lock.Missing" xml:space="preserve"><value>missing</value></data>
+  <data name="Lock.Removed" xml:space="preserve"><value>Removed from list (files kept)</value></data>
+  <data name="Lock.Delete.Title" xml:space="preserve"><value>Delete vault</value></data>
+  <data name="Lock.Delete.Body" xml:space="preserve"><value>All dossiers, entities, notes and files in this vault are erased from disk. There is no undo, and the recovery key will not bring it back. Backups you made elsewhere are not affected.</value></data>
+  <data name="Lock.Delete.Password" xml:space="preserve"><value>Master password of this vault</value></data>
+  <data name="Lock.Delete.Confirm" xml:space="preserve"><value>I understand this vault will be erased permanently</value></data>
+  <data name="Lock.Delete.Submit" xml:space="preserve"><value>Delete vault permanently</value></data>
+  <data name="Lock.Delete.PasswordRequired" xml:space="preserve"><value>Enter the vault's master password.</value></data>
+  <data name="Lock.Delete.Done" xml:space="preserve"><value>Vault deleted</value></data>
+  <data name="Lock.Delete.DoneFolderKept" xml:space="preserve"><value>Vault files removed. Other files were left in {0}.</value></data>
+  <data name="Lock.Delete.ForgotHint" xml:space="preserve"><value>Forgot the password? Use "Remove from list" instead and delete the folder in your file manager.</value></data>
+  <data name="Settings.DangerZone" xml:space="preserve"><value>Danger zone</value></data>
+  <data name="Settings.DeleteVault" xml:space="preserve"><value>Delete this vault</value></data>
+  <data name="Settings.DeleteVaultHint" xml:space="preserve"><value>Locks the vault and opens the delete screen. You confirm with the master password there.</value></data>
+  <data name="Settings.DeleteVaultButton" xml:space="preserve"><value>Delete vault…</value></data>
 </root>

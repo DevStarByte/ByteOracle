@@ -28,4 +28,11 @@ public interface IVaultService
     Task ChangePasswordAsync(string currentPassword, string newPassword, CancellationToken cancellationToken = default);
 
     void Lock();
+
+    /// <summary>
+    /// Permanently deletes a vault after verifying its password. Locks it first if it is open.
+    /// Only the vault's own files are removed; the folder itself is removed only if nothing else is in it.
+    /// </summary>
+    /// <returns>Whether the folder itself was removed (false when unrelated files remain in it).</returns>
+    Task<bool> DeleteAsync(string folderPath, string password, CancellationToken cancellationToken = default);
 }

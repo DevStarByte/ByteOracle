@@ -38,6 +38,7 @@ public sealed class UiFlowTests
         using var services = App.ConfigureServices(platform, new FakeNotifier(), o => o.FixedParameters = KdfParameters.Testing);
         var settings = services.GetRequiredService<AppSettings>();
         settings.Load();
+        settings.Data.RecentVaults.Clear(); // other tests share this test-only settings folder
         Loc.Instance.Culture = CultureInfo.GetCultureInfo("en");
 
         var main = services.GetRequiredService<MainWindowViewModel>();
@@ -334,7 +335,7 @@ public sealed class UiFlowTests
 
     private sealed class FakePlatform : IPlatformServices
     {
-        public Task<string?> PickFolderAsync(string title) => Task.FromResult<string?>(null);
+        public Task<string?> PickFolderAsync(string title, string? startFolder = null) => Task.FromResult<string?>(null);
 
         public Task CopySensitiveAsync(string text, TimeSpan clearAfter) => Task.CompletedTask;
     }

@@ -173,6 +173,73 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
 
     public void Dispose() => Lock();
 
+    public Task<bool> DeleteAsync(string folderPath, string password, CancellationToken cancellationToken = default) =>
+        Task.Run(
+            () =>
+            {
+                var folder = Path.GetFullPath(folderPath);
+                var header = VaultHeader.Read(folder);
+
+                // Same proof of ownership as unlocking: the password must unwrap the data key.
+                var slot = header.GetSlot(VaultHeader.PasswordSlot);
+                using (var kek = Argon2idKdf.Derive(password, slot.Salt, header.Kdf.ToParameters()))
+                using (var dek = KeyWrap.TryUnwrap(kek, slot.ToWrapped(), header.VaultId, VaultHeader.PasswordSlot))
+                {
+                    if (dek is null)
+                    {
+                        throw new InvalidCredentialsException();
+                    }
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                if (_open is { } open && string.Equals(open.Info.FolderPath, folder, StringComparison.Ordinal))
+                {
+                    Lock();
+                }
+
+                SqliteConnection.ClearAllPools();
+                var removed = DeleteVaultFiles(folder, header.Database.File);
+                LogDeleted(_logger, header.VaultId, removed);
+                return removed;
+            },
+            cancellationToken);
+
+    /// <summary>Removes exactly the files a vault consists of, never anything else that may share the folder.</summary>
+    private static bool DeleteVaultFiles(string folder, string databaseFile)
+    {
+        var database = Path.Combine(folder, databaseFile);
+        foreach (var path in new[]
+                 {
+                     database, database + "-wal", database + "-shm", database + "-journal",
+                     VaultLayout.HeaderBackup(folder), VaultLayout.Header(folder),
+                 })
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+
+        var files = VaultLayout.Files(folder);
+        if (Directory.Exists(files))
+        {
+            Directory.Delete(files, recursive: true);
+        }
+
+        foreach (var temp in Directory.EnumerateFiles(folder, VaultLayout.HeaderFile + ".tmp"))
+        {
+            File.Delete(temp);
+        }
+
+        if (Directory.EnumerateFileSystemEntries(folder).Any())
+        {
+            return false;
+        }
+
+        Directory.Delete(folder);
+        return true;
+    }
+
     private VaultCreationResult Create(string folder, string name, string password, CancellationToken cancellationToken)
     {
         if (IsVault(folder))
@@ -299,6 +366,9 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Vault {VaultId} recovered with recovery key; password reset")]
     private static partial void LogRecovered(ILogger logger, Guid vaultId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Vault {VaultId} deleted (folder removed: {FolderRemoved})")]
+    private static partial void LogDeleted(ILogger logger, Guid vaultId, bool folderRemoved);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not record lock activity")]
     private static partial void LogLockActivityFailed(ILogger logger, Exception exception);

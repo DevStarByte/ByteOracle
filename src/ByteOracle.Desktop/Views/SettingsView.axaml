@@ -118,6 +118,31 @@
         </StackPanel>
       </c:CyberPanel>
 
+      <!-- Danger zone -->
+      <c:CyberPanel Cut="10" BorderBrush="#4DFF3B55">
+        <StackPanel>
+          <Border Classes="panelHeader">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:Icon Kind="triangle-alert" Size="14" Foreground="{StaticResource Danger}" />
+              <TextBlock Classes="heading" Text="{l:Tr Settings.DangerZone}" />
+            </StackPanel>
+          </Border>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2" Margin="0,0,16,0">
+              <TextBlock Classes="rowTitle" Text="{l:Tr Settings.DeleteVault}" />
+              <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:Tr Settings.DeleteVaultHint}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="danger" VerticalAlignment="Center" BorderBrush="{StaticResource Danger}" Foreground="{StaticResource Danger}"
+                    Command="{Binding DeleteVaultCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Kind="trash-2" Size="13" Foreground="{StaticResource Danger}" />
+                <TextBlock Text="{l:Tr Settings.DeleteVaultButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </c:CyberPanel>
+
       <!-- About -->
       <c:CyberPanel Cut="10" Padding="18,14">
         <Grid ColumnDefinitions="Auto,*">

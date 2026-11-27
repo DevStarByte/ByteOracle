@@ -64,6 +64,7 @@ public sealed class App : Avalonia.Application
         services.AddSingleton<EditSessions>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<RecordNavigator>();
+        services.AddSingleton<LockScreenIntent>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<LockViewModel>();
         services.AddTransient<ShellViewModel>();

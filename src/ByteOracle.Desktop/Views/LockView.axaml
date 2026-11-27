@@ -157,17 +157,39 @@
                       </ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:RecentVaultItem">
-                          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,9" Background="{StaticResource BgPanel}"
-                                  Command="{Binding $parent[UserControl].((vm:LockViewModel)DataContext).SelectRecentCommand}" CommandParameter="{Binding}">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                              <c:Icon Kind="database" Size="15" Foreground="{StaticResource Accent}" Margin="0,0,12,0" />
-                              <StackPanel Grid.Column="1" Spacing="1">
-                                <TextBlock Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="15.5" FontWeight="SemiBold" />
-                                <TextBlock Classes="meta" Text="{Binding Path}" TextTrimming="PrefixCharacterEllipsis" />
-                              </StackPanel>
-                              <c:Icon Grid.Column="2" Kind="chevron-right" Size="14" Foreground="{StaticResource TextMuted}" />
-                            </Grid>
-                          </Button>
+                          <Grid ColumnDefinitions="*,Auto">
+                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,9" Background="{StaticResource BgPanel}"
+                                    Command="{Binding $parent[UserControl].((vm:LockViewModel)DataContext).SelectRecentCommand}" CommandParameter="{Binding}">
+                              <Grid ColumnDefinitions="Auto,*,Auto">
+                                <c:Icon Kind="database" Size="15" Foreground="{StaticResource Accent}" Margin="0,0,12,0" />
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                  <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="15.5" FontWeight="SemiBold" />
+                                    <Border Classes="chip" BorderBrush="{StaticResource Warning}" Background="#1FF5A524" IsVisible="{Binding !Exists}">
+                                      <TextBlock Text="{l:Tr Lock.Missing}" Foreground="{StaticResource Warning}" />
+                                    </Border>
+                                  </StackPanel>
+                                  <TextBlock Classes="meta" Text="{Binding Path}" TextTrimming="PrefixCharacterEllipsis" />
+                                </StackPanel>
+                                <c:Icon Grid.Column="2" Kind="chevron-right" Size="14" Foreground="{StaticResource TextMuted}" />
+                              </Grid>
+                            </Button>
+                            <Button Grid.Column="1" Classes="icon ghost" Width="30" Height="30" Margin="4,0,0,0" VerticalAlignment="Center" ToolTip.Tip="{l:Tr Lock.VaultActions}">
+                              <c:Icon Kind="ellipsis-vertical" Size="15" Foreground="{StaticResource TextSecondary}" />
+                              <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                  <MenuItem Header="{l:Tr Lock.RemoveFromList}"
+                                            Command="{Binding $parent[UserControl].((vm:LockViewModel)DataContext).ForgetRecentCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><c:Icon Kind="list-x" Size="14" Foreground="{StaticResource TextSecondary}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="{l:Tr Lock.DeleteVault}" IsEnabled="{Binding Exists}"
+                                            Command="{Binding $parent[UserControl].((vm:LockViewModel)DataContext).RequestDeleteCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><c:Icon Kind="trash-2" Size="14" Foreground="{StaticResource Danger}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                </MenuFlyout>
+                              </Button.Flyout>
+                            </Button>
+                          </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -315,6 +337,49 @@
                   <CheckBox IsChecked="{Binding RecoveryKeyStored}" Content="{l:Tr Lock.Recovery.Confirm}" />
                   <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40"
                           Command="{Binding FinishCreationCommand}" Content="{l:Tr Lock.Recovery.Enter}" />
+                </StackPanel>
+
+                <!-- Delete vault -->
+                <StackPanel IsVisible="{Binding IsDelete}" Spacing="16">
+                  <StackPanel Spacing="4">
+                    <Button Classes="link" Command="{Binding ShowWelcomeCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <c:Icon Kind="chevron-right" Size="12" Foreground="{StaticResource TextMuted}" RenderTransform="rotate(180deg)" />
+                        <TextBlock Classes="muted small" Text="{l:Tr Common.Back}" />
+                      </StackPanel>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <c:Icon Kind="triangle-alert" Size="18" Foreground="{StaticResource Danger}" />
+                      <TextBlock Classes="title" Text="{l:Tr Lock.Delete.Title}" />
+                    </StackPanel>
+                  </StackPanel>
+                  <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource Danger}" BorderThickness="2,0,0,0" Padding="14,10">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding SelectedVault.Name, FallbackValue=''}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" />
+                      <TextBlock Classes="meta" Text="{Binding SelectedVault.Path, FallbackValue=''}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Classes="subtitle" TextWrapping="Wrap" LineHeight="20" Text="{l:Tr Lock.Delete.Body}" />
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{l:Tr Lock.Delete.Password}" />
+                    <TextBox Text="{Binding Password}" PasswordChar="{Binding PasswordChar}" />
+                  </StackPanel>
+                  <CheckBox IsChecked="{Binding DeleteConfirmed}" Content="{l:Tr Lock.Delete.Confirm}" />
+                  <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <StackPanel>
+                    <Button Classes="danger" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40"
+                            BorderBrush="{StaticResource Danger}" Foreground="{StaticResource Danger}" Command="{Binding DeleteVaultCommand}">
+                      <Panel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsBusy}">
+                          <c:Icon Kind="trash-2" Size="14" Foreground="{StaticResource Danger}" />
+                          <TextBlock Text="{l:Tr Lock.Delete.Submit}" />
+                        </StackPanel>
+                        <TextBlock Text="{l:Tr Lock.Unlocking}" IsVisible="{Binding IsBusy}" Foreground="{StaticResource TextSecondary}" />
+                      </Panel>
+                    </Button>
+                    <ProgressBar Classes="scan" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+                  </StackPanel>
+                  <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:Tr Lock.Delete.ForgotHint}" />
                 </StackPanel>
 
                 <!-- Recover -->

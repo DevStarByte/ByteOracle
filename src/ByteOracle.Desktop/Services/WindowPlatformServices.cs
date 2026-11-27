@@ -11,14 +11,15 @@ internal sealed class WindowPlatformServices : IPlatformServices
 
     public void Attach(TopLevel topLevel) => _topLevel = topLevel;
 
-    public async Task<string?> PickFolderAsync(string title)
+    public async Task<string?> PickFolderAsync(string title, string? startFolder = null)
     {
         if (_topLevel?.StorageProvider is not { CanPickFolder: true } storage)
         {
             return null;
         }
 
-        var result = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        var start = startFolder is not null && Directory.Exists(startFolder) ? await storage.TryGetFolderFromPathAsync(startFolder) : null;
+        var result = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false, SuggestedStartLocation = start });
         return result.Count > 0 ? result[0].TryGetLocalPath() : null;
     }
 

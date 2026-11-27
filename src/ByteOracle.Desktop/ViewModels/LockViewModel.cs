@@ -15,6 +15,7 @@ public enum LockStep
     Create,
     RecoveryKey,
     Recover,
+    Delete,
 }
 
 /// <summary>One line of the lock screen's start-up log. Every line states a real fact about this install.</summary>
@@ -33,7 +34,7 @@ public sealed partial class LockViewModel : ViewModelBase
     private readonly IPlatformServices _platform;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsUnlock), nameof(IsCreate), nameof(IsRecoveryKey), nameof(IsRecover))]
+    [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsUnlock), nameof(IsCreate), nameof(IsRecoveryKey), nameof(IsRecover), nameof(IsDelete))]
     private LockStep _step = LockStep.Welcome;
 
     [ObservableProperty]
@@ -66,7 +67,7 @@ public sealed partial class LockViewModel : ViewModelBase
     private bool _revealPassword;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(UnlockCommand), nameof(CreateCommand), nameof(RecoverCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UnlockCommand), nameof(CreateCommand), nameof(RecoverCommand), nameof(DeleteVaultCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -75,9 +76,13 @@ public sealed partial class LockViewModel : ViewModelBase
     [ObservableProperty]
     private bool _recoveryKeyCopied;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DeleteVaultCommand))]
+    private bool _deleteConfirmed;
+
     private readonly INotifier _notifier;
 
-    public LockViewModel(IVaultService vault, AppSettings settings, IPlatformServices platform, INotifier notifier)
+    public LockViewModel(IVaultService vault, AppSettings settings, IPlatformServices platform, INotifier notifier, LockScreenIntent intent)
     {
         _vault = vault;
         _settings = settings;
@@ -85,7 +90,12 @@ public sealed partial class LockViewModel : ViewModelBase
         _notifier = notifier;
         ReloadRecent();
         _ = RunBootSequenceAsync();
-        if (RecentVaults.FirstOrDefault(v => v.Exists) is { } last)
+        if (intent.TakeDeleteRequest() is { } deletePath && RecentVaults.FirstOrDefault(v => v.Path == deletePath) is { } toDelete)
+        {
+            SelectedVault = toDelete;
+            Step = LockStep.Delete;
+        }
+        else if (RecentVaults.FirstOrDefault(v => v.Exists) is { } last)
         {
             SelectedVault = last;
             Step = LockStep.Unlock;
@@ -116,6 +126,8 @@ public sealed partial class LockViewModel : ViewModelBase
     public bool IsRecoveryKey => Step == LockStep.RecoveryKey;
 
     public bool IsRecover => Step == LockStep.Recover;
+
+    public bool IsDelete => Step == LockStep.Delete;
 
     public char PasswordChar => RevealPassword ? '\0' : '•';
 
@@ -156,6 +168,7 @@ public sealed partial class LockViewModel : ViewModelBase
         Password = string.Empty;
         ConfirmPassword = string.Empty;
         RecoveryKeyInput = string.Empty;
+        DeleteConfirmed = false;
     }
 
     [RelayCommand]
@@ -188,17 +201,62 @@ public sealed partial class LockViewModel : ViewModelBase
         Step = LockStep.Unlock;
     }
 
+    /// <summary>Hides a vault from the recent list. Its files are not touched.</summary>
     [RelayCommand]
     private void ForgetRecent(RecentVaultItem item)
     {
         _settings.ForgetVault(item.Path);
         ReloadRecent();
+        if (SelectedVault?.Path == item.Path)
+        {
+            SelectedVault = null;
+            Step = LockStep.Welcome;
+        }
+
+        _notifier.Info(Loc.Get("Lock.Removed"), item.Name);
+    }
+
+    [RelayCommand]
+    private void RequestDelete(RecentVaultItem item)
+    {
+        if (!item.Exists)
+        {
+            ForgetRecent(item);
+            return;
+        }
+
+        SelectedVault = item;
+        Step = LockStep.Delete;
+    }
+
+    private bool CanDelete() => DeleteConfirmed && !IsBusy;
+
+    /// <summary>Permanently deletes the selected vault after password verification.</summary>
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private async Task DeleteVaultAsync()
+    {
+        if (SelectedVault is not { } target || string.IsNullOrEmpty(Password))
+        {
+            ErrorMessage = Loc.Get("Lock.Delete.PasswordRequired");
+            return;
+        }
+
+        var folderRemoved = false;
+        await RunAsync(async () =>
+        {
+            folderRemoved = await _vault.DeleteAsync(target.Path, Password);
+            _settings.ForgetVault(target.Path);
+            SelectedVault = null;
+            ReloadRecent();
+            Step = LockStep.Welcome;
+            _notifier.Success(Loc.Get("Lock.Delete.Done"), folderRemoved ? target.Name : Loc.Format("Lock.Delete.DoneFolderKept", target.Path));
+        });
     }
 
     [RelayCommand]
     private async Task OpenExistingAsync()
     {
-        var folder = await _platform.PickFolderAsync(Loc.Get("Lock.OpenVault"));
+        var folder = await _platform.PickFolderAsync(Loc.Get("Lock.OpenVault"), AppPaths.DefaultVaultParent);
         if (folder is null)
         {
             return;
@@ -225,7 +283,7 @@ public sealed partial class LockViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowseParentAsync()
     {
-        var folder = await _platform.PickFolderAsync(Loc.Get("Lock.Create.Location"));
+        var folder = await _platform.PickFolderAsync(Loc.Get("Lock.Create.Location"), ParentFolder);
         if (folder is not null)
         {
             ParentFolder = folder;

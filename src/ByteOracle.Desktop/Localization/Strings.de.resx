@@ -253,4 +253,22 @@
   <data name="Time.MinutesAgo" xml:space="preserve"><value>vor {0} Min.</value></data>
   <data name="Time.HoursAgo" xml:space="preserve"><value>vor {0} Std.</value></data>
   <data name="Time.Yesterday" xml:space="preserve"><value>gestern</value></data>
+  <data name="Lock.VaultActions" xml:space="preserve"><value>Tresor-Aktionen</value></data>
+  <data name="Lock.RemoveFromList" xml:space="preserve"><value>Aus der Liste entfernen</value></data>
+  <data name="Lock.DeleteVault" xml:space="preserve"><value>Tresor löschen…</value></data>
+  <data name="Lock.Missing" xml:space="preserve"><value>fehlt</value></data>
+  <data name="Lock.Removed" xml:space="preserve"><value>Aus der Liste entfernt (Dateien bleiben erhalten)</value></data>
+  <data name="Lock.Delete.Title" xml:space="preserve"><value>Tresor löschen</value></data>
+  <data name="Lock.Delete.Body" xml:space="preserve"><value>Alle Dossiers, Entitäten, Notizen und Dateien in diesem Tresor werden von der Festplatte gelöscht. Das lässt sich nicht rückgängig machen, auch nicht mit dem Wiederherstellungsschlüssel. Anderswo erstellte Sicherungen sind nicht betroffen.</value></data>
+  <data name="Lock.Delete.Password" xml:space="preserve"><value>Master-Passwort dieses Tresors</value></data>
+  <data name="Lock.Delete.Confirm" xml:space="preserve"><value>Mir ist klar, dass dieser Tresor endgültig gelöscht wird</value></data>
+  <data name="Lock.Delete.Submit" xml:space="preserve"><value>Tresor endgültig löschen</value></data>
+  <data name="Lock.Delete.PasswordRequired" xml:space="preserve"><value>Bitte das Master-Passwort des Tresors eingeben.</value></data>
+  <data name="Lock.Delete.Done" xml:space="preserve"><value>Tresor gelöscht</value></data>
+  <data name="Lock.Delete.DoneFolderKept" xml:space="preserve"><value>Tresordateien entfernt. Andere Dateien blieben in {0}.</value></data>
+  <data name="Lock.Delete.ForgotHint" xml:space="preserve"><value>Passwort vergessen? Stattdessen „Aus der Liste entfernen“ nutzen und den Ordner im Dateimanager löschen.</value></data>
+  <data name="Settings.DangerZone" xml:space="preserve"><value>Gefahrenbereich</value></data>
+  <data name="Settings.DeleteVault" xml:space="preserve"><value>Diesen Tresor löschen</value></data>
+  <data name="Settings.DeleteVaultHint" xml:space="preserve"><value>Sperrt den Tresor und öffnet die Löschansicht. Dort wird mit dem Master-Passwort bestätigt.</value></data>
+  <data name="Settings.DeleteVaultButton" xml:space="preserve"><value>Tresor löschen…</value></data>
 </root>

@@ -20,6 +20,8 @@ public sealed partial class SettingsViewModel : PageViewModel
     private readonly AppSettings _appSettings;
     private readonly AutoLockService _autoLock;
     private readonly INotifier _notifications;
+    private readonly EditSessions _sessions;
+    private readonly LockScreenIntent _lockIntent;
     private bool _loading;
 
     [ObservableProperty]
@@ -50,12 +52,14 @@ public sealed partial class SettingsViewModel : PageViewModel
     [NotifyCanExecuteChangedFor(nameof(ChangePasswordCommand))]
     private bool _isBusy;
 
-    public SettingsViewModel(IVaultService vault, AppSettings appSettings, AutoLockService autoLock, INotifier notifications)
+    public SettingsViewModel(IVaultService vault, AppSettings appSettings, AutoLockService autoLock, INotifier notifications, EditSessions sessions, LockScreenIntent lockIntent)
     {
         _vault = vault;
         _appSettings = appSettings;
         _autoLock = autoLock;
         _notifications = notifications;
+        _sessions = sessions;
+        _lockIntent = lockIntent;
     }
 
     public IReadOnlyList<LanguageOption> Languages { get; } = [new("en", "English"), new("de", "Deutsch")];
@@ -156,6 +160,24 @@ public sealed partial class SettingsViewModel : PageViewModel
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>
+    /// Saves pending edits, locks the vault and opens the lock screen's delete step for it.
+    /// Deleting still requires the password there, so nothing is removed by this click alone.
+    /// </summary>
+    [RelayCommand]
+    private async Task DeleteVaultAsync()
+    {
+        if (_vault.Current is not { } current)
+        {
+            return;
+        }
+
+        await _sessions.FlushAllAsync();
+        _appSettings.RememberVault(current.FolderPath, current.Name);
+        _lockIntent.DeleteVaultPath = current.FolderPath;
+        _vault.Lock();
     }
 
     private void ShowPasswordError(string message)

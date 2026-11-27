@@ -198,3 +198,46 @@ public sealed class VaultServiceTests : IDisposable
         return entity;
     }
 }
+
+public sealed class VaultDeletionTests : IDisposable
+{
+    private readonly TestVault _vault = new();
+
+    public void Dispose() => _vault.Dispose();
+
+    [Fact]
+    public async Task Delete_requires_the_password_and_keeps_the_vault_otherwise()
+    {
+        await _vault.Service.CreateAsync(_vault.Folder, "D", TestVault.Password);
+        _vault.Service.Lock();
+
+        await Assert.ThrowsAsync<InvalidCredentialsException>(() => _vault.Service.DeleteAsync(_vault.Folder, "wrong password here"));
+        Assert.True(_vault.Service.IsVault(_vault.Folder));
+        await _vault.Service.UnlockAsync(_vault.Folder, TestVault.Password); // still intact
+    }
+
+    [Fact]
+    public async Task Delete_locks_an_open_vault_and_removes_the_folder()
+    {
+        await _vault.Service.CreateAsync(_vault.Folder, "D", TestVault.Password);
+        Assert.Equal(VaultState.Unlocked, _vault.Service.State);
+
+        Assert.True(await _vault.Service.DeleteAsync(_vault.Folder, TestVault.Password));
+        Assert.Equal(VaultState.Locked, _vault.Service.State);
+        Assert.False(Directory.Exists(_vault.Folder));
+    }
+
+    [Fact]
+    public async Task Delete_leaves_unrelated_files_and_their_folder_in_place()
+    {
+        await _vault.Service.CreateAsync(_vault.Folder, "D", TestVault.Password);
+        _vault.Service.Lock();
+        var unrelated = Path.Combine(_vault.Folder, "my-notes.txt");
+        await File.WriteAllTextAsync(unrelated, "not part of the vault");
+
+        Assert.False(await _vault.Service.DeleteAsync(_vault.Folder, TestVault.Password));
+        Assert.True(File.Exists(unrelated));
+        Assert.False(_vault.Service.IsVault(_vault.Folder));
+        Assert.Equal(["my-notes.txt"], Directory.EnumerateFileSystemEntries(_vault.Folder).Select(Path.GetFileName));
+    }
+}
