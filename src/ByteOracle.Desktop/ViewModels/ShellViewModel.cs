@@ -107,7 +107,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         var dashboard = new NavItem("Dashboard", "layout-dashboard", services.GetRequiredService<DashboardViewModel>);
         var dossiers = new NavItem("Dossiers", "folder-open", services.GetRequiredService<DossiersViewModel>);
         var entities = new NavItem("Entities", "users", services.GetRequiredService<EntitiesViewModel>);
-        var graph = new NavItem("Graph", "share-2", () => new PlaceholderPageViewModel("Graph", "share-2", 2));
+        var graph = new NavItem("Graph", "share-2", services.GetRequiredService<NetworkViewModel>);
         var search = new NavItem("Search", "search", services.GetRequiredService<SearchViewModel>);
         var files = new NavItem("Files", "files", () => new PlaceholderPageViewModel("Files", "files", 3));
         var settings = new NavItem("Settings", "settings", services.GetRequiredService<SettingsViewModel>);
@@ -121,7 +121,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         SystemSection = new NavSection(this, "Nav.Section.System", [settings]);
 
         Palette = new CommandPaletteViewModel(this, searchService, navigator);
-        _navigator.Attach(OpenRecordAsync);
+        _navigator.Attach(OpenRecordAsync, ShowInNetworkAsync);
         Loc.Instance.CultureChanged += OnCultureChanged;
 
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -205,6 +205,17 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
             case EntitiesViewModel entities:
                 await entities.OpenAsync(id);
                 break;
+        }
+    }
+
+    /// <summary>Opens the network page centred on a record.</summary>
+    public async Task ShowInNetworkAsync(Guid id)
+    {
+        var item = AllNav.First(n => n.Key == "Graph");
+        SelectedNav = item;
+        if (item.Page is NetworkViewModel network)
+        {
+            await network.ShowAsync(id);
         }
     }
 

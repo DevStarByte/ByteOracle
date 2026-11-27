@@ -57,5 +57,6 @@
     <DataTemplate DataType="rvm:DossiersViewModel"><rv:DossiersView /></DataTemplate>
     <DataTemplate DataType="rvm:EntitiesViewModel"><rv:EntitiesView /></DataTemplate>
     <DataTemplate DataType="rvm:SearchViewModel"><rv:SearchView /></DataTemplate>
+    <DataTemplate DataType="rvm:NetworkViewModel"><rv:NetworkView /></DataTemplate>
   </Application.DataTemplates>
 </Application>

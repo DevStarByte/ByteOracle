@@ -292,4 +292,30 @@
   <data name="Links.BadTarget" xml:space="preserve"><value>Ein Datensatz kann nicht mit sich selbst verbunden werden, oder der andere existiert nicht mehr.</value></data>
   <data name="Links.Added" xml:space="preserve"><value>Verbindung hinzugefügt</value></data>
   <data name="Links.Removed" xml:space="preserve"><value>Verbindung entfernt</value></data>
+  <data name="Links.ShowInNetwork" xml:space="preserve"><value>Im Netzwerk zeigen</value></data>
+  <data name="Network.Show" xml:space="preserve"><value>Anzeigen</value></data>
+  <data name="Network.WholeVault" xml:space="preserve"><value>Ganzer Tresor</value></data>
+  <data name="Network.Neighbourhood" xml:space="preserve"><value>Um einen Datensatz</value></data>
+  <data name="Network.Center" xml:space="preserve"><value>Zentraler Datensatz</value></data>
+  <data name="Network.Depth" xml:space="preserve"><value>Schritte entfernt</value></data>
+  <data name="Network.Links" xml:space="preserve"><value>Verbindungsarten</value></data>
+  <data name="Network.ShowMentions" xml:space="preserve"><value>@-Erwähnungen einbeziehen</value></data>
+  <data name="Network.FindPath" xml:space="preserve"><value>Pfad finden</value></data>
+  <data name="Network.FindPathHint" xml:space="preserve"><value>Vom ausgewählten (oder zentralen) Datensatz zu einem anderen, über beliebige Verbindungen.</value></data>
+  <data name="Network.PathTarget" xml:space="preserve"><value>Zieldatensatz</value></data>
+  <data name="Network.PathFound" xml:space="preserve"><value>Pfad gefunden: {0} Schritte</value></data>
+  <data name="Network.NoPath" xml:space="preserve"><value>Keine Verbindung innerhalb von 6 Schritten.</value></data>
+  <data name="Network.PathNeedsStart" xml:space="preserve"><value>Bitte zuerst einen Datensatz im Graphen auswählen.</value></data>
+  <data name="Network.ClearPath" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="Network.Summary" xml:space="preserve"><value>{0} Datensätze · {1} Verbindungen</value></data>
+  <data name="Network.Truncated" xml:space="preserve"><value>Nur die am stärksten verbundenen Datensätze</value></data>
+  <data name="Network.Fit" xml:space="preserve"><value>Einpassen</value></data>
+  <data name="Network.EmptyTitle" xml:space="preserve"><value>Nichts anzuzeigen</value></data>
+  <data name="Network.EmptyBody" xml:space="preserve"><value>Legen Sie Dossiers und Entitäten an und verbinden Sie sie – sie erscheinen dann hier.</value></data>
+  <data name="Network.NoLinksHint" xml:space="preserve"><value>Noch keine Verbindungen. Fügen Sie sie im Verbindungen-Bereich eines Datensatzes hinzu.</value></data>
+  <data name="Network.Degree" xml:space="preserve"><value>{0} Verbindungen</value></data>
+  <data name="Network.Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Network.Expand" xml:space="preserve"><value>Erweitern</value></data>
+  <data name="Network.CenterHere" xml:space="preserve"><value>Hier zentrieren</value></data>
+  <data name="Network.Hint" xml:space="preserve"><value>Doppelklick erweitert einen Knoten. Ziehen verschiebt, Scrollen zoomt.</value></data>
 </root>

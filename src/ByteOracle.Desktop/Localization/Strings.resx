@@ -292,4 +292,30 @@
   <data name="Links.BadTarget" xml:space="preserve"><value>A record can't be connected to itself, or the other record no longer exists.</value></data>
   <data name="Links.Added" xml:space="preserve"><value>Connection added</value></data>
   <data name="Links.Removed" xml:space="preserve"><value>Connection removed</value></data>
+  <data name="Links.ShowInNetwork" xml:space="preserve"><value>Show in network</value></data>
+  <data name="Network.Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Network.WholeVault" xml:space="preserve"><value>Whole vault</value></data>
+  <data name="Network.Neighbourhood" xml:space="preserve"><value>Around a record</value></data>
+  <data name="Network.Center" xml:space="preserve"><value>Centre record</value></data>
+  <data name="Network.Depth" xml:space="preserve"><value>Steps away</value></data>
+  <data name="Network.Links" xml:space="preserve"><value>Connection types</value></data>
+  <data name="Network.ShowMentions" xml:space="preserve"><value>Include @-mentions</value></data>
+  <data name="Network.FindPath" xml:space="preserve"><value>Find a path</value></data>
+  <data name="Network.FindPathHint" xml:space="preserve"><value>From the selected record (or the centre) to another record, over any connections.</value></data>
+  <data name="Network.PathTarget" xml:space="preserve"><value>Destination record</value></data>
+  <data name="Network.PathFound" xml:space="preserve"><value>Path found: {0} steps</value></data>
+  <data name="Network.NoPath" xml:space="preserve"><value>No connection within 6 steps.</value></data>
+  <data name="Network.PathNeedsStart" xml:space="preserve"><value>Select a record in the graph first.</value></data>
+  <data name="Network.ClearPath" xml:space="preserve"><value>Clear</value></data>
+  <data name="Network.Summary" xml:space="preserve"><value>{0} records · {1} connections</value></data>
+  <data name="Network.Truncated" xml:space="preserve"><value>Showing the most connected records only</value></data>
+  <data name="Network.Fit" xml:space="preserve"><value>Fit to view</value></data>
+  <data name="Network.EmptyTitle" xml:space="preserve"><value>Nothing to show</value></data>
+  <data name="Network.EmptyBody" xml:space="preserve"><value>Create dossiers and entities and connect them; they will appear here.</value></data>
+  <data name="Network.NoLinksHint" xml:space="preserve"><value>No connections yet. Add them in a record's Connections panel.</value></data>
+  <data name="Network.Degree" xml:space="preserve"><value>{0} connections</value></data>
+  <data name="Network.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Network.Expand" xml:space="preserve"><value>Expand</value></data>
+  <data name="Network.CenterHere" xml:space="preserve"><value>Centre here</value></data>
+  <data name="Network.Hint" xml:space="preserve"><value>Double-click a node to expand it. Drag to move, scroll to zoom.</value></data>
 </root>

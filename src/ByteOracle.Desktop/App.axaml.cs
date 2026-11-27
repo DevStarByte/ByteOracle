@@ -73,6 +73,7 @@ public sealed class App : Avalonia.Application
         services.AddTransient<DossiersViewModel>();
         services.AddTransient<EntitiesViewModel>();
         services.AddTransient<SearchViewModel>();
+        services.AddTransient<NetworkViewModel>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 }

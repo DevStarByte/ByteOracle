@@ -404,10 +404,12 @@ public sealed class NetworkGraph : Control
             return;
         }
 
-        var focus = _hover ?? SelectedId;
-        var focusSet = focus is { } f && _neighbours.TryGetValue(f, out var near) ? new HashSet<Guid>(near) { f } : null;
         var path = HighlightedEdges is { Count: > 0 } h ? h.ToHashSet() : null;
         var pathNodes = path is null ? null : (Edges ?? []).Where(e => path.Contains(e.Id)).SelectMany(e => new[] { e.SourceId, e.TargetId }).ToHashSet();
+
+        // A shown path takes priority over selection; hovering still highlights a neighbourhood.
+        var focus = path is null ? _hover ?? SelectedId : _hover;
+        var focusSet = focus is { } f && _neighbours.TryGetValue(f, out var near) ? new HashSet<Guid>(near) { f } : null;
         var accent = AccentColor;
 
         // Edges first, so nodes sit on top.
@@ -422,7 +424,7 @@ public sealed class NetworkGraph : Control
             var b = ToScreen(tb.X, tb.Y);
             var onPath = path?.Contains(edge.Id) == true;
             var touchesFocus = focus is not null && (edge.SourceId == focus || edge.TargetId == focus);
-            var dimmed = (focusSet is not null && !touchesFocus) || (path is not null && !onPath);
+            var dimmed = focusSet is not null ? !touchesFocus : path is not null && !onPath;
             var color = onPath ? accent : edge.Color;
             var alpha = onPath ? (byte)255 : dimmed ? (byte)35 : touchesFocus ? (byte)230 : (byte)140;
             var width = onPath ? 3.2 : 0.8 + edge.Confidence / 100.0 * 1.6;
@@ -451,7 +453,7 @@ public sealed class NetworkGraph : Control
                 DrawArrow(context, end, unit, pen.Brush!, 7 * Math.Clamp(_scale, 0.7, 1.2));
             }
 
-            if ((touchesFocus || onPath) && !string.IsNullOrEmpty(edge.Label))
+            if ((onPath || (touchesFocus && (path is null || focus == _hover))) && !string.IsNullOrEmpty(edge.Label))
             {
                 var mid = new Point((start.X + end.X) / 2, (start.Y + end.Y) / 2);
                 DrawPill(context, edge.Label, mid, 10.5, TextBrush, Color.FromArgb(230, 16, 23, 32));
@@ -468,7 +470,7 @@ public sealed class NetworkGraph : Control
 
             var p = ToScreen(body.X, body.Y);
             var r = Radius(id);
-            var dimmed = (focusSet is not null && !focusSet.Contains(id)) || (pathNodes is not null && !pathNodes.Contains(id));
+            var dimmed = focusSet is not null ? !focusSet.Contains(id) : pathNodes is not null && !pathNodes.Contains(id);
             var selected = SelectedId == id;
             var color = node.Color;
             var stroke = new Pen(new SolidColorBrush(Color.FromArgb(dimmed ? (byte)70 : (byte)255, color.R, color.G, color.B)), selected ? 2.4 : 1.6);

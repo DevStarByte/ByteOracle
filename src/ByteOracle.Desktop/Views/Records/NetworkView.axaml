@@ -1,0 +1,179 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:r="using:ByteOracle.Desktop.Views.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:g="using:ByteOracle.Graph"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.NetworkView"
+             x:DataType="vm:NetworkViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.candidate">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="300,*">
+    <!-- ===== Controls ===== -->
+    <Border BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,1,0" Background="{StaticResource BgSidebar}">
+      <ScrollViewer>
+        <StackPanel Margin="16,16,16,20" Spacing="18">
+          <TextBlock Classes="title" FontSize="22" Text="{l:Tr Nav.Graph}" />
+
+          <StackPanel>
+            <TextBlock Classes="section" Text="{l:Tr Network.Show}" />
+            <ListBox Classes="segmented" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ModeChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+
+          <StackPanel IsVisible="{Binding IsNeighbourhood}" Spacing="8">
+            <TextBlock Classes="section" Text="{l:Tr Network.Center}" Margin="0" />
+            <TextBox Text="{Binding CenterQuery}" PlaceholderText="{l:Tr Links.TargetPlaceholder}" FontSize="12.5">
+              <TextBox.InnerLeftContent>
+                <c:Icon Kind="search" Size="12" Foreground="{StaticResource TextMuted}" Margin="10,0,0,0" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+            <ItemsControl ItemsSource="{Binding CenterCandidates}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LinkCandidate">
+                  <Button Classes="candidate" Command="{Binding $parent[r:NetworkView].((vm:NetworkViewModel)DataContext).ChooseCenterCommand}" CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <c:Icon Kind="{Binding Icon}" Size="12" Foreground="{Binding IconBrush}" />
+                      <TextBlock Text="{Binding Hit.Title}" FontSize="12.5" Foreground="{StaticResource TextPrimary}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Classes="small muted" Text="{l:Tr Network.Depth}" VerticalAlignment="Center" />
+              <ListBox Classes="segmented" ItemsSource="{Binding Depths}" SelectedItem="{Binding Depth}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DepthChoice"><TextBlock Text="{Binding Label}" Classes="mono" /></DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Classes="section" Text="{l:Tr Network.Links}" />
+            <ItemsControl ItemsSource="{Binding TypeFilters}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TypeToggle">
+                  <CheckBox IsChecked="{Binding IsOn}" MinHeight="26" FontSize="12.5">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Border Width="14" Height="2" Background="{Binding Brush}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Label}" />
+                    </StackPanel>
+                  </CheckBox>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="hairline" Margin="0,4" />
+            <CheckBox IsChecked="{Binding ShowMentions}" Content="{l:Tr Network.ShowMentions}" MinHeight="26" FontSize="12.5" />
+            <CheckBox IsChecked="{Binding IncludeArchived}" Content="{l:Tr Record.ShowArchived}" MinHeight="26" FontSize="12.5" />
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section" Text="{l:Tr Network.FindPath}" Margin="0" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:Tr Network.FindPathHint}" />
+            <TextBox Text="{Binding PathQuery}" PlaceholderText="{l:Tr Network.PathTarget}" FontSize="12.5">
+              <TextBox.InnerLeftContent>
+                <c:Icon Kind="arrow-right" Size="12" Foreground="{StaticResource TextMuted}" Margin="10,0,0,0" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+            <ItemsControl ItemsSource="{Binding PathCandidates}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LinkCandidate">
+                  <Button Classes="candidate" Command="{Binding $parent[r:NetworkView].((vm:NetworkViewModel)DataContext).FindPathCommand}" CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <c:Icon Kind="{Binding Icon}" Size="12" Foreground="{Binding IconBrush}" />
+                      <TextBlock Text="{Binding Hit.Title}" FontSize="12.5" Foreground="{StaticResource TextPrimary}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding PathMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock Classes="small" Foreground="{StaticResource Accent}" TextWrapping="Wrap" Text="{Binding PathMessage}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="link" Content="{l:Tr Network.ClearPath}" Command="{Binding ClearPathCommand}" Margin="8,0,0,0" />
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- ===== Graph ===== -->
+    <Panel Grid.Column="1" ClipToBounds="True">
+      <Border Background="{StaticResource GridPattern}"><Border.CacheMode><BitmapCache /></Border.CacheMode></Border>
+      <Border Background="{StaticResource GridPatternMajor}"><Border.CacheMode><BitmapCache /></Border.CacheMode></Border>
+      <g:NetworkGraph x:Name="Graph" Nodes="{Binding Nodes}" Edges="{Binding GraphEdges}" SelectedId="{Binding SelectedId}" HighlightedEdges="{Binding PathEdges}"
+                      LabelFont="{StaticResource UiFont}" IconFont="{StaticResource IconFont}" TextBrush="{StaticResource TextPrimary}"
+                      MutedBrush="{StaticResource TextMuted}" SurfaceBrush="{StaticResource BgPanel}" AccentColor="{StaticResource AccentColor}" />
+
+      <!-- Status -->
+      <StackPanel Orientation="Horizontal" Spacing="10" Margin="18,14" VerticalAlignment="Top" HorizontalAlignment="Left" IsHitTestVisible="False">
+        <TextBlock Classes="meta" Foreground="{StaticResource TextSecondary}" Text="{Binding Summary}" />
+        <TextBlock Classes="meta" Foreground="{StaticResource Warning}" Text="{l:Tr Network.Truncated}" IsVisible="{Binding Truncated}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="4" Margin="14" VerticalAlignment="Top" HorizontalAlignment="Right">
+        <Button x:Name="FitButton" Classes="icon" ToolTip.Tip="{l:Tr Network.Fit}">
+          <c:Icon Kind="maximize-2" Size="14" Foreground="{StaticResource TextSecondary}" />
+        </Button>
+      </StackPanel>
+
+      <!-- Empty states -->
+      <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="380" IsHitTestVisible="False">
+        <TextBlock Classes="heading" HorizontalAlignment="Center" Text="{l:Tr Network.EmptyTitle}" />
+        <TextBlock Classes="subtitle" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Network.EmptyBody}" />
+      </StackPanel>
+      <Border IsVisible="{Binding HasNoLinks}" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="18" Padding="12,8"
+              Background="{StaticResource BgRaised}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" IsHitTestVisible="False">
+        <TextBlock Classes="small muted" Text="{l:Tr Network.NoLinksHint}" />
+      </Border>
+
+      <!-- Selection -->
+      <c:CyberPanel Classes="key" IsVisible="{Binding HasSelection}" Width="320" Margin="18" VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    Background="{StaticResource BgRaised}" Cut="12">
+        <StackPanel Margin="16,14" Spacing="10">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="meta" Text="{Binding Selected.RefCode, FallbackValue=''}" />
+            <TextBlock Text="{Binding Selected.Title, FallbackValue=''}" FontFamily="{StaticResource DisplayFont}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Classes="small subtitle" Text="{Binding SelectedKind}" />
+              <TextBlock Classes="small muted" Text="{Binding SelectedDegreeLabel}" />
+            </StackPanel>
+          </StackPanel>
+          <WrapPanel>
+            <Button Classes="primary" Margin="0,0,6,6" Command="{Binding OpenSelectedCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="arrow-right" Size="12" Foreground="{StaticResource AccentForeground}" />
+                <TextBlock Text="{l:Tr Network.Open}" Foreground="{StaticResource AccentForeground}" />
+              </StackPanel>
+            </Button>
+            <Button Margin="0,0,6,6" Command="{Binding ExpandCommand}" CommandParameter="{x:Null}" Content="{l:Tr Network.Expand}" />
+            <Button Margin="0,0,6,6" Command="{Binding CenterOnSelectedCommand}" Content="{l:Tr Network.CenterHere}" />
+          </WrapPanel>
+          <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Network.Hint}" />
+        </StackPanel>
+      </c:CyberPanel>
+    </Panel>
+  </Grid>
+</UserControl>

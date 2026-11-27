@@ -39,9 +39,14 @@
             <TextBlock Classes="heading" Text="{l:Tr Links.Title}" VerticalAlignment="Center" />
             <TextBlock Classes="meta" Text="{Binding Count}" VerticalAlignment="Center" />
           </StackPanel>
-          <Button Grid.Column="2" Classes="icon ghost" Width="26" Height="26" Command="{Binding BeginAddCommand}" ToolTip.Tip="{l:Tr Links.Add}" IsVisible="{Binding !IsEditing}">
-            <c:Icon Kind="plus" Size="14" Foreground="{StaticResource Accent}" />
-          </Button>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" IsVisible="{Binding !IsEditing}">
+            <Button Classes="icon ghost" Width="26" Height="26" Command="{Binding ShowInNetworkCommand}" ToolTip.Tip="{l:Tr Links.ShowInNetwork}">
+              <c:Icon Kind="radar" Size="14" Foreground="{StaticResource TextSecondary}" />
+            </Button>
+            <Button Classes="icon ghost" Width="26" Height="26" Command="{Binding BeginAddCommand}" ToolTip.Tip="{l:Tr Links.Add}">
+              <c:Icon Kind="plus" Size="14" Foreground="{StaticResource Accent}" />
+            </Button>
+          </StackPanel>
         </Grid>
       </Border>
 
