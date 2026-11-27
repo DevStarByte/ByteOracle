@@ -1,9 +1,12 @@
 using ByteOracle.Application.Abstractions;
 using ByteOracle.Application.Dashboard;
+using ByteOracle.Application.Records;
+using ByteOracle.Application.Search;
 using ByteOracle.Application.Settings;
 using ByteOracle.Application.Vault;
 using ByteOracle.Infrastructure.Persistence;
 using ByteOracle.Infrastructure.Queries;
+using ByteOracle.Infrastructure.Records;
 using ByteOracle.Infrastructure.Vault;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -21,6 +24,10 @@ public static class DependencyInjection
         services.AddSingleton<IVaultDatabase>(sp => sp.GetRequiredService<VaultService>());
         services.AddSingleton<IVaultSettings, VaultSettings>();
         services.AddSingleton<IDashboardQueries, DashboardQueries>();
+        services.AddSingleton<IDossierService, DossierService>();
+        services.AddSingleton<IEntityService, EntityService>();
+        services.AddSingleton<ITaxonomyService, TaxonomyService>();
+        services.AddSingleton<ISearchService, SearchService>();
         return services;
     }
 }
