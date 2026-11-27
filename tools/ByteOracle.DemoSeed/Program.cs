@@ -1,7 +1,9 @@
 // Creates a demo vault with a fictional investigation so ByteOracle can be explored without typing data in.
 //
-//   dotnet run --project tools/ByteOracle.DemoSeed -- [--folder <path>] [--password <password>]
+//   dotnet run --project tools/ByteOracle.DemoSeed -- [--folder <path>] [--password <password>] [--force]
 //
+// An existing vault in the target folder is deleted first (password-verified, vault files only).
+// --force removes it even if its password differs, as long as the folder holds only vault files.
 // All people, companies and places are invented. Uses the same services as the desktop app.
 using System.Collections.Immutable;
 using System.Text.Json;
@@ -25,18 +27,41 @@ var configDir = home is { Length: > 0 } ? Path.Combine(home, "config") : Path.Co
 var folder = Path.GetFullPath(options.GetValueOrDefault("folder") ?? Path.Combine(dataDir, "vaults", "Demo - Operation Nightfall"));
 var password = options.GetValueOrDefault("password") ?? "nightfall-demo-2026";
 
-if (File.Exists(Path.Combine(folder, "vault.header.json")))
-{
-    Console.Error.WriteLine($"A vault already exists at {folder}. Delete it first or pass --folder.");
-    return 1;
-}
-
 var services = new ServiceCollection()
     .AddLogging()
     .AddByteOracleInfrastructure()
     .BuildServiceProvider();
 
 var vault = services.GetRequiredService<IVaultService>();
+
+// Replace an existing demo vault: same safe deletion as the app (password-verified, vault files only).
+if (vault.IsVault(folder))
+{
+    Console.WriteLine($"Deleting existing vault at {folder}…");
+    try
+    {
+        await vault.DeleteAsync(folder, password);
+    }
+    catch (InvalidCredentialsException) when (options.ContainsKey("force"))
+    {
+        if (!ForceDelete(folder))
+        {
+            Console.Error.WriteLine("The folder contains files that are not part of a vault; not deleting it.");
+            return 1;
+        }
+    }
+    catch (InvalidCredentialsException)
+    {
+        Console.Error.WriteLine("The existing vault has a different password. Pass it with --password, or add --force to remove it anyway.");
+        return 1;
+    }
+}
+else if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any())
+{
+    Console.Error.WriteLine($"{folder} is not empty and is not a vault; choose another --folder.");
+    return 1;
+}
+
 Console.WriteLine("Creating vault (calibrating Argon2id, a few seconds)…");
 var created = await vault.CreateAsync(folder, "Demo - Operation Nightfall", password);
 
@@ -196,13 +221,40 @@ return 0;
 // ------------------------------------------------------------------ helpers
 static Dictionary<string, string> ParseArgs(string[] args)
 {
+    // --name value pairs; a flag without a value (e.g. --force) maps to "true".
     var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    for (var i = 0; i + 1 < args.Length; i += 2)
+    for (var i = 0; i < args.Length; i++)
     {
-        result[args[i].TrimStart('-')] = args[i + 1];
+        var key = args[i].TrimStart('-');
+        if (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+        {
+            result[key] = args[++i];
+        }
+        else
+        {
+            result[key] = "true";
+        }
     }
 
     return result;
+}
+
+/// <summary>--force: removes the folder only if it holds nothing but vault files.</summary>
+static bool ForceDelete(string folder)
+{
+    var vaultEntries = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "vault.header.json", "vault.header.json.bak", "vault.header.json.tmp",
+        "byteoracle.db", "byteoracle.db-wal", "byteoracle.db-shm", "byteoracle.db-journal", "files",
+    };
+    if (Directory.EnumerateFileSystemEntries(folder).Any(e => !vaultEntries.Contains(Path.GetFileName(e))))
+    {
+        return false;
+    }
+
+    Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    Directory.Delete(folder, recursive: true);
+    return true;
 }
 
 static void RememberVault(string configDir, string path, string name)

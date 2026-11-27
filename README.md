@@ -37,7 +37,8 @@ adds it to the recent vaults on the lock screen:
 dotnet run --project tools/ByteOracle.DemoSeed -- [--folder <path>] [--password <password>]
 ```
 
-Default password: `nightfall-demo-2026`. All names in it are invented.
+Default password: `nightfall-demo-2026`. All names in it are invented. Running it again replaces the
+previous demo vault (add `--force` if that vault has a different password).
 
 ## Test
 
