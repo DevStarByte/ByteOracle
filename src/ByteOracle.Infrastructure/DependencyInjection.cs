@@ -1,7 +1,9 @@
 using ByteOracle.Application.Abstractions;
+using ByteOracle.Application.Dashboard;
 using ByteOracle.Application.Settings;
 using ByteOracle.Application.Vault;
 using ByteOracle.Infrastructure.Persistence;
+using ByteOracle.Infrastructure.Queries;
 using ByteOracle.Infrastructure.Vault;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -18,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton<IVaultService>(sp => sp.GetRequiredService<VaultService>());
         services.AddSingleton<IVaultDatabase>(sp => sp.GetRequiredService<VaultService>());
         services.AddSingleton<IVaultSettings, VaultSettings>();
+        services.AddSingleton<IDashboardQueries, DashboardQueries>();
         return services;
     }
 }

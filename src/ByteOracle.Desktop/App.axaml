@@ -1,0 +1,45 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels"
+             xmlns:v="using:ByteOracle.Desktop.Views"
+             x:Class="ByteOracle.Desktop.App"
+             Name="ByteOracle"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://ByteOracle/Themes/Tokens.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- Fluent overrides so built-in templates pick up the ByteOracle palette -->
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="SystemAccentColor">#3FB8D4</Color>
+          <Color x:Key="SystemAccentColorLight1">#5CC9E2</Color>
+          <Color x:Key="SystemAccentColorDark1">#2C9BB6</Color>
+          <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#090B0E" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#151A21" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#232B36" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#1A2029" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#132633" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#132633" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#3FB8D4" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#5CC9E2" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#061217" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://ByteOracle/Themes/Controls.axaml" />
+  </Application.Styles>
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:LockViewModel"><v:LockView /></DataTemplate>
+    <DataTemplate DataType="vm:ShellViewModel"><v:ShellView /></DataTemplate>
+    <DataTemplate DataType="vm:DashboardViewModel"><v:DashboardView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+    <DataTemplate DataType="vm:PlaceholderPageViewModel"><v:PlaceholderView /></DataTemplate>
+  </Application.DataTemplates>
+</Application>

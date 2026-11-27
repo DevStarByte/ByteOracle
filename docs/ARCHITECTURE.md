@@ -1,0 +1,73 @@
+# ByteOracle architecture
+
+## Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | Native desktop app (Avalonia 12, C#/.NET 11), no browser engine anywhere | Product requirement. Avalonia renders with Skia on Linux, Windows and macOS. |
+| 2 | Single-user only; no server, no accounts, no RBAC | Product requirement. Replaces the original multi-user/RBAC scope. The vault password is the only credential. |
+| 3 | .NET 11 instead of .NET 10 LTS | EF Core 11 requires net11.0, and only EF Core 11 uses SQLitePCLRaw 3.x, which SQLite3 Multiple Ciphers 2.7 needs. Supported until Nov 2028; move to .NET 12 LTS when released. |
+| 4 | SQLite3 Multiple Ciphers with the SQLCipher v4 scheme | Open source, maintained, ships native binaries for all target OSes (incl. Apple Silicon), includes FTS5. SQLCipher compatibility keeps vault databases readable by standard tools if you hold the key. |
+| 5 | Shared `objects` base table (EF Core TPT) for dossiers, entities and files | One foreign key target for relationships, tags, activity and search. |
+| 6 | Flat, block-based editor document stored as versioned JSON | Simple cross-block editing, cheap immutable undo, forward-compatible (unknown nodes preserved). See [editor-format.md](editor-format.md). |
+| 7 | Avalonia runs through XWayland on Wayland desktops | Avalonia 12.2 ships no native Wayland backend. At scale 1.0 there is no visual difference. For fractional scaling on Hyprland, set `xwayland { force_zero_scaling = true }` and `AVALONIA_GLOBAL_SCALE_FACTOR` (e.g. `1.5`). |
+
+## Layers
+
+```
+Desktop ──► Application ◄── Infrastructure
+   │             │                │
+   └─────────────┴──► Domain ◄────┘
+Editor, Graph: standalone Avalonia libraries used by Desktop
+```
+
+- **Domain** – entities, invariants. No framework dependencies.
+- **Application** – interfaces the UI talks to (`IVaultService`, `IVaultSettings`, `IDashboardQueries`, …).
+- **Infrastructure** – implementations: EF Core, crypto, file storage, search.
+- **Desktop** – MVVM (CommunityToolkit.Mvvm). Views never touch EF Core directly.
+
+## Vault and key hierarchy
+
+A vault is one folder:
+
+```
+vault.header.json      unencrypted: ids, Argon2id cost, wrapped keys (no secrets)
+vault.header.json.bak  previous header, written before every header change
+byteoracle.db          SQLite, encrypted (SQLCipher v4 scheme, raw 256-bit key)
+files/                 encrypted attachments (Phase 3)
+```
+
+```
+DEK (256-bit random, created once, never stored in plaintext)
+ ├── wrapped by Argon2id(password, salt)       AES-256-GCM, AAD = vault id + slot
+ ├── wrapped by HKDF(recovery secret, salt)    AES-256-GCM, AAD = vault id + slot
+ ├── HKDF → database key ("byteoracle:db:v1")
+ └── HKDF → files key    ("byteoracle:files:v1")
+```
+
+- **Argon2id** parameters are calibrated at vault creation to ≈1 s (floor: 64 MiB, t=3) and stored in the header.
+- **Recovery key**: 160 random bits + 16-bit checksum, Crockford Base32, 9 groups of 4. Shown once.
+  Input is lenient (case, spaces, O/0, I/L/1). Using it forces a new password.
+- **Password change** re-wraps the DEK only; no data is re-encrypted.
+- **Lock** (manual, Ctrl+L, auto-lock after inactivity, on exit) disposes all keys (pinned memory, zeroed)
+  and clears SQLite connection pools. Connection pooling is disabled for vault databases.
+- Passwords are Unicode-normalised (NFC) before hashing so they unlock identically on every OS.
+- The vault folder is created with mode `0700` on Linux/macOS.
+
+### What is stored outside the vault
+
+`~/.config/ByteOracle/settings.json` (or `%APPDATA%`, `~/Library/Application Support`): UI language,
+window size and the **paths and names** of recently opened vaults. Nothing else. Logs
+(`~/.local/share/ByteOracle/logs`) never contain record contents, passwords or keys.
+
+## Localization
+
+`src/ByteOracle.Desktop/Localization/Strings.resx` (English) and `Strings.de.resx` (German).
+XAML uses `{l:Tr Key}`; switching language updates the UI live. Tests fail if a key is missing in
+either language or referenced but undefined.
+
+## Testing
+
+- Infrastructure tests prove the database file is encrypted on disk, cannot be opened without the
+  key, rejects wrong passwords / mistyped recovery keys / spliced key slots, and supports FTS5.
+- Desktop tests drive the real views headlessly and render screenshots.

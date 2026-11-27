@@ -1,0 +1,287 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             xmlns:cv="using:ByteOracle.Desktop.Converters"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="ByteOracle.Desktop.Views.LockView"
+             x:DataType="vm:LockViewModel">
+  <UserControl.Resources>
+    <cv:StrengthSegmentConverter x:Key="Strength" />
+  </UserControl.Resources>
+
+  <Grid ColumnDefinitions="5*,4*">
+    <!-- ===== Brand panel ===== -->
+    <Border Grid.Column="0" Background="{StaticResource BgSidebar}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,1,0">
+      <Panel>
+        <Border Background="{StaticResource GridPattern}" />
+        <Grid RowDefinitions="Auto,*,Auto" Margin="56,56,56,40">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <c:LogoMark Width="30" Height="30" />
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Text="BYTEORACLE" FontWeight="SemiBold" FontSize="14" LetterSpacing="3.2" />
+              <TextBlock Classes="overline" Text="DEVSTARBYTE" />
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="20" MaxWidth="520" HorizontalAlignment="Left">
+            <TextBlock Classes="overline" Text="// SECURE INTELLIGENCE WORKSPACE" Foreground="{StaticResource Accent}" />
+            <TextBlock Text="{l:Tr App.Tagline}" FontSize="34" FontWeight="SemiBold" LetterSpacing="-0.6" TextWrapping="Wrap" LineHeight="42" />
+            <TextBlock Classes="subtitle" Text="{l:Tr Lock.Welcome.Subtitle}" TextWrapping="Wrap" FontSize="14" />
+            <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,8,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="shield-check" Size="13" Foreground="{StaticResource TextMuted}" />
+                <TextBlock Classes="mono muted" Text="AES-256" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="fingerprint" Size="13" Foreground="{StaticResource TextMuted}" />
+                <TextBlock Classes="mono muted" Text="ARGON2ID" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="hard-drive" Size="13" Foreground="{StaticResource TextMuted}" />
+                <TextBlock Classes="mono muted" Text="LOCAL ONLY" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <TextBlock Grid.Row="2" Classes="overline" Foreground="{StaticResource TextFaint}">
+            <Run Text="BYTEORACLE v" /><Run Text="{Binding AppVersion}" /><Run Text="  ·  © DEVSTARBYTE" />
+          </TextBlock>
+        </Grid>
+      </Panel>
+    </Border>
+
+    <!-- ===== Form panel ===== -->
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <Panel Width="380" Margin="40,72,40,40" VerticalAlignment="Center" HorizontalAlignment="Center">
+
+        <!-- Welcome / vault list -->
+        <StackPanel IsVisible="{Binding IsWelcome}" Spacing="20">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="title" Text="{l:Tr Lock.Welcome.Title}" />
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <TextBlock Classes="overline" Text="{l:Tr Lock.Recent, Upper=True}" />
+            <TextBlock Classes="muted" Text="{l:Tr Lock.NoRecent}" IsVisible="{Binding !HasRecentVaults}" />
+            <ItemsControl ItemsSource="{Binding RecentVaults}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RecentVaultItem">
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,10"
+                          Command="{Binding $parent[UserControl].((vm:LockViewModel)DataContext).SelectRecentCommand}"
+                          CommandParameter="{Binding}" Background="{StaticResource BgPanel}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Border Width="30" Height="30" CornerRadius="6" Background="{StaticResource BgRaised}" Margin="0,0,12,0">
+                        <c:Icon Kind="lock-keyhole" Size="14" Foreground="{StaticResource Accent}" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                        <TextBlock Classes="mono muted" FontSize="10.5" Text="{Binding Path}" TextTrimming="PrefixCharacterEllipsis" />
+                      </StackPanel>
+                      <c:Icon Grid.Column="2" Kind="chevron-right" Size="14" Foreground="{StaticResource TextMuted}" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <Border Classes="hairline" />
+
+          <StackPanel Spacing="8">
+            <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ShowCreateCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Kind="plus" Size="14" Foreground="{StaticResource AccentForeground}" />
+                <TextBlock Text="{l:Tr Lock.CreateVault}" Foreground="{StaticResource AccentForeground}" FontWeight="SemiBold" />
+              </StackPanel>
+            </Button>
+            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding OpenExistingCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Kind="folder-open" Size="14" Foreground="{StaticResource TextSecondary}" />
+                <TextBlock Text="{l:Tr Lock.OpenVault}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Unlock -->
+        <StackPanel IsVisible="{Binding IsUnlock}" Spacing="22">
+          <StackPanel Spacing="10">
+            <Border Width="44" Height="44" CornerRadius="10" Background="{StaticResource AccentMuted}" HorizontalAlignment="Left">
+              <c:Icon Kind="lock-keyhole" Size="20" Foreground="{StaticResource Accent}" />
+            </Border>
+            <TextBlock Classes="overline" Text="{l:Tr Lock.Unlock.Title, Upper=True}" Margin="0,6,0,0" />
+            <TextBlock Classes="title" Text="{Binding SelectedVault.Name, FallbackValue=''}" />
+            <TextBlock Classes="mono muted" Text="{Binding SelectedVault.Path, FallbackValue=''}" TextTrimming="PrefixCharacterEllipsis" />
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Password}" />
+            <TextBox x:Name="UnlockPassword" Text="{Binding Password}" PasswordChar="{Binding PasswordChar}" IsEnabled="{Binding !IsBusy}">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding UnlockCommand}" />
+              </TextBox.KeyBindings>
+              <TextBox.InnerRightContent>
+                <ToggleButton Classes="reveal" IsChecked="{Binding RevealPassword}" Background="Transparent" BorderThickness="0" Padding="8,0" Cursor="Hand">
+                  <c:Icon Kind="eye" Size="14" Foreground="{StaticResource TextMuted}" />
+                </ToggleButton>
+              </TextBox.InnerRightContent>
+            </TextBox>
+          </StackPanel>
+
+          <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding UnlockCommand}" MinHeight="38">
+            <Panel>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsBusy}">
+                <c:Icon Kind="unlock" Size="14" Foreground="{StaticResource AccentForeground}" />
+                <TextBlock Text="{l:Tr Lock.Unlock}" Foreground="{StaticResource AccentForeground}" FontWeight="SemiBold" />
+              </StackPanel>
+              <TextBlock Text="{l:Tr Lock.Unlocking}" IsVisible="{Binding IsBusy}" Foreground="{StaticResource TextSecondary}" />
+            </Panel>
+          </Button>
+
+          <StackPanel Orientation="Horizontal" Spacing="18" HorizontalAlignment="Center">
+            <Button Classes="link" Content="{l:Tr Lock.ForgotPassword}" Command="{Binding ShowRecoverCommand}" />
+            <TextBlock Classes="muted" Text="·" />
+            <Button Classes="link" Content="{l:Tr Lock.SwitchVault}" Command="{Binding ShowWelcomeCommand}" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Create -->
+        <StackPanel IsVisible="{Binding IsCreate}" Spacing="18">
+          <StackPanel Spacing="6">
+            <Button Classes="link" Command="{Binding ShowWelcomeCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <c:Icon Kind="chevron-right" Size="12" Foreground="{StaticResource TextMuted}" RenderTransform="rotate(180deg)" />
+                <TextBlock Classes="muted small" Text="{l:Tr Common.Back}" />
+              </StackPanel>
+            </Button>
+            <TextBlock Classes="title" Text="{l:Tr Lock.Create.Title}" />
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Create.Name}" />
+            <TextBox Text="{Binding VaultName}" PlaceholderText="{l:Tr Lock.Create.NamePlaceholder}" />
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Create.Location}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <Border Classes="panel" CornerRadius="6" Padding="10,0" Height="34" Margin="0,0,8,0">
+                <TextBlock Classes="mono muted" Text="{Binding TargetFolder}" VerticalAlignment="Center" TextTrimming="PrefixCharacterEllipsis" />
+              </Border>
+              <Button Grid.Column="1" Content="{l:Tr Common.Browse}" Command="{Binding BrowseParentCommand}" />
+            </Grid>
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Create.Password}" />
+            <TextBox Text="{Binding Password}" PasswordChar="{Binding PasswordChar}">
+              <TextBox.InnerRightContent>
+                <ToggleButton IsChecked="{Binding RevealPassword}" Background="Transparent" BorderThickness="0" Padding="8,0" Cursor="Hand">
+                  <c:Icon Kind="eye" Size="14" Foreground="{StaticResource TextMuted}" />
+                </ToggleButton>
+              </TextBox.InnerRightContent>
+            </TextBox>
+            <Grid ColumnDefinitions="*,*,*,*,Auto" Margin="0,8,0,0">
+              <Border Grid.Column="0" Height="3" CornerRadius="2" Margin="0,0,4,0" Background="{Binding StrengthLevel, Converter={StaticResource Strength}, ConverterParameter=1}" />
+              <Border Grid.Column="1" Height="3" CornerRadius="2" Margin="0,0,4,0" Background="{Binding StrengthLevel, Converter={StaticResource Strength}, ConverterParameter=2}" />
+              <Border Grid.Column="2" Height="3" CornerRadius="2" Margin="0,0,4,0" Background="{Binding StrengthLevel, Converter={StaticResource Strength}, ConverterParameter=3}" />
+              <Border Grid.Column="3" Height="3" CornerRadius="2" Background="{Binding StrengthLevel, Converter={StaticResource Strength}, ConverterParameter=4}" />
+              <TextBlock Grid.Column="4" Classes="mono muted" FontSize="10.5" Margin="12,0,0,0" MinWidth="74" TextAlignment="Right" Text="{Binding StrengthLabel}" />
+            </Grid>
+            <TextBlock Classes="muted small" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:Tr Lock.Create.PasswordHint}" />
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Create.Confirm}" />
+            <TextBox Text="{Binding ConfirmPassword}" PasswordChar="{Binding PasswordChar}">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding CreateCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+          </StackPanel>
+
+          <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateCommand}" MinHeight="38">
+            <Panel>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsBusy}">
+                <c:Icon Kind="shield-check" Size="14" Foreground="{StaticResource AccentForeground}" />
+                <TextBlock Text="{l:Tr Lock.Create.Submit}" Foreground="{StaticResource AccentForeground}" FontWeight="SemiBold" />
+              </StackPanel>
+              <TextBlock Text="{l:Tr Lock.Create.Working}" IsVisible="{Binding IsBusy}" Foreground="{StaticResource TextSecondary}" />
+            </Panel>
+          </Button>
+        </StackPanel>
+
+        <!-- Recovery key (shown once) -->
+        <StackPanel IsVisible="{Binding IsRecoveryKey}" Spacing="18">
+          <Border Width="44" Height="44" CornerRadius="10" Background="#22D4A35F" HorizontalAlignment="Left">
+            <c:Icon Kind="key-round" Size="20" Foreground="{StaticResource Warning}" />
+          </Border>
+          <TextBlock Classes="title" Text="{l:Tr Lock.Recovery.Title}" />
+          <TextBlock Classes="subtitle" TextWrapping="Wrap" Text="{l:Tr Lock.Recovery.Body}" LineHeight="20" />
+          <Border Classes="panel" Padding="16,14" BorderBrush="{StaticResource BorderDefault}">
+            <Grid ColumnDefinitions="*,Auto">
+              <SelectableTextBlock Text="{Binding RecoveryKeyDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="16"
+                                   LetterSpacing="0.8" LineHeight="28" Foreground="{StaticResource TextPrimary}" />
+              <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding CopyRecoveryKeyCommand}" ToolTip.Tip="{l:Tr Common.Copy}">
+                <Panel>
+                  <c:Icon Kind="copy" Size="14" Foreground="{StaticResource TextSecondary}" IsVisible="{Binding !RecoveryKeyCopied}" />
+                  <c:Icon Kind="check" Size="14" Foreground="{StaticResource Success}" IsVisible="{Binding RecoveryKeyCopied}" />
+                </Panel>
+              </Button>
+            </Grid>
+          </Border>
+          <CheckBox IsChecked="{Binding RecoveryKeyStored}" Content="{l:Tr Lock.Recovery.Confirm}" />
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="38"
+                  Command="{Binding FinishCreationCommand}" Content="{l:Tr Lock.Recovery.Enter}" />
+        </StackPanel>
+
+        <!-- Recover with recovery key -->
+        <StackPanel IsVisible="{Binding IsRecover}" Spacing="18">
+          <StackPanel Spacing="6">
+            <Button Classes="link" Command="{Binding BackToUnlockCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <c:Icon Kind="chevron-right" Size="12" Foreground="{StaticResource TextMuted}" RenderTransform="rotate(180deg)" />
+                <TextBlock Classes="muted small" Text="{l:Tr Common.Back}" />
+              </StackPanel>
+            </Button>
+            <TextBlock Classes="title" Text="{l:Tr Lock.Recover.Title}" />
+            <TextBlock Classes="mono muted" Text="{Binding SelectedVault.Name, FallbackValue=''}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Recover.Key}" />
+            <TextBox Classes="mono" Text="{Binding RecoveryKeyInput}" PlaceholderText="XXXX-XXXX-XXXX-…" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Recover.NewPassword}" />
+            <TextBox Text="{Binding Password}" PasswordChar="{Binding PasswordChar}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Lock.Create.Confirm}" />
+            <TextBox Text="{Binding ConfirmPassword}" PasswordChar="{Binding PasswordChar}" />
+          </StackPanel>
+          <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="38"
+                  Command="{Binding RecoverCommand}">
+            <Panel>
+              <TextBlock Text="{l:Tr Lock.Recover.Submit}" IsVisible="{Binding !IsBusy}" Foreground="{StaticResource AccentForeground}" FontWeight="SemiBold" />
+              <TextBlock Text="{l:Tr Lock.Unlocking}" IsVisible="{Binding IsBusy}" Foreground="{StaticResource TextSecondary}" />
+            </Panel>
+          </Button>
+        </StackPanel>
+      </Panel>
+    </ScrollViewer>
+
+    <!-- Window drag strip across the top -->
+    <Border Grid.ColumnSpan="2" Height="40" VerticalAlignment="Top" Background="Transparent"
+            chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+  </Grid>
+</UserControl>

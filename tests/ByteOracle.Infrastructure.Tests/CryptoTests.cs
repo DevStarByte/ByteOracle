@@ -54,3 +54,25 @@ public sealed class CryptoTests
         Assert.Throws<ObjectDisposedException>(() => key.ToHex());
     }
 }
+
+public sealed class KdfCalibrationTests(ITestOutputHelper output)
+{
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void Calibration_hits_target_without_dropping_below_minimum()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var parameters = Argon2idKdf.Calibrate(TimeSpan.FromSeconds(1));
+        var calibration = watch.Elapsed;
+
+        watch.Restart();
+        using var _ = Argon2idKdf.Derive("benchmark password", new byte[16], parameters);
+        var unlock = watch.Elapsed;
+        output.WriteLine($"m={parameters.MemoryKiB / 1024} MiB t={parameters.Iterations} p={parameters.Parallelism}; calibration {calibration.TotalSeconds:F1}s; unlock {unlock.TotalMilliseconds:F0} ms");
+
+        Assert.True(parameters.MemoryKiB >= KdfParameters.Minimum.MemoryKiB);
+        Assert.True(parameters.Iterations >= KdfParameters.Minimum.Iterations);
+        Assert.InRange(unlock, TimeSpan.FromMilliseconds(250), TimeSpan.FromSeconds(4));
+        Assert.True(calibration < TimeSpan.FromSeconds(20), $"Calibration took {calibration}");
+    }
+}

@@ -1,0 +1,71 @@
+using System.Collections.Frozen;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+
+namespace ByteOracle.Desktop.Controls;
+
+/// <summary>
+/// Glyph from the bundled Lucide icon font (ISC licence). Use the icon's Lucide name:
+/// <c>&lt;c:Icon Kind="lock" Size="16" /&gt;</c>.
+/// </summary>
+public sealed class Icon : TextBlock
+{
+    public static readonly StyledProperty<string?> KindProperty =
+        AvaloniaProperty.Register<Icon, string?>(nameof(Kind));
+
+    public static readonly StyledProperty<double> SizeProperty =
+        AvaloniaProperty.Register<Icon, double>(nameof(Size), 16);
+
+    private static readonly FontFamily IconFamily = new("avares://ByteOracle/Assets/Fonts/lucide.ttf#lucide");
+
+    private static readonly FrozenDictionary<string, char> Glyphs = new Dictionary<string, char>(StringComparer.Ordinal)
+    {
+        ["layout-dashboard"] = '', ["folder-open"] = '', ["folder"] = '', ["users"] = '',
+        ["user"] = '', ["building-2"] = '', ["map-pin"] = '', ["network"] = '',
+        ["share-2"] = '', ["files"] = '', ["file-text"] = '', ["search"] = '',
+        ["settings"] = '', ["lock"] = '', ["lock-keyhole"] = '', ["unlock"] = '',
+        ["shield"] = '', ["shield-check"] = '', ["key-round"] = '', ["plus"] = '',
+        ["x"] = '', ["copy"] = '', ["chevron-right"] = '', ["chevron-down"] = '',
+        ["command"] = '', ["eye"] = '', ["eye-off"] = '', ["activity"] = '',
+        ["tag"] = '', ["clock"] = '', ["languages"] = '', ["circle-alert"] = '',
+        ["check"] = '', ["hard-drive"] = '', ["database"] = '', ["fingerprint"] = '',
+        ["scan-eye"] = '', ["radar"] = '', ["globe"] = '', ["layers"] = '',
+        ["briefcase"] = '', ["boxes"] = '', ["arrow-right"] = '', ["log-out"] = '',
+        ["info"] = '', ["triangle-alert"] = '',
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    static Icon()
+    {
+        KindProperty.Changed.AddClassHandler<Icon>((icon, _) => icon.Text = Resolve(icon.Kind));
+        SizeProperty.Changed.AddClassHandler<Icon>((icon, _) => icon.FontSize = icon.Size);
+    }
+
+    public Icon()
+    {
+        FontFamily = IconFamily;
+        FontSize = Size;
+        LineHeight = double.NaN;
+        TextAlignment = TextAlignment.Center;
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+    }
+
+    public string? Kind
+    {
+        get => GetValue(KindProperty);
+        set => SetValue(KindProperty, value);
+    }
+
+    public double Size
+    {
+        get => GetValue(SizeProperty);
+        set => SetValue(SizeProperty, value);
+    }
+
+    protected override Type StyleKeyOverride => typeof(TextBlock);
+
+    public static bool Exists(string kind) => Glyphs.ContainsKey(kind);
+
+    private static string Resolve(string? kind) =>
+        kind is not null && Glyphs.TryGetValue(kind, out var glyph) ? glyph.ToString() : string.Empty;
+}

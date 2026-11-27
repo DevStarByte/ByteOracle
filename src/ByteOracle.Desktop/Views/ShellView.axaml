@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             x:Class="ByteOracle.Desktop.Views.ShellView"
+             x:DataType="vm:ShellViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:NavItem">
+      <StackPanel Orientation="Horizontal" Spacing="11">
+        <c:Icon Kind="{Binding Icon}" Size="15" Foreground="{StaticResource TextMuted}" />
+        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" Foreground="{Binding $parent[ListBoxItem].Foreground}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Panel>
+    <Grid ColumnDefinitions="232,*" RowDefinitions="*,26">
+      <!-- ===== Sidebar ===== -->
+      <Border Grid.Column="0" Grid.Row="0" Background="{StaticResource BgSidebar}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="52,Auto,Auto,*,Auto,Auto">
+          <!-- Brand (also a drag handle) -->
+          <Border Grid.Row="0" Padding="18,0" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <c:LogoMark Width="22" Height="22" />
+              <TextBlock Text="BYTEORACLE" FontWeight="SemiBold" FontSize="12.5" LetterSpacing="2.6" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <!-- Command palette trigger -->
+          <Button Grid.Row="1" Margin="12,6,12,14" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                  Padding="10,0" Height="32" Background="{StaticResource BgPanel}" Command="{Binding OpenPaletteCommand}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <c:Icon Kind="search" Size="13" Foreground="{StaticResource TextMuted}" Margin="0,0,8,0" />
+              <TextBlock Grid.Column="1" Text="{l:Tr Nav.Search}" Classes="muted" FontWeight="Normal" VerticalAlignment="Center" />
+              <Border Grid.Column="2" Classes="kbd" HorizontalAlignment="Right"><TextBlock Text="Ctrl K" /></Border>
+            </Grid>
+          </Button>
+
+          <TextBlock Grid.Row="2" Classes="overline" Margin="22,4,0,6" Text="{l:Tr Nav.Section.Intelligence}" />
+          <ListBox Grid.Row="3" Classes="nav" Margin="10,0" ItemsSource="{Binding MainNav}" SelectedItem="{Binding SelectedMainNav}" />
+
+          <StackPanel Grid.Row="4" Margin="10,0,10,10">
+            <TextBlock Classes="overline" Margin="12,0,0,6" Text="{l:Tr Nav.Section.System}" />
+            <ListBox Classes="nav" ItemsSource="{Binding SystemNav}" SelectedItem="{Binding SelectedSystemNav}" />
+          </StackPanel>
+
+          <!-- Vault card -->
+          <Border Grid.Row="5" Margin="10,0,10,12" Padding="12,10" Classes="panel" CornerRadius="8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="28" Height="28" CornerRadius="6" Background="{StaticResource AccentMuted}" Margin="0,0,10,0">
+                <c:Icon Kind="shield-check" Size="14" Foreground="{StaticResource Accent}" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="{Binding VaultName}" FontWeight="Medium" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="overline" Text="{l:Tr Shell.Encrypted, Upper=True}" Foreground="{StaticResource Success}" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="icon ghost" Command="{Binding LockCommand}" ToolTip.Tip="{l:Tr Shell.Lock}">
+                <c:Icon Kind="lock" Size="14" Foreground="{StaticResource TextSecondary}" />
+              </Button>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- ===== Main column ===== -->
+      <Grid Grid.Column="1" Grid.Row="0" RowDefinitions="52,*">
+        <!-- Top bar: page title + window drag area -->
+        <Border Grid.Row="0" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="28,0,160,0"
+                Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Classes="muted" Text="{Binding VaultName}" />
+            <c:Icon Kind="chevron-right" Size="12" Foreground="{StaticResource TextFaint}" />
+            <TextBlock Text="{Binding SelectedNav.Title, FallbackValue=''}" FontWeight="Medium" />
+          </StackPanel>
+        </Border>
+
+        <ContentControl Grid.Row="1" Classes="page" Content="{Binding CurrentPage}" />
+      </Grid>
+
+      <!-- ===== Status bar ===== -->
+      <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource BgSidebar}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="14,0">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Ellipse Width="6" Height="6" Fill="{StaticResource Success}" />
+              <TextBlock Classes="overline" Text="{l:Tr Shell.Encrypted, Upper=True}" />
+            </StackPanel>
+            <TextBlock Classes="overline" Text="{Binding CipherLabel}" />
+            <TextBlock Classes="overline" Text="{Binding VaultPath}" TextTrimming="PrefixCharacterEllipsis" MaxWidth="520" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <c:Icon Kind="clock" Size="11" Foreground="{StaticResource TextFaint}" />
+            <TextBlock Classes="overline" Text="{Binding AutoLockLabel}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== Command palette overlay ===== -->
+    <Panel IsVisible="{Binding Palette.IsOpen}">
+      <Border Background="#99050608" PointerPressed="OnPaletteBackdropPressed" />
+      <Border Width="580" VerticalAlignment="Top" Margin="0,110,0,0" Classes="panel" Background="{StaticResource BgRaised}"
+              BorderBrush="{StaticResource BorderStrong}" BoxShadow="0 24 64 0 #A0000000" ClipToBounds="True">
+        <StackPanel>
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,0">
+            <c:Icon Kind="command" Size="15" Foreground="{StaticResource Accent}" />
+            <TextBox x:Name="PaletteInput" Classes="bare" Grid.Column="1" Text="{Binding Palette.Query}" PlaceholderText="{l:Tr Palette.Placeholder}"
+                     Background="Transparent" BorderThickness="0" FontSize="14" MinHeight="50" Padding="12,0" VerticalContentAlignment="Center" />
+            <Border Grid.Column="2" Classes="kbd"><TextBlock Text="ESC" /></Border>
+          </Grid>
+          <Border Classes="hairline" />
+          <ListBox ItemsSource="{Binding Palette.Results}" SelectedItem="{Binding Palette.Selected}" MaxHeight="360" Background="Transparent" Padding="6"
+                   DoubleTapped="OnPaletteItemActivated">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="CornerRadius" Value="6" />
+              </Style>
+              <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{StaticResource BgSelected}" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteCommand">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <c:Icon Kind="{Binding Icon}" Size="14" Foreground="{StaticResource TextSecondary}" Margin="0,0,12,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="mono muted" FontSize="10.5" Text="{Binding Hint}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="muted" Margin="18,4,18,16" Text="{l:Tr Palette.NoResults}" IsVisible="{Binding Palette.HasNoResults}" />
+        </StackPanel>
+      </Border>
+    </Panel>
+  </Panel>
+</UserControl>

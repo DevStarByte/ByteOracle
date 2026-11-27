@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App.Tagline" xml:space="preserve"><value>Wissen vernetzt. Informationen geordnet.</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Common.Continue" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Common.Browse" xml:space="preserve"><value>Durchsuchen…</value></data>
+  <data name="Common.Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Common.Copied" xml:space="preserve"><value>Kopiert</value></data>
+  <data name="Common.ComingSoon" xml:space="preserve"><value>Für eine spätere Phase geplant</value></data>
+  <data name="Lock.Welcome.Title" xml:space="preserve"><value>Intelligence-Tresor öffnen</value></data>
+  <data name="Lock.Welcome.Subtitle" xml:space="preserve"><value>Alle Daten werden auf diesem Gerät verschlüsselt. Nichts verlässt es.</value></data>
+  <data name="Lock.Recent" xml:space="preserve"><value>Zuletzt verwendet</value></data>
+  <data name="Lock.NoRecent" xml:space="preserve"><value>Noch keine Tresore geöffnet.</value></data>
+  <data name="Lock.CreateVault" xml:space="preserve"><value>Neuen Tresor anlegen</value></data>
+  <data name="Lock.OpenVault" xml:space="preserve"><value>Vorhandenen Tresor öffnen…</value></data>
+  <data name="Lock.Unlock.Title" xml:space="preserve"><value>Tresor entsperren</value></data>
+  <data name="Lock.Password" xml:space="preserve"><value>Passwort</value></data>
+  <data name="Lock.Unlock" xml:space="preserve"><value>Entsperren</value></data>
+  <data name="Lock.Unlocking" xml:space="preserve"><value>Schlüssel wird abgeleitet…</value></data>
+  <data name="Lock.ForgotPassword" xml:space="preserve"><value>Wiederherstellungsschlüssel verwenden</value></data>
+  <data name="Lock.SwitchVault" xml:space="preserve"><value>Anderer Tresor</value></data>
+  <data name="Lock.Create.Title" xml:space="preserve"><value>Tresor anlegen</value></data>
+  <data name="Lock.Create.Name" xml:space="preserve"><value>Name des Tresors</value></data>
+  <data name="Lock.Create.NamePlaceholder" xml:space="preserve"><value>z. B. Hauptermittlung</value></data>
+  <data name="Lock.Create.Location" xml:space="preserve"><value>Speicherort</value></data>
+  <data name="Lock.Create.Password" xml:space="preserve"><value>Master-Passwort</value></data>
+  <data name="Lock.Create.Confirm" xml:space="preserve"><value>Passwort bestätigen</value></data>
+  <data name="Lock.Create.PasswordHint" xml:space="preserve"><value>Mindestens 12 Zeichen. Eine Passphrase aus mehreren Wörtern ist am besten.</value></data>
+  <data name="Lock.Create.Submit" xml:space="preserve"><value>Verschlüsselten Tresor anlegen</value></data>
+  <data name="Lock.Create.Working" xml:space="preserve"><value>Verschlüsselung wird kalibriert…</value></data>
+  <data name="Lock.Create.Mismatch" xml:space="preserve"><value>Die Passwörter stimmen nicht überein.</value></data>
+  <data name="Lock.Create.TooShort" xml:space="preserve"><value>Das Passwort ist zu kurz.</value></data>
+  <data name="Lock.Create.NameRequired" xml:space="preserve"><value>Bitte einen Namen eingeben.</value></data>
+  <data name="Lock.Recovery.Title" xml:space="preserve"><value>Ihr Wiederherstellungsschlüssel</value></data>
+  <data name="Lock.Recovery.Body" xml:space="preserve"><value>Dieser Schlüssel ist der einzige Weg zurück, falls Sie Ihr Passwort vergessen. Er wird nur einmal angezeigt und nirgends gespeichert. Notieren oder drucken Sie ihn und bewahren Sie ihn sicher und offline auf.</value></data>
+  <data name="Lock.Recovery.Confirm" xml:space="preserve"><value>Ich habe den Wiederherstellungsschlüssel sicher aufbewahrt</value></data>
+  <data name="Lock.Recovery.Enter" xml:space="preserve"><value>Tresor öffnen</value></data>
+  <data name="Lock.Recover.Title" xml:space="preserve"><value>Zugang wiederherstellen</value></data>
+  <data name="Lock.Recover.Key" xml:space="preserve"><value>Wiederherstellungsschlüssel</value></data>
+  <data name="Lock.Recover.NewPassword" xml:space="preserve"><value>Neues Master-Passwort</value></data>
+  <data name="Lock.Recover.Submit" xml:space="preserve"><value>Wiederherstellen und Passwort setzen</value></data>
+  <data name="Lock.Error.Credentials" xml:space="preserve"><value>Passwort oder Wiederherstellungsschlüssel ist falsch.</value></data>
+  <data name="Lock.Error.NotAVault" xml:space="preserve"><value>Der gewählte Ordner ist kein ByteOracle-Tresor.</value></data>
+  <data name="Lock.Error.Missing" xml:space="preserve"><value>Dieser Tresor wurde nicht gefunden. Er wurde eventuell verschoben.</value></data>
+  <data name="Strength.TooShort" xml:space="preserve"><value>Zu kurz</value></data>
+  <data name="Strength.Weak" xml:space="preserve"><value>Schwach</value></data>
+  <data name="Strength.Fair" xml:space="preserve"><value>Mittel</value></data>
+  <data name="Strength.Strong" xml:space="preserve"><value>Stark</value></data>
+  <data name="Strength.Excellent" xml:space="preserve"><value>Ausgezeichnet</value></data>
+  <data name="Nav.Dashboard" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="Nav.Dossiers" xml:space="preserve"><value>Dossiers</value></data>
+  <data name="Nav.Entities" xml:space="preserve"><value>Entitäten</value></data>
+  <data name="Nav.Graph" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="Nav.Files" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Nav.Search" xml:space="preserve"><value>Suche</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Nav.Section.Intelligence" xml:space="preserve"><value>INTELLIGENCE</value></data>
+  <data name="Nav.Section.System" xml:space="preserve"><value>SYSTEM</value></data>
+  <data name="Shell.SearchPlaceholder" xml:space="preserve"><value>Suchen oder Befehl ausführen…</value></data>
+  <data name="Shell.Lock" xml:space="preserve"><value>Tresor sperren</value></data>
+  <data name="Shell.Encrypted" xml:space="preserve"><value>Verschlüsselt</value></data>
+  <data name="Shell.AutoLockIn" xml:space="preserve"><value>Auto-Sperre {0}</value></data>
+  <data name="Palette.Placeholder" xml:space="preserve"><value>Befehl eingeben…</value></data>
+  <data name="Palette.GoTo" xml:space="preserve"><value>Gehe zu {0}</value></data>
+  <data name="Palette.NoResults" xml:space="preserve"><value>Keine passenden Befehle</value></data>
+  <data name="Dashboard.Title" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="Dashboard.Subtitle" xml:space="preserve"><value>Tresorübersicht</value></data>
+  <data name="Dashboard.Dossiers" xml:space="preserve"><value>Dossiers</value></data>
+  <data name="Dashboard.Entities" xml:space="preserve"><value>Entitäten</value></data>
+  <data name="Dashboard.Documents" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Dashboard.Links" xml:space="preserve"><value>Beziehungen</value></data>
+  <data name="Dashboard.Activity" xml:space="preserve"><value>Aktivitätsprotokoll</value></data>
+  <data name="Dashboard.NoActivity" xml:space="preserve"><value>Noch keine Aktivität aufgezeichnet.</value></data>
+  <data name="Dashboard.EntityTypes" xml:space="preserve"><value>Entitätstypen</value></data>
+  <data name="Dashboard.VaultStatus" xml:space="preserve"><value>Tresorstatus</value></data>
+  <data name="Dashboard.Cipher" xml:space="preserve"><value>Verschlüsselung</value></data>
+  <data name="Dashboard.Created" xml:space="preserve"><value>Angelegt</value></data>
+  <data name="Dashboard.Location" xml:space="preserve"><value>Speicherort</value></data>
+  <data name="Activity.VaultCreated" xml:space="preserve"><value>Tresor angelegt</value></data>
+  <data name="Activity.VaultUnlocked" xml:space="preserve"><value>Tresor entsperrt</value></data>
+  <data name="Activity.VaultLocked" xml:space="preserve"><value>Tresor gesperrt</value></data>
+  <data name="Activity.PasswordChanged" xml:space="preserve"><value>Master-Passwort geändert</value></data>
+  <data name="Activity.Created" xml:space="preserve"><value>Erstellt</value></data>
+  <data name="Activity.Updated" xml:space="preserve"><value>Geändert</value></data>
+  <data name="Activity.Archived" xml:space="preserve"><value>Archiviert</value></data>
+  <data name="Activity.Restored" xml:space="preserve"><value>Wiederhergestellt</value></data>
+  <data name="Activity.Deleted" xml:space="preserve"><value>Gelöscht</value></data>
+  <data name="Activity.Linked" xml:space="preserve"><value>Verknüpft</value></data>
+  <data name="Activity.Unlinked" xml:space="preserve"><value>Verknüpfung entfernt</value></data>
+  <data name="Activity.FileAttached" xml:space="preserve"><value>Datei angehängt</value></data>
+  <data name="Activity.BackupCreated" xml:space="preserve"><value>Sicherung erstellt</value></data>
+  <data name="EntityType.person" xml:space="preserve"><value>Person</value></data>
+  <data name="EntityType.organization" xml:space="preserve"><value>Organisation</value></data>
+  <data name="EntityType.company" xml:space="preserve"><value>Unternehmen</value></data>
+  <data name="EntityType.location" xml:space="preserve"><value>Ort</value></data>
+  <data name="EntityType.group" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="EntityType.project" xml:space="preserve"><value>Projekt</value></data>
+  <data name="Placeholder.Dossiers" xml:space="preserve"><value>Fallakten mit Notizen, Kategorien, Tags und verknüpften Datensätzen.</value></data>
+  <data name="Placeholder.Entities" xml:space="preserve"><value>Personen, Organisationen, Unternehmen, Orte, Gruppen und Projekte.</value></data>
+  <data name="Placeholder.Graph" xml:space="preserve"><value>Interaktives Beziehungsnetzwerk über alle Datensätze.</value></data>
+  <data name="Placeholder.Files" xml:space="preserve"><value>Verschlüsselte Dokumentablage mit Vorschau und Volltextsuche.</value></data>
+  <data name="Placeholder.Search" xml:space="preserve"><value>Globale Volltextsuche mit erweiterten Filtern.</value></data>
+  <data name="Placeholder.Phase" xml:space="preserve"><value>Phase {0}</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Settings.General" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Settings.LanguageHint" xml:space="preserve"><value>Wird sofort übernommen.</value></data>
+  <data name="Settings.Security" xml:space="preserve"><value>Sicherheit</value></data>
+  <data name="Settings.AutoLock" xml:space="preserve"><value>Automatisch sperren nach Inaktivität</value></data>
+  <data name="Settings.AutoLockHint" xml:space="preserve"><value>Sperrt den Tresor und entfernt die Schlüssel aus dem Speicher.</value></data>
+  <data name="Settings.AutoLock.Off" xml:space="preserve"><value>Nie</value></data>
+  <data name="Settings.AutoLock.Minutes" xml:space="preserve"><value>{0} Minuten</value></data>
+  <data name="Settings.ChangePassword" xml:space="preserve"><value>Master-Passwort ändern</value></data>
+  <data name="Settings.CurrentPassword" xml:space="preserve"><value>Aktuelles Passwort</value></data>
+  <data name="Settings.NewPassword" xml:space="preserve"><value>Neues Passwort</value></data>
+  <data name="Settings.ConfirmPassword" xml:space="preserve"><value>Neues Passwort bestätigen</value></data>
+  <data name="Settings.PasswordChanged" xml:space="preserve"><value>Passwort geändert.</value></data>
+  <data name="Settings.Vault" xml:space="preserve"><value>Tresor</value></data>
+  <data name="Settings.VaultName" xml:space="preserve"><value>Name</value></data>
+  <data name="Settings.VaultId" xml:space="preserve"><value>Tresor-ID</value></data>
+  <data name="Settings.VaultPath" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Settings.About" xml:space="preserve"><value>Über</value></data>
+  <data name="Settings.Version" xml:space="preserve"><value>Version {0}</value></data>
+</root>

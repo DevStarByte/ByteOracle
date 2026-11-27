@@ -1,0 +1,66 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using ByteOracle.Application.Vault;
+using ByteOracle.Desktop.Localization;
+using ByteOracle.Desktop.Services;
+using ByteOracle.Desktop.ViewModels;
+using ByteOracle.Desktop.Views;
+using ByteOracle.Infrastructure;
+using ByteOracle.Infrastructure.Vault;
+using Microsoft.Extensions.DependencyInjection;
+using Serilog;
+
+namespace ByteOracle.Desktop;
+
+public sealed class App : Avalonia.Application
+{
+    private ServiceProvider? _services;
+
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var platform = new WindowPlatformServices();
+            _services = ConfigureServices(platform);
+
+            var settings = _services.GetRequiredService<AppSettings>();
+            settings.Load();
+            Loc.Instance.Culture = Loc.Resolve(settings.Data.Language);
+
+            _ = _services.GetRequiredService<AutoLockService>();
+            var window = new MainWindow(settings, _services.GetRequiredService<AutoLockService>())
+            {
+                DataContext = _services.GetRequiredService<MainWindowViewModel>(),
+            };
+            platform.Attach(window);
+            desktop.MainWindow = window;
+            desktop.ShutdownRequested += (_, _) =>
+            {
+                // Lock first: clears keys and writes the final activity entry.
+                _services.GetRequiredService<IVaultService>().Lock();
+                _services.Dispose();
+            };
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    internal static ServiceProvider ConfigureServices(IPlatformServices platform, Action<VaultCryptoOptions>? crypto = null)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging(builder => builder.AddSerilog(dispose: false));
+        services.AddByteOracleInfrastructure(crypto);
+        services.AddSingleton(platform);
+        services.AddSingleton<AppSettings>();
+        services.AddSingleton<AutoLockService>();
+        services.AddSingleton<MainWindowViewModel>();
+        services.AddTransient<LockViewModel>();
+        services.AddTransient<ShellViewModel>();
+        services.AddTransient<DashboardViewModel>();
+        services.AddTransient<SettingsViewModel>();
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+}

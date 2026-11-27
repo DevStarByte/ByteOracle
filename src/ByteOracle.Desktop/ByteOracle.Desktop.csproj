@@ -6,6 +6,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <!-- Data-bound view-model properties must be instance members even when they read no state. -->
+    <NoWarn>$(NoWarn);CA1822</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
@@ -24,11 +26,6 @@
     <ProjectReference Include="..\ByteOracle.Infrastructure\ByteOracle.Infrastructure.csproj" />
     <ProjectReference Include="..\ByteOracle.Editor\ByteOracle.Editor.csproj" />
     <ProjectReference Include="..\ByteOracle.Graph\ByteOracle.Graph.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Update="Localization\Strings.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ByteOracle.Desktop.Tests" />
