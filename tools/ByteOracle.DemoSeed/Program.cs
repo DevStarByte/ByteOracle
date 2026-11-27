@@ -1,0 +1,243 @@
+// Creates a demo vault with a fictional investigation so ByteOracle can be explored without typing data in.
+//
+//   dotnet run --project tools/ByteOracle.DemoSeed -- [--folder <path>] [--password <password>]
+//
+// All people, companies and places are invented. Uses the same services as the desktop app.
+using System.Collections.Immutable;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using ByteOracle.Application.Records;
+using ByteOracle.Application.Search;
+using ByteOracle.Application.Vault;
+using ByteOracle.Domain.Common;
+using ByteOracle.Domain.Objects;
+using ByteOracle.Domain.Relationships;
+using ByteOracle.Editor.Model;
+using ByteOracle.Infrastructure;
+using ByteOracle.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+var options = ParseArgs(args);
+var home = Environment.GetEnvironmentVariable("BYTEORACLE_HOME");
+var dataDir = home is { Length: > 0 } ? Path.Combine(home, "data") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ByteOracle");
+var configDir = home is { Length: > 0 } ? Path.Combine(home, "config") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ByteOracle");
+var folder = Path.GetFullPath(options.GetValueOrDefault("folder") ?? Path.Combine(dataDir, "vaults", "Demo - Operation Nightfall"));
+var password = options.GetValueOrDefault("password") ?? "nightfall-demo-2026";
+
+if (File.Exists(Path.Combine(folder, "vault.header.json")))
+{
+    Console.Error.WriteLine($"A vault already exists at {folder}. Delete it first or pass --folder.");
+    return 1;
+}
+
+var services = new ServiceCollection()
+    .AddLogging()
+    .AddByteOracleInfrastructure()
+    .BuildServiceProvider();
+
+var vault = services.GetRequiredService<IVaultService>();
+Console.WriteLine("Creating vault (calibrating Argon2id, a few seconds)…");
+var created = await vault.CreateAsync(folder, "Demo - Operation Nightfall", password);
+
+var dossiers = services.GetRequiredService<IDossierService>();
+var entities = services.GetRequiredService<IEntityService>();
+var taxonomy = services.GetRequiredService<ITaxonomyService>();
+var types = (await entities.ListTypesAsync()).ToDictionary(t => t.Key);
+
+// ------------------------------------------------------------------ entities
+var e = new Dictionary<string, Guid>();
+
+async Task Entity(string key, string name, string type, string summary, Sensitivity sensitivity, string[] tags, EditorDocument? notes = null, bool pinned = false)
+{
+    notes ??= new EditorDocument([Block.Paragraph(summary)]);
+    var r = await entities.CreateAsync(new EntityInput(name, summary, types[type].Id, sensitivity, tags,
+        EditorDocumentSerializer.Serialize(notes), EditorDocumentSerializer.ToPlainText(notes)));
+    if (pinned)
+    {
+        await entities.SetPinnedAsync(r.Id, true);
+    }
+
+    e[key] = r.Id;
+}
+
+await Entity("hale", "Viktor Hale", "person", "Suspected organiser of the harbour network. Never signs anything himself.", Sensitivity.Restricted, ["suspect", "smuggling"],
+    Doc(H2("Profile"),
+        P(T("Born 1971. Former shipping broker, now listed as "), B("consultant"), T(" for Northgate Holdings.")),
+        Bullet("Drives a dark grey sedan, plate partially known: VL-7…"),
+        Bullet("Meets contacts at Café Brücke, usually Tuesdays before 09:00"),
+        H3("Open questions"),
+        Check("Confirm link to Blue Lantern", true),
+        Check("Identify second phone number", false)),
+    pinned: true);
+await Entity("lindqvist", "Mara Lindqvist", "person", "Logistics manager at Helix; signs the night manifests.", Sensitivity.Confidential, ["logistics"]);
+await Entity("brandt", "Jonas Brandt", "person", "Customs officer on the Pier 41 night shift. Possible insider.", Sensitivity.Restricted, ["customs", "insider"]);
+await Entity("sokolova", "Elena Sokolova", "person", "External accountant for Northgate Holdings and two of its subsidiaries.", Sensitivity.Confidential, ["finance"]);
+await Entity("courier", "Unknown courier", "person", "Delivers envelopes to Pier 41 every second Thursday. Identity unconfirmed.", Sensitivity.Internal, ["unverified"]);
+await Entity("helix", "Helix Logistics GmbH", "company", "Freight forwarder operating warehouse 41. Ownership via Northgate.", Sensitivity.Internal, ["logistics", "shell-company"]);
+await Entity("northgate", "Northgate Holdings Ltd.", "company", "Holding company with three subsidiaries and no visible operations.", Sensitivity.Confidential, ["shell-company", "finance"], pinned: true);
+await Entity("aurora", "Aurora Maritime", "company", "Operator of the vessel MV Aurora, regular caller at Vellmar harbour.", Sensitivity.Internal, ["maritime"]);
+await Entity("portauthority", "Vellmar Port Authority", "organization", "Public body managing berths, customs liaison and security at Vellmar harbour.", Sensitivity.Unrestricted, ["harbour"]);
+await Entity("pier41", "Pier 41 warehouse", "location", "Bonded warehouse in the Vellmar harbour district, leased to Helix Logistics.", Sensitivity.Internal, ["harbour"]);
+await Entity("cafe", "Café Brücke", "location", "Café opposite the harbour gate. Used for meetings.", Sensitivity.Internal, ["meeting-point"]);
+await Entity("lantern", "Blue Lantern", "group", "Loose network of dock workers and drivers moving goods off the books.", Sensitivity.Restricted, ["smuggling", "suspect"]);
+await Entity("nightfall", "Operation Nightfall", "project", "Umbrella investigation into undeclared cargo at Vellmar harbour.", Sensitivity.Confidential, ["smuggling"]);
+
+// ------------------------------------------------------------------ dossiers
+var crime = await taxonomy.CreateCategoryAsync("Organised crime");
+var finance = await taxonomy.CreateCategoryAsync("Financial");
+var logistics = await taxonomy.CreateCategoryAsync("Logistics");
+var d = new Dictionary<string, Guid>();
+
+async Task Dossier(string key, string title, string summary, DossierStatus status, Sensitivity sensitivity, Guid? category, string[] tags, EditorDocument notes, bool pinned = false, bool archived = false)
+{
+    var r = await dossiers.CreateAsync(new DossierInput(title, summary, status, sensitivity, category, tags,
+        EditorDocumentSerializer.Serialize(notes), EditorDocumentSerializer.ToPlainText(notes)));
+    if (pinned)
+    {
+        await dossiers.SetPinnedAsync(r.Id, true);
+    }
+
+    if (archived)
+    {
+        await dossiers.SetArchivedAsync(r.Id, true);
+    }
+
+    d[key] = r.Id;
+}
+
+await Dossier("harbour", "Harbour smuggling network", "Undeclared cargo moved through Pier 41 at night, relabelled before customs inspection.",
+    DossierStatus.Active, Sensitivity.Confidential, crime.Id, ["smuggling", "harbour", "Vellmar"],
+    Doc(H1("Harbour smuggling network"),
+        P(T("Containers arriving on "), B("MV Aurora"), T(" are moved into "), B("Pier 41"), T(" between 01:00 and 04:00 and relabelled before the morning customs check.")),
+        H2("Findings"),
+        Numbered("Night manifests are signed by Mara Lindqvist, not the shift supervisor."),
+        Numbered("Customs scans for these containers are logged by Jonas Brandt only."),
+        Numbered("Weight on arrival and departure differs by 8–12 %."),
+        H2("Next steps"),
+        Check("Obtain manifest copies for the last six arrivals", true),
+        Check("Compare berth logs with customs scan times", false),
+        Check("Interview the port authority duty manager", false),
+        Q("“Nothing moves at the pier without Hale knowing.” — anonymous source, 14 Nov"),
+        P(T("Reference: "), Link("harbour registry", "https://example.org/registry"), T(" (public berth records)."))),
+    pinned: true);
+
+await Dossier("northgate", "Northgate Holdings – ownership structure", "Who actually owns Helix Logistics? Three layers of holding companies.",
+    DossierStatus.Active, Sensitivity.Restricted, finance.Id, ["finance", "shell-company"],
+    Doc(H2("Ownership layers"),
+        Numbered("Helix Logistics GmbH — 100 % owned by Northgate Holdings Ltd."),
+        NumberedIndented("Northgate Holdings Ltd. — registered agent only, no employees"),
+        NumberedIndented("Beneficial owner — not disclosed"),
+        P(T("Elena Sokolova prepares the accounts for all three entities. Board minutes mention a "), Hl("consultancy fee"), T(" paid monthly to Viktor Hale.")),
+        H3("To verify"),
+        Check("Registry extract for Northgate", false),
+        Check("Consultancy contract amount", false)),
+    pinned: true);
+
+await Dossier("payments", "Payment trail Q3", "Transfers between Northgate, Helix and a private account.",
+    DossierStatus.Open, Sensitivity.Confidential, finance.Id, ["finance"],
+    Doc(P(T("Monthly transfers of "), Code("EUR 14,500"), T(" labelled as consultancy. Recipient account opened three weeks before the first Aurora arrival.")),
+        Bullet("July: 1 transfer"), Bullet("August: 2 transfers (one reversed)"), Bullet("September: 1 transfer")));
+
+await Dossier("customs", "Customs irregularities at Pier 41", "Scan times logged after containers had already left the pier.",
+    DossierStatus.Dormant, Sensitivity.Internal, logistics.Id, ["customs", "harbour"],
+    Doc(P(T("Paused until the berth logs arrive from the port authority.")),
+        Check("Request berth logs (sent 02 Nov)", true),
+        Check("Receive berth logs", false)));
+
+await Dossier("debrief", "Source debrief: courier sightings", "Notes from an anonymous source about the Thursday deliveries.",
+    DossierStatus.Open, Sensitivity.Restricted, crime.Id, ["source", "unverified"],
+    Doc(P(I("Unverified. Single source. Treat with caution.")),
+        Bullet("Courier arrives on foot from the tram stop, around 22:40"),
+        Bullet("Hands a sealed envelope to the night supervisor"),
+        Bullet("Leaves towards Café Brücke")));
+
+await Dossier("aurora", "Aurora fuel invoices", "Inflated fuel invoices — resolved, no criminal relevance.",
+    DossierStatus.Closed, Sensitivity.Internal, logistics.Id, ["maritime"],
+    Doc(P(T("Closed: the difference was a currency conversion error by the bunkering supplier."))),
+    archived: true);
+
+// ------------------------------------------------------------------ relationships (UI arrives in Phase 2)
+var database = services.GetRequiredService<IVaultDatabase>();
+await using (var db = database.CreateContext())
+{
+    var rt = await db.RelationshipTypes.ToDictionaryAsync(t => t.Key);
+    void Relate(Guid from, Guid to, string type, int confidence, string note = "")
+        => db.Relationships.Add(new Relationship(from, to, rt[type].Id) { Confidence = confidence, Note = note });
+
+    Relate(e["northgate"], e["helix"], "owns", 95, "Registry extract 2024");
+    Relate(e["lindqvist"], e["helix"], "works_for", 100);
+    Relate(e["sokolova"], e["northgate"], "works_for", 80, "External accountant");
+    Relate(e["hale"], e["northgate"], "associated", 70, "Paid consultancy fees");
+    Relate(e["hale"], e["lantern"], "member_of", 55, "Source report");
+    Relate(e["helix"], e["pier41"], "located_at", 100);
+    Relate(e["brandt"], e["pier41"], "associated", 60, "Night-shift customs officer");
+    Relate(e["aurora"], e["pier41"], "associated", 90);
+    Relate(e["courier"], e["cafe"], "associated", 40, "Seen walking there");
+    Relate(e["hale"], d["harbour"], "subject_of", 85);
+    Relate(e["northgate"], d["northgate"], "subject_of", 100);
+    Relate(e["nightfall"], d["harbour"], "related_to", 100);
+    db.Activity.Add(new ByteOracle.Domain.Activity.ActivityEntry(ByteOracle.Domain.Activity.ActivityAction.Linked, null, "12 relationships"));
+    await db.SaveChangesAsync();
+}
+
+await services.GetRequiredService<ISearchService>().RebuildAsync();
+vault.Lock();
+RememberVault(configDir, created.Vault.FolderPath, created.Vault.Name);
+
+Console.WriteLine();
+Console.WriteLine("Demo vault ready.");
+Console.WriteLine($"  Folder        {created.Vault.FolderPath}");
+Console.WriteLine($"  Password      {password}");
+Console.WriteLine($"  Recovery key  {created.RecoveryKey}");
+Console.WriteLine("It is listed under recent vaults on the ByteOracle lock screen.");
+return 0;
+
+// ------------------------------------------------------------------ helpers
+static Dictionary<string, string> ParseArgs(string[] args)
+{
+    var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    for (var i = 0; i + 1 < args.Length; i += 2)
+    {
+        result[args[i].TrimStart('-')] = args[i + 1];
+    }
+
+    return result;
+}
+
+static void RememberVault(string configDir, string path, string name)
+{
+    // Same file and shape the desktop app uses (camelCase AppSettingsData).
+    Directory.CreateDirectory(configDir);
+    var file = Path.Combine(configDir, "settings.json");
+    var root = File.Exists(file) ? JsonNode.Parse(File.ReadAllText(file))?.AsObject() ?? [] : [];
+    var recent = root["recentVaults"] as JsonArray ?? [];
+    foreach (var existing in recent.Where(v => v?["path"]?.GetValue<string>() == path).ToList())
+    {
+        recent.Remove(existing);
+    }
+
+    recent.Insert(0, new JsonObject { ["path"] = path, ["name"] = name, ["lastOpenedUtc"] = DateTime.UtcNow });
+    root["recentVaults"] = recent;
+    File.WriteAllText(file, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+}
+
+static EditorDocument Doc(params Block[] blocks) => new([.. blocks]);
+static TextRun T(string text) => new(text, []);
+static TextRun B(string text) => new(text, [new Mark(Mark.Bold)]);
+static TextRun I(string text) => new(text, [new Mark(Mark.Italic)]);
+static TextRun Code(string text) => new(text, [new Mark(Mark.Code)]);
+static TextRun Hl(string text) => new(text, [new Mark(Mark.Highlight)]);
+static TextRun Link(string text, string url) => new(text, [Mark.LinkTo(url)]);
+static Block P(params Inline[] inlines) => Block.Create(BlockType.Paragraph, inlines);
+static Block H1(string text) => Block.Create(BlockType.Heading1, T(text));
+static Block H2(string text) => Block.Create(BlockType.Heading2, T(text));
+static Block H3(string text) => Block.Create(BlockType.Heading3, T(text));
+static Block Q(string text) => Block.Create(BlockType.Quote, T(text));
+static Block Bullet(string text) => Block.Create(BlockType.BulletItem, T(text));
+static Block Numbered(string text) => Block.Create(BlockType.NumberedItem, T(text));
+static Block NumberedIndented(string text) => Block.Create(BlockType.NumberedItem, T(text)) with { Indent = 1 };
+static Block Check(string text, bool done) => Block.Create(BlockType.CheckItem, T(text)) with
+{
+    Attributes = ImmutableDictionary<string, string>.Empty.Add("checked", done ? "true" : "false"),
+};

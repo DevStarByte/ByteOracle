@@ -28,6 +28,17 @@ dotnet run --project src/ByteOracle.Desktop
 Portable / isolated mode: set `BYTEORACLE_HOME=/some/folder` and all app state (settings, logs)
 is kept there instead of the user profile. Vault folders are always chosen explicitly.
 
+## Demo vault
+
+Creates a vault with a fictional investigation (13 entities, 6 dossiers, 12 relationships) and
+adds it to the recent vaults on the lock screen:
+
+```bash
+dotnet run --project tools/ByteOracle.DemoSeed -- [--folder <path>] [--password <password>]
+```
+
+Default password: `nightfall-demo-2026`. All names in it are invented.
+
 ## Test
 
 ```bash

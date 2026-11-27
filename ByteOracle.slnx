@@ -14,4 +14,7 @@
     <Project Path="tests/ByteOracle.Editor.Tests/ByteOracle.Editor.Tests.csproj" />
     <Project Path="tests/ByteOracle.Infrastructure.Tests/ByteOracle.Infrastructure.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ByteOracle.DemoSeed/ByteOracle.DemoSeed.csproj" />
+  </Folder>
 </Solution>
