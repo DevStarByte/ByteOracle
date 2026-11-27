@@ -64,7 +64,16 @@ internal sealed class DashboardQueries(IVaultDatabase database, IVaultService va
             .Select(a => (DateTime?)a.OccurredAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return new DashboardSnapshot(dossiers, entities, files, links, types, activity, byDay, core, DatabaseSize(), lastUnlock);
+        // Quick access: pinned dossiers first, then the most recently changed ones.
+        var quick = await context.Dossiers.AsNoTracking()
+            .Where(d => d.ArchivedAtUtc == null)
+            .OrderByDescending(d => d.IsPinned)
+            .ThenByDescending(d => d.UpdatedAtUtc)
+            .Take(8)
+            .Select(d => new QuickDossier(d.Id, d.RefCode, d.Title, (int)d.Status, d.IsPinned, d.UpdatedAtUtc))
+            .ToListAsync(cancellationToken);
+
+        return new DashboardSnapshot(dossiers, entities, files, links, types, activity, byDay, core, DatabaseSize(), lastUnlock, quick);
     }
 
     /// <summary>Database plus write-ahead log, i.e. what the vault occupies before attachments.</summary>

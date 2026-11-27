@@ -9,6 +9,9 @@ public sealed record EntityTypeCount(string Key, string Label, string Icon, stri
 /// <summary>Number of logged events on one local calendar day.</summary>
 public sealed record DailyActivity(DateOnly Day, int Count);
 
+/// <summary>A dossier in the dashboard quick-access list.</summary>
+public sealed record QuickDossier(Guid Id, string RefCode, string Title, int Status, bool IsPinned, DateTime UpdatedAtUtc);
+
 /// <summary>A record shown as a satellite in the dashboard network view.</summary>
 public sealed record CoreEntity(Guid Id, string Title, string TypeKey);
 
@@ -22,7 +25,8 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<DailyActivity> ActivityByDay,
     IReadOnlyList<CoreEntity> CoreEntities,
     long DatabaseBytes,
-    DateTime? LastUnlockedUtc);
+    DateTime? LastUnlockedUtc,
+    IReadOnlyList<QuickDossier> QuickAccess);
 
 public interface IDashboardQueries
 {

@@ -34,6 +34,9 @@ public abstract class IntelObject
 
     public DateTime? ArchivedAtUtc { get; private set; }
 
+    /// <summary>Pinned records appear under quick access on the dashboard.</summary>
+    public bool IsPinned { get; set; }
+
     public bool IsArchived => ArchivedAtUtc is not null;
 
     public ICollection<Tag> Tags { get; } = new List<Tag>();

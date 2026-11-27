@@ -15,7 +15,7 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127194149_BuiltInEntityTypePalette";
+    public override string LastMigrationId => "20261127201446_AddPinnedFlag";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -140,6 +140,9 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime>("CreatedAtUtc")
                     .HasColumnType("TEXT");
+
+                b.Property<bool>("IsPinned")
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("RefCode")
                     .IsRequired()
