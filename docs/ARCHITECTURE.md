@@ -108,3 +108,7 @@ either language or referenced but undefined.
 - Infrastructure tests prove the database file is encrypted on disk, cannot be opened without the
   key, rejects wrong passwords / mistyped recovery keys / spliced key slots, and supports FTS5.
 - Desktop tests drive the real views headlessly and render screenshots.
+
+## License
+
+Source-available under the [PolyForm Strict License 1.0.0](../LICENSE.md). Third-party components: [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
