@@ -267,7 +267,7 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
         var vm = new DossierDetailViewModel(detail, _dossiers, _taxonomy, categories, tags);
         vm.Saved += async (_, _) => await RefreshRowAsync(vm.Id);
         Detail = vm;
-        await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships);
+        await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships, _search);
     }
 
     private async Task RefreshRowAsync(Guid id)

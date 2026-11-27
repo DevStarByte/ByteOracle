@@ -166,6 +166,30 @@ public static class EditorOps
         return new EditResult(doc with { Blocks = blocks }, DocSelection.Caret(pos.Block + 1, 0));
     }
 
+    /// <summary>
+    /// Replaces <paramref name="range"/> (typically the typed "@query") with a mention of a record,
+    /// followed by a space so typing can continue naturally.
+    /// </summary>
+    public static EditResult InsertMention(EditorDocument doc, DocSelection range, Guid objectId, string label)
+    {
+        var (afterDelete, pos) = DeleteRangeCore(doc, range.Start, range.End);
+        var block = afterDelete.Blocks[pos.Block];
+        var marks = MarksAt(afterDelete, pos).RemoveAll(m => m.Type == Mark.Link);
+        var (left, right) = Split(block.Inlines, pos.Offset);
+        var inlines = Normalize(left.Add(new Mention(objectId, label)).Add(new TextRun(" ", marks)).AddRange(right));
+        return new EditResult(Replace(afterDelete, pos.Block, block with { Inlines = inlines }), DocSelection.Caret(pos.Block, pos.Offset + 2));
+    }
+
+    /// <summary>Inserts a divider after the caret's block, followed by an empty paragraph for the caret.</summary>
+    public static EditResult InsertDivider(EditorDocument doc, DocSelection selection)
+    {
+        var index = selection.End.Block;
+        var blocks = doc.Blocks
+            .Insert(index + 1, Block.Create(BlockType.Divider))
+            .Insert(index + 2, Block.Paragraph());
+        return new EditResult(doc with { Blocks = blocks }, DocSelection.Caret(index + 2, 0));
+    }
+
     // ----------------------------------------------------------------- formatting
 
     /// <summary>
@@ -310,6 +334,16 @@ public static class EditorOps
         }
 
         var prefix = block.Text[..pos.Offset];
+        if (prefix == "---")
+        {
+            // "---" + space: the line becomes a divider; the rest of the text moves to a new paragraph.
+            var (_, rest) = Split(block.Inlines, pos.Offset);
+            var blocks = doc.Blocks
+                .SetItem(pos.Block, Block.Create(BlockType.Divider))
+                .Insert(pos.Block + 1, Block.Create(BlockType.Paragraph) with { Inlines = Normalize(rest) });
+            return new EditResult(doc with { Blocks = blocks }, DocSelection.Caret(pos.Block + 1, 0));
+        }
+
         string? type = prefix switch
         {
             "#" => BlockType.Heading1,

@@ -120,9 +120,26 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
         _loading = false;
     }
 
+    /// <summary>Record lookup for @-mentions in the notes (set together with the connections panel).</summary>
+    [ObservableProperty]
+    private Editor.View.MentionProvider? _mentionProvider;
+
     /// <summary>Connects the links panel and enables syncing of @-mentions into "mentioned in" links.</summary>
-    public async Task AttachConnectionsAsync(ConnectionsViewModel connections, IRelationshipService relationships)
+    public async Task AttachConnectionsAsync(ConnectionsViewModel connections, IRelationshipService relationships, Application.Search.ISearchService search)
     {
+        MentionProvider = async (query, cancellationToken) =>
+        {
+            var hits = await search.SearchAsync(query.Length == 0 ? "*" : query, Application.Search.SearchScope.All, 8, false, cancellationToken);
+            return hits
+                .Where(h => h.Id != Id)
+                .Select(h => new Editor.View.MentionCandidate(
+                    h.Id,
+                    h.Title,
+                    h.RefCode,
+                    h.TypeColor is { } c ? Avalonia.Media.Color.Parse(c) : Avalonia.Media.Color.Parse("#00E5FF")))
+                .ToList();
+        };
+
         _relationships = relationships;
         _syncedMentions = EditorDocumentSerializer.GetMentions(Document).ToHashSet();
         Connections = connections;

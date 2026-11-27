@@ -53,7 +53,7 @@
               <Border Background="{StaticResource GridPattern}" Opacity="0.7">
                 <Border.CacheMode><BitmapCache /></Border.CacheMode>
               </Border>
-              <c:OracleCore Types="{Binding CoreTypes}" Satellites="{Binding CoreSatellites}" CenterLabel="{Binding VaultName}" RecordsLabel="{Binding RecordsUnit}" />
+              <c:OracleCore Types="{Binding CoreTypes}" Satellites="{Binding CoreSatellites}" TypeLinks="{Binding CoreTypeLinks}" CenterLabel="{Binding VaultName}" RecordsLabel="{Binding RecordsUnit}" />
               <Border Background="{StaticResource Scanlines}" IsHitTestVisible="False">
                 <Border.CacheMode><BitmapCache /></Border.CacheMode>
               </Border>

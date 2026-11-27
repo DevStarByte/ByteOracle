@@ -44,6 +44,9 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
     private IReadOnlyList<CoreSatellite> _coreSatellites = [];
 
     [ObservableProperty]
+    private IReadOnlyList<CoreTypeLink> _coreTypeLinks = [];
+
+    [ObservableProperty]
     private int _activityTotal;
 
     public ObservableCollection<StatTile> Stats { get; } = [];
@@ -109,6 +112,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
 
             CoreTypes = nodes;
             CoreSatellites = snapshot.CoreEntities.Select(e => new CoreSatellite(e.TypeKey)).ToList();
+            CoreTypeLinks = snapshot.TypeLinks.Select(l => new CoreTypeLink(l.TypeA, l.TypeB, l.Count)).ToList();
             ActivityBars = snapshot.ActivityByDay.Select(d => new ActivityBar(d.Day, d.Count)).ToList();
             ActivityTotal = snapshot.ActivityByDay.Sum(d => d.Count);
 

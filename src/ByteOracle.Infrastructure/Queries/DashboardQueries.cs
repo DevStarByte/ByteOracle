@@ -73,7 +73,21 @@ internal sealed class DashboardQueries(IVaultDatabase database, IVaultService va
             .Select(d => new QuickDossier(d.Id, d.RefCode, d.Title, (int)d.Status, d.IsPinned, d.UpdatedAtUtc))
             .ToListAsync(cancellationToken);
 
-        return new DashboardSnapshot(dossiers, entities, files, links, types, activity, byDay, core, DatabaseSize(), lastUnlock, quick);
+        // Relationship density between entity types, for the core's chords.
+        var entityTypeById = await context.Entities.AsNoTracking()
+            .Where(e => e.ArchivedAtUtc == null)
+            .Select(e => new { e.Id, e.EntityTypeId })
+            .ToDictionaryAsync(e => e.Id, e => typeKeys.GetValueOrDefault(e.EntityTypeId, string.Empty), cancellationToken);
+        var pairs = await context.Relationships.AsNoTracking().Select(r => new { r.SourceId, r.TargetId }).ToListAsync(cancellationToken);
+        var typeLinks = pairs
+            .Where(p => entityTypeById.ContainsKey(p.SourceId) && entityTypeById.ContainsKey(p.TargetId))
+            .Select(p => (A: entityTypeById[p.SourceId], B: entityTypeById[p.TargetId]))
+            .Select(p => string.CompareOrdinal(p.A, p.B) <= 0 ? p : (A: p.B, B: p.A))
+            .GroupBy(p => p)
+            .Select(g => new TypeLink(g.Key.A, g.Key.B, g.Count()))
+            .ToList();
+
+        return new DashboardSnapshot(dossiers, entities, files, links, types, activity, byDay, core, DatabaseSize(), lastUnlock, quick, typeLinks);
     }
 
     /// <summary>Database plus write-ahead log, i.e. what the vault occupies before attachments.</summary>

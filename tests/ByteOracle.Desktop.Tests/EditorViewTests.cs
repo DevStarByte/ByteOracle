@@ -208,6 +208,122 @@ public sealed class EditorViewTests
     }
 }
 
+public sealed class EditorMentionTests
+{
+    private static readonly MentionCandidate Hale = new(Guid.NewGuid(), "Viktor Hale", "ENT-2026-0001", Color.Parse("#3987E5"));
+    private static readonly MentionCandidate Helix = new(Guid.NewGuid(), "Helix Logistics", "ENT-2026-0006", Color.Parse("#199E70"));
+
+    private static (Window Window, EditorView Editor) Create()
+    {
+        var editor = new EditorView
+        {
+            BodyFont = (FontFamily)Avalonia.Application.Current!.FindResource("UiFont")!,
+            HeadingFont = (FontFamily)Avalonia.Application.Current!.FindResource("DisplayFont")!,
+            MonoFont = (FontFamily)Avalonia.Application.Current!.FindResource("MonoFont")!,
+            TextBrush = new SolidColorBrush(Color.Parse("#E6EEF5")),
+            MutedBrush = new SolidColorBrush(Color.Parse("#8A9AAB")),
+            AccentBrush = new SolidColorBrush(Color.Parse("#00E5FF")),
+            MentionProvider = (query, _) => Task.FromResult<IReadOnlyList<MentionCandidate>>(
+                new[] { Hale, Helix }.Where(c => c.Label.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList()),
+            Margin = new Thickness(32, 24),
+        };
+        var window = new Window { Width = 760, Height = 420, Background = new SolidColorBrush(Color.Parse("#101720")), Content = editor };
+        window.Show();
+        editor.Focus();
+        Pump();
+        return (window, editor);
+    }
+
+    private static void Pump()
+    {
+        for (var i = 0; i < 6; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    private static void Type(Window window, string text)
+    {
+        foreach (var ch in text)
+        {
+            window.KeyTextInput(ch.ToString());
+            Pump();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Typing_at_opens_the_list_narrows_it_and_enter_inserts_a_mention()
+    {
+        var (window, editor) = Create();
+        Type(window, "Met @h");
+        Assert.True(editor.IsMentionPopupOpen);
+        Assert.Equal(2, editor.MentionCandidates.Count);
+
+        Type(window, "el");
+        Assert.Equal(["Helix Logistics"], editor.MentionCandidates.Select(c => c.Label));
+        Type(window, "\b".Length == 2 ? string.Empty : string.Empty);
+        window.KeyPress(Key.Back, RawInputModifiers.None, PhysicalKey.None, null);
+        window.KeyPress(Key.Back, RawInputModifiers.None, PhysicalKey.None, null);
+        Pump();
+        Assert.Equal(2, editor.MentionCandidates.Count); // query back to "h"
+
+        window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.None, null);
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.None, null);
+        Pump();
+        Assert.False(editor.IsMentionPopupOpen);
+        var mention = Assert.IsType<Mention>(editor.Document.Blocks[0].Inlines[1]);
+        Assert.Equal(Helix.Id, mention.ObjectId);
+        Assert.Equal([Helix.Id], EditorDocumentSerializer.GetMentions(editor.Document));
+
+        Type(window, "today.");
+        Assert.Equal("Met Helix Logistics today.", editor.Document.Blocks[0].PlainText);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void At_inside_a_word_does_not_start_a_mention_and_escape_cancels()
+    {
+        var (window, editor) = Create();
+        Type(window, "mail@");
+        Assert.False(editor.IsMentionPopupOpen);
+
+        Type(window, " @vik");
+        Assert.True(editor.IsMentionPopupOpen);
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null);
+        Pump();
+        Assert.False(editor.IsMentionPopupOpen);
+        Assert.Equal("mail@ @vik", editor.Document.Blocks[0].PlainText); // text stays as typed
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Mentions_render_as_chips_and_count_as_one_caret_step()
+    {
+        var doc = new EditorDocument([Block.Create(BlockType.Paragraph,
+            new TextRun("Lindqvist reports to ", []), new Mention(Hale.Id, Hale.Label), new TextRun(" and signs for ", []), new Mention(Helix.Id, Helix.Label), new TextRun(".", []))]);
+        var (window, editor) = Create();
+        editor.Document = doc;
+        Pump();
+        editor.SelectAll();
+        window.KeyPress(Key.Left, RawInputModifiers.None, PhysicalKey.None, null); // caret to start
+        for (var i = 0; i < 22; i++)
+        {
+            window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.None, null);
+        }
+
+        Pump();
+        Assert.Equal(22, editor.Selection.Focus.Offset); // 21 characters + 1 for the chip
+
+        var dir = Environment.GetEnvironmentVariable("BYTEORACLE_SCREENSHOTS") is { Length: > 0 } d ? d : Path.Combine(TestEnvironment.Home, "screenshots");
+        Directory.CreateDirectory(dir);
+        Type(window, " ");
+        Type(window, "@vi");
+        using var frame = window.CaptureRenderedFrame();
+        frame?.Save(Path.Combine(dir, "editor-mentions.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        window.Close();
+    }
+}
+
 internal static class TextElementEnumeratorExtensions
 {
     public static IEnumerable<string> AsEnumerable(this System.Globalization.TextElementEnumerator e)

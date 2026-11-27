@@ -33,7 +33,7 @@ public sealed class Icon : TextBlock
         ["scan-eye"] = '', ["radar"] = '', ["globe"] = '', ["layers"] = '',
         ["briefcase"] = '', ["boxes"] = '', ["arrow-right"] = '', ["log-out"] = '',
         ["info"] = '', ["triangle-alert"] = '',
-        ["heading"] = '\ue384', ["pilcrow"] = '\ue3a3', ["list"] = '\ue106', ["list-ordered"] = '\ue1d1', ["list-checks"] = '\ue1d0', ["quote"] = '\ue239', ["bold"] = '\ue05d', ["italic"] = '\ue0fb', ["underline"] = '\ue19a', ["strikethrough"] = '\ue177', ["code"] = '\ue093', ["highlighter"] = '\ue0f4', ["link"] = '\ue102', ["undo-2"] = '\ue2a1', ["redo-2"] = '\ue2a0', ["pin"] = '\ue259', ["pin-off"] = '\ue2b6', ["archive"] = '\ue041', ["archive-restore"] = '\ue2cd', ["trash-2"] = '\ue18e', ["file-plus"] = '\ue0c9', ["user-plus"] = '\ue1a2', ["filter"] = '\ue0dc', ["calendar"] = '\ue063', ["hash"] = '\ue0ef', ["ellipsis-vertical"] = '\ue0b7', ["maximize-2"] = '\ue113', ["list-x"] = '\ue240',
+        ["heading"] = '\ue384', ["pilcrow"] = '\ue3a3', ["list"] = '\ue106', ["list-ordered"] = '\ue1d1', ["list-checks"] = '\ue1d0', ["quote"] = '\ue239', ["bold"] = '\ue05d', ["italic"] = '\ue0fb', ["underline"] = '\ue19a', ["strikethrough"] = '\ue177', ["code"] = '\ue093', ["highlighter"] = '\ue0f4', ["link"] = '\ue102', ["undo-2"] = '\ue2a1', ["redo-2"] = '\ue2a0', ["pin"] = '\ue259', ["pin-off"] = '\ue2b6', ["archive"] = '\ue041', ["archive-restore"] = '\ue2cd', ["trash-2"] = '\ue18e', ["file-plus"] = '\ue0c9', ["user-plus"] = '\ue1a2', ["filter"] = '\ue0dc', ["calendar"] = '\ue063', ["hash"] = '\ue0ef', ["ellipsis-vertical"] = '\ue0b7', ["maximize-2"] = '\ue113', ["minus"] = '\ue11c', ["list-x"] = '\ue240',
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     static Icon()

@@ -1,6 +1,6 @@
 # ByteOracle progress
 
-Last updated: 2026-11-27 (Phase 1 complete)
+Last updated: 2026-11-28 (Phase 2 complete)
 
 ## Done
 
@@ -20,13 +20,22 @@ Last updated: 2026-11-27 (Phase 1 complete)
     before lock/auto-lock/exit
   - Search page, record results in the command palette, dashboard quick access, EN/DE strings
 
-## Next: Phase 2 · Relationships & graph
+- **Phase 2 · Relationships & graph** (done):
+  - Relationship service: typed links (note, confidence, validity dates), validation, neighbourhood
+    and whole-vault graph, shortest path, automatic "mentioned in" links from @-mentions
+  - Connections panel in dossiers/entities (read from the record's perspective, add/edit/remove)
+  - `ByteOracle.Graph`: force layout that settles and stops, `NetworkGraph` control (zoom, pan,
+    drag, select, expand, neighbour and path highlighting)
+  - Network page: neighbourhood/whole vault, type filters, path finding, show-in-network
+  - Editor v2: @-mention popup and chips, divider button and `---` shortcut
+  - Intelligence Core chords for relationship density between entity types
 
-- Relationship CRUD in the record views (typed links, confidence, dates, notes)
-- Network page: interactive graph (custom SkiaSharp/Avalonia control), expand neighbourhoods,
-  filter by type, find path between two records
-- Editor v2: @-mentions that create "mentioned in" relationships; quote/divider insertion
-- Intelligence Core: show relationship density
+## Next: Phase 3 · Documents
+
+- Encrypted file storage (per-file keys from the vault's files key, AES-GCM, chunked)
+- Upload/attach to dossiers and entities, file library page, previews (images, PDF pages)
+- Text extraction (PDF, DOCX, plain text) into full-text search
+- Safe "open externally" with temp-file wipe on lock
 
 ## Open checks for the user
 

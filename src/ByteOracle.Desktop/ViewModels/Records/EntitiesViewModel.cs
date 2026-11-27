@@ -296,7 +296,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
         var vm = new EntityDetailViewModel(detail, _entities, _types, tags);
         vm.Saved += async (_, _) => await ReloadAsync();
         Detail = vm;
-        await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships);
+        await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships, _search);
     }
 
     private void ClearDetail()

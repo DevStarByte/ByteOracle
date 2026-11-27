@@ -109,6 +109,8 @@ await Entity("lantern", "Blue Lantern", "group", "Loose network of dock workers 
 await Entity("nightfall", "Operation Nightfall", "project", "Umbrella investigation into undeclared cargo at Vellmar harbour.", Sensitivity.Confidential, ["smuggling"]);
 
 // ------------------------------------------------------------------ dossiers
+Mention M(string key, string label) => new(e[key], label);
+
 var crime = await taxonomy.CreateCategoryAsync("Organised crime");
 var finance = await taxonomy.CreateCategoryAsync("Financial");
 var logistics = await taxonomy.CreateCategoryAsync("Logistics");
@@ -134,10 +136,10 @@ async Task Dossier(string key, string title, string summary, DossierStatus statu
 await Dossier("harbour", "Harbour smuggling network", "Undeclared cargo moved through Pier 41 at night, relabelled before customs inspection.",
     DossierStatus.Active, Sensitivity.Confidential, crime.Id, ["smuggling", "harbour", "Vellmar"],
     Doc(H1("Harbour smuggling network"),
-        P(T("Containers arriving on "), B("MV Aurora"), T(" are moved into "), B("Pier 41"), T(" between 01:00 and 04:00 and relabelled before the morning customs check.")),
+        P(T("Containers arriving on "), B("MV Aurora"), T(" are moved into "), M("pier41", "Pier 41 warehouse"), T(" between 01:00 and 04:00 and relabelled before the morning customs check.")),
         H2("Findings"),
-        Numbered("Night manifests are signed by Mara Lindqvist, not the shift supervisor."),
-        Numbered("Customs scans for these containers are logged by Jonas Brandt only."),
+        NumberedRich(T("Night manifests are signed by "), M("lindqvist", "Mara Lindqvist"), T(", not the shift supervisor.")),
+        NumberedRich(T("Customs scans for these containers are logged by "), M("brandt", "Jonas Brandt"), T(" only.")),
         Numbered("Weight on arrival and departure differs by 8–12 %."),
         H2("Next steps"),
         Check("Obtain manifest copies for the last six arrivals", true),
@@ -182,7 +184,19 @@ await Dossier("aurora", "Aurora fuel invoices", "Inflated fuel invoices — reso
     Doc(P(T("Closed: the difference was a currency conversion error by the bunkering supplier."))),
     archived: true);
 
-// ------------------------------------------------------------------ relationships (UI arrives in Phase 2)
+// ------------------------------------------------------------------ @-mentions -> automatic "mentioned in" links
+var relationshipService = services.GetRequiredService<ByteOracle.Application.Relationships.IRelationshipService>();
+foreach (var (key, id) in d)
+{
+    var stored = await dossiers.GetAsync(id);
+    var mentions = EditorDocumentSerializer.GetMentions(EditorDocumentSerializer.Deserialize(stored!.ContentJson));
+    if (mentions.Count > 0)
+    {
+        await relationshipService.SyncMentionsAsync(id, [.. mentions]);
+    }
+}
+
+// ------------------------------------------------------------------ relationships
 var database = services.GetRequiredService<IVaultDatabase>();
 await using (var db = database.CreateContext())
 {
@@ -288,6 +302,7 @@ static Block H3(string text) => Block.Create(BlockType.Heading3, T(text));
 static Block Q(string text) => Block.Create(BlockType.Quote, T(text));
 static Block Bullet(string text) => Block.Create(BlockType.BulletItem, T(text));
 static Block Numbered(string text) => Block.Create(BlockType.NumberedItem, T(text));
+static Block NumberedRich(params Inline[] inlines) => Block.Create(BlockType.NumberedItem, inlines);
 static Block NumberedIndented(string text) => Block.Create(BlockType.NumberedItem, T(text)) with { Indent = 1 };
 static Block Check(string text, bool done) => Block.Create(BlockType.CheckItem, T(text)) with
 {

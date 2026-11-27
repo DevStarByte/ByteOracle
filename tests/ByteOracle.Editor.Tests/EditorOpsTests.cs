@@ -218,3 +218,46 @@ public sealed class EditorOpsTests
         Assert.Equal((4, 11), EditorOps.WordAt("the harbour wall", 11));
     }
 }
+
+public sealed class EditorOpsV2Tests
+{
+    private static string Texts(EditorDocument d) => string.Join("|", d.Blocks.Select(b => $"{b.Type}:{b.PlainText}"));
+
+    [Fact]
+    public void Mention_replaces_the_typed_query_and_adds_a_space()
+    {
+        var doc = new EditorDocument([Block.Paragraph("Met @vik today")]);
+        var id = Guid.NewGuid();
+        var r = EditorOps.InsertMention(doc, new DocSelection(new(0, 4), new(0, 8)), id, "Viktor Hale");
+
+        Assert.Equal("paragraph:Met Viktor Hale  today", Texts(r.Document));
+        Assert.Equal([id], EditorDocumentSerializer.GetMentions(r.Document));
+        Assert.Equal(DocSelection.Caret(0, 6), r.Selection); // after mention (1 unit) and the space
+        Assert.IsType<Mention>(r.Document.Blocks[0].Inlines[1]);
+    }
+
+    [Fact]
+    public void Mention_does_not_inherit_a_link_mark()
+    {
+        var doc = new EditorDocument([Block.Create(BlockType.Paragraph, new TextRun("site", [Mark.LinkTo("https://x.org")]))]);
+        var r = EditorOps.InsertMention(doc, DocSelection.Caret(0, 4), Guid.NewGuid(), "X");
+        Assert.DoesNotContain(r.Document.Blocks[0].Inlines.OfType<TextRun>().Skip(1), t => t.HasMark(Mark.Link));
+    }
+
+    [Fact]
+    public void Divider_is_inserted_after_the_block_with_a_paragraph_for_the_caret()
+    {
+        var r = EditorOps.InsertDivider(new EditorDocument([Block.Paragraph("above")]), DocSelection.Caret(0, 2));
+        Assert.Equal("paragraph:above|divider:|paragraph:", Texts(r.Document));
+        Assert.Equal(DocSelection.Caret(2, 0), r.Selection);
+    }
+
+    [Fact]
+    public void Triple_dash_shortcut_becomes_a_divider()
+    {
+        var doc = new EditorDocument([Block.Paragraph("---rest")]);
+        var r = EditorOps.TryMarkdownShortcut(doc, DocSelection.Caret(0, 3));
+        Assert.NotNull(r);
+        Assert.Equal("divider:|paragraph:rest", Texts(r.Value.Document));
+    }
+}

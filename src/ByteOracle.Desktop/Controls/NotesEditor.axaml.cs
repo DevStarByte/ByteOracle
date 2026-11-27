@@ -12,6 +12,9 @@ namespace ByteOracle.Desktop.Controls;
 /// <summary>Toolbar-equipped rich-text editor. Bind <see cref="Document"/> two-way.</summary>
 public sealed partial class NotesEditor : UserControl
 {
+    public static readonly StyledProperty<MentionProvider?> MentionProviderProperty =
+        AvaloniaProperty.Register<NotesEditor, MentionProvider?>(nameof(MentionProvider));
+
     public static readonly StyledProperty<EditorDocument> DocumentProperty =
         AvaloniaProperty.Register<NotesEditor, EditorDocument>(nameof(Document), EditorDocument.Empty, defaultBindingMode: BindingMode.TwoWay);
 
@@ -30,6 +33,7 @@ public sealed partial class NotesEditor : UserControl
         InitializeComponent();
 
         Editor.Bind(EditorView.DocumentProperty, new Binding(nameof(Document)) { Source = this, Mode = BindingMode.TwoWay });
+        Editor.Bind(EditorView.MentionProviderProperty, new Binding(nameof(MentionProvider)) { Source = this });
         Editor.FormatStateChanged += (_, state) => UpdateToolbar(state);
 
         FillBlockTypes();
@@ -58,6 +62,11 @@ public sealed partial class NotesEditor : UserControl
         Wire(StrikeButton, () => Editor.ToggleMark(Mark.Strike));
         Wire(CodeButton, () => Editor.ToggleMark(Mark.Code));
         Wire(HighlightButton, () => Editor.ToggleMark(Mark.Highlight));
+        DividerButton.Click += (_, _) =>
+        {
+            Editor.InsertDivider();
+            Editor.Focus();
+        };
         UndoButton.Click += (_, _) => Editor.Undo();
         RedoButton.Click += (_, _) => Editor.Redo();
 
@@ -91,6 +100,13 @@ public sealed partial class NotesEditor : UserControl
     }
 
     private Flyout LinkFlyout => (Flyout)LinkButton.Flyout!;
+
+    /// <summary>Record lookup for @-mentions.</summary>
+    public MentionProvider? MentionProvider
+    {
+        get => GetValue(MentionProviderProperty);
+        set => SetValue(MentionProviderProperty, value);
+    }
 
     public EditorDocument Document
     {

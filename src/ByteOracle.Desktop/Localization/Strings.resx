@@ -135,7 +135,7 @@
   <data name="Lock.Boot.Awaiting" xml:space="preserve"><value>Awaiting authentication</value></data>
   <data name="Lock.Panel.Title" xml:space="preserve"><value>Access terminal</value></data>
   <data name="Dashboard.Core" xml:space="preserve"><value>Intelligence core</value></data>
-  <data name="Dashboard.CoreHint" xml:space="preserve"><value>Entity types around the vault, sized by record count. Hover a node for details.</value></data>
+  <data name="Dashboard.CoreHint" xml:space="preserve"><value>Entity types around the vault, sized by record count. Blue curves show how strongly types are connected. Hover a node for details.</value></data>
   <data name="Dashboard.ActivityChart" xml:space="preserve"><value>Vault activity, last 14 days</value></data>
   <data name="Dashboard.ActivityTotal" xml:space="preserve"><value>{0} events</value></data>
   <data name="Dashboard.Kdf" xml:space="preserve"><value>Key derivation</value></data>
@@ -190,7 +190,7 @@
   <data name="Editor.LinkInvalid" xml:space="preserve"><value>Select some text first, and use a web or email address.</value></data>
   <data name="Editor.Undo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
   <data name="Editor.Redo" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
-  <data name="Editor.Placeholder" xml:space="preserve"><value>Write notes… Type # for a heading, - for a list.</value></data>
+  <data name="Editor.Placeholder" xml:space="preserve"><value>Write notes… # heading, - list, @ to mention a record.</value></data>
   <data name="Entities.AllTypes" xml:space="preserve"><value>All</value></data>
   <data name="Entities.EmptyTitle" xml:space="preserve"><value>No entities match</value></data>
   <data name="Entities.EmptyBody" xml:space="preserve"><value>Add a person, organization or place, or change the filter.</value></data>
@@ -318,4 +318,5 @@
   <data name="Network.Expand" xml:space="preserve"><value>Expand</value></data>
   <data name="Network.CenterHere" xml:space="preserve"><value>Centre here</value></data>
   <data name="Network.Hint" xml:space="preserve"><value>Double-click a node to expand it. Drag to move, scroll to zoom.</value></data>
+  <data name="Editor.Divider" xml:space="preserve"><value>Divider (type --- and space)</value></data>
 </root>

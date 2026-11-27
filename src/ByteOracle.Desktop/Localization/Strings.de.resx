@@ -135,7 +135,7 @@
   <data name="Lock.Boot.Awaiting" xml:space="preserve"><value>Warte auf Authentifizierung</value></data>
   <data name="Lock.Panel.Title" xml:space="preserve"><value>Zugangsterminal</value></data>
   <data name="Dashboard.Core" xml:space="preserve"><value>Intelligence-Kern</value></data>
-  <data name="Dashboard.CoreHint" xml:space="preserve"><value>Entitätstypen um den Tresor, Größe nach Anzahl der Datensätze. Für Details auf einen Knoten zeigen.</value></data>
+  <data name="Dashboard.CoreHint" xml:space="preserve"><value>Entitätstypen um den Tresor, Größe nach Anzahl. Blaue Bögen zeigen, wie stark Typen verbunden sind. Für Details auf einen Knoten zeigen.</value></data>
   <data name="Dashboard.ActivityChart" xml:space="preserve"><value>Tresoraktivität, letzte 14 Tage</value></data>
   <data name="Dashboard.ActivityTotal" xml:space="preserve"><value>{0} Ereignisse</value></data>
   <data name="Dashboard.Kdf" xml:space="preserve"><value>Schlüsselableitung</value></data>
@@ -190,7 +190,7 @@
   <data name="Editor.LinkInvalid" xml:space="preserve"><value>Erst Text markieren und eine Web- oder E-Mail-Adresse angeben.</value></data>
   <data name="Editor.Undo" xml:space="preserve"><value>Rückgängig (Strg+Z)</value></data>
   <data name="Editor.Redo" xml:space="preserve"><value>Wiederholen (Strg+Y)</value></data>
-  <data name="Editor.Placeholder" xml:space="preserve"><value>Notizen schreiben… # für Überschrift, - für Liste.</value></data>
+  <data name="Editor.Placeholder" xml:space="preserve"><value>Notizen schreiben… # Überschrift, - Liste, @ erwähnt einen Datensatz.</value></data>
   <data name="Entities.AllTypes" xml:space="preserve"><value>Alle</value></data>
   <data name="Entities.EmptyTitle" xml:space="preserve"><value>Keine passenden Entitäten</value></data>
   <data name="Entities.EmptyBody" xml:space="preserve"><value>Fügen Sie eine Person, Organisation oder einen Ort hinzu oder ändern Sie den Filter.</value></data>
@@ -318,4 +318,5 @@
   <data name="Network.Expand" xml:space="preserve"><value>Erweitern</value></data>
   <data name="Network.CenterHere" xml:space="preserve"><value>Hier zentrieren</value></data>
   <data name="Network.Hint" xml:space="preserve"><value>Doppelklick erweitert einen Knoten. Ziehen verschiebt, Scrollen zoomt.</value></data>
+  <data name="Editor.Divider" xml:space="preserve"><value>Trennlinie (--- und Leertaste)</value></data>
 </root>

@@ -2,14 +2,15 @@ using System.Collections.Immutable;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Input.TextInput;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
+using Avalonia.Styling;
 using Avalonia.Threading;
-using Avalonia.Utilities;
 using ByteOracle.Editor.Model;
 using TextRun = ByteOracle.Editor.Model.TextRun;
 
@@ -20,7 +21,9 @@ namespace ByteOracle.Editor.View;
 /// engine and edits through <see cref="EditorOps"/>, so every change is an immutable document
 /// snapshot (cheap undo). Host it in a ScrollViewer with horizontal scrolling disabled.
 /// </summary>
+#pragma warning disable CA1001 // Avalonia controls are not IDisposable; the lookup token is released on detach and when replaced.
 public sealed class EditorView : Control
+#pragma warning restore CA1001
 {
     public static readonly StyledProperty<EditorDocument> DocumentProperty =
         AvaloniaProperty.Register<EditorView, EditorDocument>(nameof(Document), EditorDocument.Empty, defaultBindingMode: BindingMode.TwoWay);
@@ -49,6 +52,15 @@ public sealed class EditorView : Control
     public static readonly StyledProperty<IBrush> HighlightBrushProperty =
         AvaloniaProperty.Register<EditorView, IBrush>(nameof(HighlightBrush), new SolidColorBrush(Color.FromArgb(70, 245, 165, 36)));
 
+    public static readonly StyledProperty<MentionProvider?> MentionProviderProperty =
+        AvaloniaProperty.Register<EditorView, MentionProvider?>(nameof(MentionProvider));
+
+    public static readonly StyledProperty<IBrush> PopupBackgroundProperty =
+        AvaloniaProperty.Register<EditorView, IBrush>(nameof(PopupBackground), new SolidColorBrush(Color.FromRgb(22, 32, 43)));
+
+    public static readonly StyledProperty<IBrush> MentionBackgroundProperty =
+        AvaloniaProperty.Register<EditorView, IBrush>(nameof(MentionBackground), new SolidColorBrush(Color.FromArgb(38, 0, 229, 255)));
+
     public static readonly StyledProperty<FontFamily> BodyFontProperty =
         AvaloniaProperty.Register<EditorView, FontFamily>(nameof(BodyFont), FontFamily.Default);
 
@@ -70,6 +82,11 @@ public sealed class EditorView : Control
     private readonly List<BlockVisual> _visuals = [];
     private readonly EditorImeClient _ime;
     private readonly DispatcherTimer _caretTimer;
+    private readonly Avalonia.Controls.Primitives.Popup _popup;
+    private readonly ListBox _mentionList;
+    private List<MentionCandidate> _candidates = [];
+    private DocPosition? _mentionStart;
+    private CancellationTokenSource? _mentionLookup;
 
     private EditorDocument _doc = EditorDocument.Empty;
     private DocSelection _selection = DocSelection.Caret(0, 0);
@@ -107,6 +124,59 @@ public sealed class EditorView : Control
                 e.Client = _ime;
             }
         };
+
+        // @-mention list. Not focusable: keyboard input stays in the editor, which drives the list.
+        _mentionList = new ListBox
+        {
+            Focusable = false,
+            MaxHeight = 260,
+            MinWidth = 260,
+            Background = Brushes.Transparent,
+            ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MentionCandidate>((candidate, _) =>
+            {
+                var dot = new Avalonia.Controls.Shapes.Ellipse
+                {
+                    Width = 7,
+                    Height = 7,
+                    Fill = candidate?.Color is { } c ? new SolidColorBrush(c) : AccentBrush,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, 10, 0),
+                };
+                var label = new TextBlock { Text = candidate?.Label, Foreground = TextBrush, FontSize = BaseFontSize * 0.95 };
+                var detail = new TextBlock { Text = candidate?.Detail, Foreground = MutedBrush, FontSize = BaseFontSize * 0.8, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+                return new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { dot, label, detail } };
+            }),
+        };
+        _mentionList.Tapped += (_, _) => AcceptMention(_mentionList.SelectedIndex);
+
+        // Quiet selection highlight instead of the theme's solid accent fill.
+        _mentionList.Styles.Add(new Avalonia.Styling.Style(x => x.OfType<ListBoxItem>().Class(":selected").Template().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"))
+        {
+            Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.Presenters.ContentPresenter.BackgroundProperty, new SolidColorBrush(Color.FromArgb(60, 0, 229, 255))) },
+        });
+        _mentionList.Styles.Add(new Avalonia.Styling.Style(x => x.OfType<ListBoxItem>())
+        {
+            Setters =
+            {
+                new Avalonia.Styling.Setter(ListBoxItem.PaddingProperty, new Thickness(10, 6)),
+                new Avalonia.Styling.Setter(ListBoxItem.CornerRadiusProperty, new CornerRadius(2)),
+            },
+        });
+        _popup = new Avalonia.Controls.Primitives.Popup
+        {
+            PlacementTarget = this,
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            VerticalOffset = 4,
+            IsLightDismissEnabled = false,
+            Child = new Border
+            {
+                Padding = new Thickness(4),
+                BorderThickness = new Thickness(1),
+                Child = _mentionList,
+            },
+        };
+        LogicalChildren.Add(_popup);
+        VisualChildren.Add(_popup);
     }
 
     /// <summary>Raised whenever formatting at the caret, selection state or undo availability changes.</summary>
@@ -141,6 +211,41 @@ public sealed class EditorView : Control
     public IBrush CodeBackground { get => GetValue(CodeBackgroundProperty); set => SetValue(CodeBackgroundProperty, value); }
 
     public IBrush HighlightBrush { get => GetValue(HighlightBrushProperty); set => SetValue(HighlightBrushProperty, value); }
+
+    public IBrush MentionBackground { get => GetValue(MentionBackgroundProperty); set => SetValue(MentionBackgroundProperty, value); }
+
+    /// <summary>Enables @-mentions: called with the typed query, returns records to offer.</summary>
+    public MentionProvider? MentionProvider { get => GetValue(MentionProviderProperty); set => SetValue(MentionProviderProperty, value); }
+
+    public IBrush PopupBackground { get => GetValue(PopupBackgroundProperty); set => SetValue(PopupBackgroundProperty, value); }
+
+    /// <summary>True while the @-mention list is shown.</summary>
+    public bool IsMentionPopupOpen => _popup.IsOpen;
+
+    /// <summary>Records currently offered in the @-mention list.</summary>
+    public IReadOnlyList<MentionCandidate> MentionCandidates => _candidates;
+
+    /// <summary>Inserts the candidate at <paramref name="index"/> in place of the typed @-query.</summary>
+    public void AcceptMention(int index)
+    {
+        if (_mentionStart is not { } start || index < 0 || index >= _candidates.Count)
+        {
+            return;
+        }
+
+        var candidate = _candidates[index];
+        EndMentionSession();
+        Apply(EditorOps.InsertMention(_doc, new DocSelection(start, _selection.Focus), candidate.Id, candidate.Label), null);
+    }
+
+    /// <summary>Inserts a horizontal divider below the current block.</summary>
+    public void InsertDivider()
+    {
+        if (!IsReadOnly)
+        {
+            Apply(EditorOps.InsertDivider(_doc, _selection), null);
+        }
+    }
 
     public FontFamily BodyFont { get => GetValue(BodyFontProperty); set => SetValue(BodyFontProperty, value); }
 
@@ -374,58 +479,79 @@ public sealed class EditorView : Control
             return cached.Layout;
         }
 
-        var text = block.Text.Replace(EditorOps.SoftBreak, '\n');
-        var overrides = new List<ValueSpan<TextRunProperties>>();
+        var plain = PlainProperties(style, style.Foreground ?? TextBrush);
+        var runs = new List<(int Start, Avalonia.Media.TextFormatting.TextRun Run)>();
         var position = 0;
+        var at = hasPreedit ? _selection.Focus.Offset : -1;
+
+        void Add(Avalonia.Media.TextFormatting.TextRun run)
+        {
+            runs.Add((position, run));
+            position += run.Length;
+        }
+
+        void AddText(string text, TextRunProperties props)
+        {
+            // Insert the IME composition (underlined) at the caret, splitting the run if needed.
+            if (at >= position && at <= position + text.Length && _preedit is { } composition)
+            {
+                var cut = at - position;
+                if (cut > 0)
+                {
+                    Add(new TextCharacters(text[..cut], props));
+                }
+
+                Add(new TextCharacters(composition, new GenericTextRunProperties(
+                    style.Typeface, style.FontSize, TextDecorations.Underline, TextBrush, null, BaselineAlignment.Baseline, CultureInfo.CurrentCulture)));
+                at = -1;
+                if (cut < text.Length)
+                {
+                    Add(new TextCharacters(text[cut..], props));
+                }
+
+                return;
+            }
+
+            if (text.Length > 0)
+            {
+                Add(new TextCharacters(text, props));
+            }
+        }
+
         foreach (var inline in block.Inlines)
         {
-            if (inline is TextRun run && !run.Marks.IsEmpty)
+            switch (inline)
             {
-                overrides.Add(new ValueSpan<TextRunProperties>(position, run.Text.Length, PropertiesFor(run.Marks, style)));
-            }
-            else if (inline is not TextRun)
-            {
-                overrides.Add(new ValueSpan<TextRunProperties>(position, 1, PlainProperties(style, AccentBrush)));
-            }
+                case TextRun run:
+                    AddText(run.Text.Replace(EditorOps.SoftBreak, '\n'), run.Marks.IsEmpty ? plain : PropertiesFor(run.Marks, style));
+                    break;
+                case Mention mention:
+                    if (at == position)
+                    {
+                        AddText(string.Empty, plain);
+                    }
 
-            position += inline.Length;
+                    Add(new MentionRun(mention.Label, new Typeface(style.Typeface.FontFamily, FontStyle.Normal, FontWeight.Medium), style.FontSize,
+                        AccentBrush, MentionBackground));
+                    break;
+                default:
+                    if (at == position)
+                    {
+                        AddText(string.Empty, plain);
+                    }
+
+                    Add(new TextCharacters("\u25C7", PlainProperties(style, MutedBrush))); // unknown inline from a newer version
+                    break;
+            }
         }
 
-        if (hasPreedit)
+        if (at >= position)
         {
-            var at = _selection.Focus.Offset;
-            text = text.Insert(at, _preedit!);
-            for (var i = 0; i < overrides.Count; i++)
-            {
-                var span = overrides[i];
-                if (span.Start >= at)
-                {
-                    overrides[i] = new ValueSpan<TextRunProperties>(span.Start + _preedit!.Length, span.Length, span.Value);
-                }
-            }
-
-            var underline = new GenericTextRunProperties(
-                style.Typeface, style.FontSize, TextDecorations.Underline, TextBrush, null, BaselineAlignment.Baseline, CultureInfo.CurrentCulture);
-            overrides.Add(new ValueSpan<TextRunProperties>(at, _preedit!.Length, underline));
+            AddText(string.Empty, plain);
         }
 
-        var layout = new TextLayout(
-            text,
-            style.Typeface,
-            style.FontSize,
-            style.Foreground ?? TextBrush,
-            TextAlignment.Left,
-            TextWrapping.Wrap,
-            TextTrimming.None,
-            null,
-            FlowDirection.LeftToRight,
-            width,
-            double.PositiveInfinity,
-            style.LineHeight,
-            0,
-            0,
-            null,
-            overrides);
+        var paragraph = new GenericTextParagraphProperties(plain, TextAlignment.Left, TextWrapping.Wrap, style.LineHeight, 0);
+        var layout = new TextLayout(new BlockTextSource(runs, position), paragraph, TextTrimming.None, width, double.PositiveInfinity, 0);
 
         if (!hasPreedit)
         {
@@ -706,6 +832,15 @@ public sealed class EditorView : Control
 
     // ------------------------------------------------------------------ input
 
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        EndMentionSession();
+        _mentionLookup?.Dispose();
+        _mentionLookup = null;
+        _caretTimer.Stop();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
@@ -719,6 +854,10 @@ public sealed class EditorView : Control
         base.OnLostFocus(e);
         _caretTimer.Stop();
         _history.Break();
+        if (!_mentionList.IsPointerOver)
+        {
+            EndMentionSession();
+        }
         if (_preedit is not null)
         {
             _preedit = null;
@@ -743,6 +882,7 @@ public sealed class EditorView : Control
         }
 
         _preedit = null;
+        var startsMention = text == "@" && MentionProvider is not null && _mentionStart is null && IsWordStart();
         if (text == " " && EditorOps.TryMarkdownShortcut(_doc, _selection) is { } shortcut)
         {
             Apply(shortcut, null);
@@ -750,6 +890,12 @@ public sealed class EditorView : Control
         else
         {
             Apply(EditorOps.InsertText(_doc, _selection, text, _pendingMarks), "type");
+        }
+
+        if (startsMention)
+        {
+            _mentionStart = new DocPosition(_selection.Focus.Block, _selection.Focus.Offset - 1);
+            UpdateMentionSession();
         }
 
         e.Handled = true;
@@ -767,6 +913,30 @@ public sealed class EditorView : Control
         var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         var alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
         e.Handled = true;
+
+        if (_popup.IsOpen)
+        {
+            switch (e.Key)
+            {
+                case Key.Down:
+                    _mentionList.SelectedIndex = (_mentionList.SelectedIndex + 1) % _candidates.Count;
+                    return;
+                case Key.Up:
+                    _mentionList.SelectedIndex = (_mentionList.SelectedIndex - 1 + _candidates.Count) % _candidates.Count;
+                    return;
+                case Key.Enter or Key.Tab:
+                    AcceptMention(Math.Max(0, _mentionList.SelectedIndex));
+                    return;
+                case Key.Escape:
+                    EndMentionSession();
+                    return;
+            }
+        }
+        else if (_mentionStart is not null && e.Key == Key.Escape)
+        {
+            EndMentionSession();
+            return;
+        }
 
         switch (e.Key)
         {
@@ -1055,6 +1225,7 @@ public sealed class EditorView : Control
 
     private void AfterSelectionChange()
     {
+        UpdateMentionSession();
         _caretVisible = true;
         InvalidateVisual();
         UpdateFormatState();
@@ -1081,6 +1252,92 @@ public sealed class EditorView : Control
             _history.CanRedo,
             !_selection.IsCollapsed);
         FormatStateChanged?.Invoke(this, FormatState);
+    }
+
+    private bool IsWordStart()
+    {
+        var pos = _selection.Start;
+        var text = _doc.Blocks[pos.Block].Text;
+        return pos.Offset == 0 || char.IsWhiteSpace(text[pos.Offset - 1]) || text[pos.Offset - 1] is '(' or '[' or '"' or '\u201E' or '\u201C';
+    }
+
+    /// <summary>Re-reads the typed @-query, ends the session when the caret leaves it, and refreshes candidates.</summary>
+    private void UpdateMentionSession()
+    {
+        if (_mentionStart is not { } start)
+        {
+            return;
+        }
+
+        var caret = _selection.Focus;
+        var text = _doc.Blocks.Count > start.Block ? _doc.Blocks[start.Block].Text : string.Empty;
+        if (!_selection.IsCollapsed || caret.Block != start.Block || caret.Offset <= start.Offset || start.Offset >= text.Length || text[start.Offset] != '@')
+        {
+            EndMentionSession();
+            return;
+        }
+
+        var query = text[(start.Offset + 1)..caret.Offset];
+        if (query.Length > 40 || query.Contains('\n', StringComparison.Ordinal) || query.EndsWith("  ", StringComparison.Ordinal) || query.Contains('\uFFFC', StringComparison.Ordinal))
+        {
+            EndMentionSession();
+            return;
+        }
+
+        _ = LookupMentionsAsync(query);
+    }
+
+    private async Task LookupMentionsAsync(string query)
+    {
+        if (MentionProvider is not { } provider)
+        {
+            return;
+        }
+
+        _mentionLookup?.Cancel();
+        _mentionLookup?.Dispose();
+        var cts = _mentionLookup = new CancellationTokenSource();
+        IReadOnlyList<MentionCandidate> found;
+        try
+        {
+            found = await provider(query, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (cts.IsCancellationRequested || _mentionStart is null)
+        {
+            return;
+        }
+
+        _candidates = [.. found];
+        _mentionList.ItemsSource = _candidates;
+        if (_candidates.Count == 0)
+        {
+            _popup.IsOpen = false;
+            return;
+        }
+
+        _mentionList.SelectedIndex = 0;
+        if (_popup.Child is Border border)
+        {
+            border.Background = PopupBackground;
+            border.BorderBrush = AccentBrush;
+        }
+
+        var caret = CaretRect();
+        _popup.PlacementRect = new Rect(caret.X, caret.Y, 2, caret.Height);
+        _popup.IsOpen = true;
+    }
+
+    private void EndMentionSession()
+    {
+        _mentionStart = null;
+        _mentionLookup?.Cancel();
+        _candidates = [];
+        _popup.IsOpen = false;
     }
 
     private bool SelectionTouchesList()

@@ -57,6 +57,7 @@
         <ToggleButton x:Name="NumberedButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Numbered}"><c:Icon Kind="list-ordered" Size="15" /></ToggleButton>
         <ToggleButton x:Name="CheckButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Checklist}"><c:Icon Kind="list-checks" Size="15" /></ToggleButton>
         <ToggleButton x:Name="QuoteButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Quote}"><c:Icon Kind="quote" Size="15" /></ToggleButton>
+        <Button x:Name="DividerButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Divider}"><c:Icon Kind="minus" Size="15" /></Button>
         <Border Classes="toolsep" />
         <ToggleButton x:Name="BoldButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Bold}"><c:Icon Kind="bold" Size="15" /></ToggleButton>
         <ToggleButton x:Name="ItalicButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Italic}"><c:Icon Kind="italic" Size="15" /></ToggleButton>
@@ -92,6 +93,7 @@
                        BodyFont="{StaticResource UiFont}" HeadingFont="{StaticResource DisplayFont}" MonoFont="{StaticResource MonoFont}"
                        TextBrush="{StaticResource TextPrimary}" MutedBrush="{StaticResource TextSecondary}" AccentBrush="{StaticResource Accent}"
                        CodeBackground="{StaticResource BgRaised}" BaseFontSize="14"
+                       PopupBackground="{StaticResource BgRaised}" MentionBackground="{StaticResource AccentMuted}"
                        Placeholder="{l:Tr Editor.Placeholder}" />
       </ScrollViewer>
     </Border>

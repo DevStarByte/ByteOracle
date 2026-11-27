@@ -140,7 +140,7 @@
               </Grid>
 
               <Grid Grid.Row="5" ColumnDefinitions="*,14,330">
-                <c:NotesEditor Document="{Binding Document}" />
+                <c:NotesEditor Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" />
                 <r:ConnectionsPanel Grid.Column="2" DataContext="{Binding Connections}" />
               </Grid>
 

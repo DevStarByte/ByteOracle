@@ -8,6 +8,9 @@ namespace ByteOracle.Desktop.Controls;
 /// <summary>An entity type around the vault core: label, validated categorical color, record count.</summary>
 public sealed record CoreTypeNode(string Key, string Label, Color Color, int Count);
 
+/// <summary>Relationship count between two entity types (by key).</summary>
+public sealed record CoreTypeLink(string TypeA, string TypeB, int Count);
+
 /// <summary>A record orbiting its type node.</summary>
 public sealed record CoreSatellite(string TypeKey);
 
@@ -24,6 +27,9 @@ public sealed class OracleCore : AnimatedControl
 
     public static readonly StyledProperty<IReadOnlyList<CoreSatellite>?> SatellitesProperty =
         AvaloniaProperty.Register<OracleCore, IReadOnlyList<CoreSatellite>?>(nameof(Satellites));
+
+    public static readonly StyledProperty<IReadOnlyList<CoreTypeLink>?> TypeLinksProperty =
+        AvaloniaProperty.Register<OracleCore, IReadOnlyList<CoreTypeLink>?>(nameof(TypeLinks));
 
     public static readonly StyledProperty<string?> CenterLabelProperty =
         AvaloniaProperty.Register<OracleCore, string?>(nameof(CenterLabel));
@@ -48,7 +54,7 @@ public sealed class OracleCore : AnimatedControl
 
     static OracleCore()
     {
-        AffectsRender<OracleCore>(TypesProperty, SatellitesProperty, CenterLabelProperty, RecordsLabelProperty);
+        AffectsRender<OracleCore>(TypesProperty, SatellitesProperty, TypeLinksProperty, CenterLabelProperty, RecordsLabelProperty);
     }
 
     public IReadOnlyList<CoreTypeNode>? Types
@@ -61,6 +67,13 @@ public sealed class OracleCore : AnimatedControl
     {
         get => GetValue(SatellitesProperty);
         set => SetValue(SatellitesProperty, value);
+    }
+
+    /// <summary>Relationships between entity types, drawn as chords whose width follows the count.</summary>
+    public IReadOnlyList<CoreTypeLink>? TypeLinks
+    {
+        get => GetValue(TypeLinksProperty);
+        set => SetValue(TypeLinksProperty, value);
     }
 
     public string? CenterLabel
@@ -114,6 +127,7 @@ public sealed class OracleCore : AnimatedControl
         if (types.Count > 0)
         {
             var maxCount = Math.Max(1, types.Max(n => n.Count));
+            DrawTypeLinks(context, center, ring, types);
             var satellitesByType = (Satellites ?? []).GroupBy(s => s.TypeKey).ToDictionary(g => g.Key, g => g.Count());
 
             for (var i = 0; i < types.Count; i++)
@@ -277,6 +291,56 @@ public sealed class OracleCore : AnimatedControl
     }
 
     private static Vector Dir(double angle) => new(Math.Cos(angle), Math.Sin(angle));
+
+    /// <summary>Curved chords between type nodes (bowed towards the centre); loops for links within a type.</summary>
+    private void DrawTypeLinks(DrawingContext context, Point center, double ring, IReadOnlyList<CoreTypeNode> types)
+    {
+        var links = TypeLinks;
+        if (links is null || links.Count == 0)
+        {
+            return;
+        }
+
+        var index = types.Select((t, i) => (t.Key, i)).ToDictionary(p => p.Key, p => p.i);
+        var max = Math.Max(1, links.Max(l => l.Count));
+        Point Position(int i) => center + Dir(-Math.PI / 2 + i * 2 * Math.PI / types.Count) * ring;
+
+        foreach (var link in links)
+        {
+            if (!index.TryGetValue(link.TypeA, out var ia) || !index.TryGetValue(link.TypeB, out var ib))
+            {
+                continue;
+            }
+
+            var weight = link.Count / (double)max;
+            var pen = new Pen(new SolidColorBrush(Color.FromArgb((byte)(70 + 120 * weight), Blue.R, Blue.G, Blue.B)), 1 + 3 * weight);
+            var geometry = new StreamGeometry();
+            using (var g = geometry.Open())
+            {
+                if (ia == ib)
+                {
+                    var p = Position(ia);
+                    var outward = Dir(-Math.PI / 2 + ia * 2 * Math.PI / types.Count);
+                    var side = new Vector(-outward.Y, outward.X);
+                    g.BeginFigure(p, false);
+                    g.CubicBezierTo(p + outward * 46 + side * 26, p + outward * 46 - side * 26, p);
+                    g.EndFigure(false);
+                }
+                else
+                {
+                    var a = Position(ia);
+                    var b = Position(ib);
+                    var mid = new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+                    var control = mid + (center - mid) * 0.55;
+                    g.BeginFigure(a, false);
+                    g.QuadraticBezierTo(control, b);
+                    g.EndFigure(false);
+                }
+            }
+
+            context.DrawGeometry(null, pen, geometry);
+        }
+    }
 
     private void DrawHover(DrawingContext context)
     {
