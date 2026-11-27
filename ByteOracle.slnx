@@ -12,6 +12,7 @@
     <Project Path="tests/ByteOracle.Desktop.Tests/ByteOracle.Desktop.Tests.csproj" />
     <Project Path="tests/ByteOracle.Domain.Tests/ByteOracle.Domain.Tests.csproj" />
     <Project Path="tests/ByteOracle.Editor.Tests/ByteOracle.Editor.Tests.csproj" />
+    <Project Path="tests/ByteOracle.Graph.Tests/ByteOracle.Graph.Tests.csproj" />
     <Project Path="tests/ByteOracle.Infrastructure.Tests/ByteOracle.Infrastructure.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
