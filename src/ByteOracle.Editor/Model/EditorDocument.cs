@@ -61,19 +61,38 @@ public sealed record Block(
 
     public string PlainText => string.Concat(Inlines.Select(i => i.PlainText));
 
+    /// <summary>Text in offset space: atomic inlines appear as U+FFFC (one unit each).</summary>
+    public string Text => string.Concat(Inlines.Select(i => i is TextRun run ? run.Text : Inline.ObjectReplacement));
+
+    /// <summary>Length in offset space.</summary>
+    public int Length => Inlines.Sum(i => i.Length);
+
+    /// <summary>Divider and image blocks hold no text and cannot contain the caret's text input.</summary>
+    public bool IsVoid => Type is BlockType.Divider or BlockType.Image;
+
     public static string NewId() => Guid.CreateVersion7().ToString("N")[..12];
 }
 
 /// <summary>Inline node inside a block.</summary>
 public abstract record Inline
 {
+    /// <summary>Stand-in character for atomic inlines in a block's offset-space text.</summary>
+    public const string ObjectReplacement = "\uFFFC";
+
     public abstract string PlainText { get; }
+
+    /// <summary>Units this inline occupies in offset space.</summary>
+    public virtual int Length => 1;
 }
 
 /// <summary>A run of text sharing the same marks.</summary>
 public sealed record TextRun(string Text, ImmutableList<Mark> Marks) : Inline
 {
     public override string PlainText => Text;
+
+    public override int Length => Text.Length;
+
+    public bool HasMark(string type) => Marks.Any(m => m.Type == type);
 }
 
 /// <summary>
