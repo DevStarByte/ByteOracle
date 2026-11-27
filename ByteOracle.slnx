@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ByteOracle.Application/ByteOracle.Application.csproj" />
+    <Project Path="src/ByteOracle.Desktop/ByteOracle.Desktop.csproj" />
+    <Project Path="src/ByteOracle.Domain/ByteOracle.Domain.csproj" />
+    <Project Path="src/ByteOracle.Editor/ByteOracle.Editor.csproj" />
+    <Project Path="src/ByteOracle.Graph/ByteOracle.Graph.csproj" />
+    <Project Path="src/ByteOracle.Infrastructure/ByteOracle.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ByteOracle.Application.Tests/ByteOracle.Application.Tests.csproj" />
+    <Project Path="tests/ByteOracle.Desktop.Tests/ByteOracle.Desktop.Tests.csproj" />
+    <Project Path="tests/ByteOracle.Domain.Tests/ByteOracle.Domain.Tests.csproj" />
+    <Project Path="tests/ByteOracle.Editor.Tests/ByteOracle.Editor.Tests.csproj" />
+    <Project Path="tests/ByteOracle.Infrastructure.Tests/ByteOracle.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

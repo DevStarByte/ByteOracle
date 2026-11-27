@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\ByteOracle.Domain\ByteOracle.Domain.csproj" />
+  </ItemGroup>
+</Project>

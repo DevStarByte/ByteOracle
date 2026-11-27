@@ -1,0 +1,23 @@
+using ByteOracle.Application.Abstractions;
+using ByteOracle.Application.Settings;
+using ByteOracle.Application.Vault;
+using ByteOracle.Infrastructure.Persistence;
+using ByteOracle.Infrastructure.Vault;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace ByteOracle.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddByteOracleInfrastructure(this IServiceCollection services, Action<VaultCryptoOptions>? configure = null)
+    {
+        services.AddOptions<VaultCryptoOptions>().Configure(o => configure?.Invoke(o));
+        services.TryAddSingleton<IClock, SystemClock>();
+        services.AddSingleton<VaultService>();
+        services.AddSingleton<IVaultService>(sp => sp.GetRequiredService<VaultService>());
+        services.AddSingleton<IVaultDatabase>(sp => sp.GetRequiredService<VaultService>());
+        services.AddSingleton<IVaultSettings, VaultSettings>();
+        return services;
+    }
+}

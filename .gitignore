@@ -1,0 +1,14 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+.vscode/
+*.swp
+TestResults/
+artifacts/
+publish/
+# Never commit vaults or local data
+*.bovault
+**/vault.header.json
+**/byteoracle.db*
