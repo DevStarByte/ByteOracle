@@ -4,6 +4,8 @@ using Avalonia.Threading;
 using ByteOracle.Application.Vault;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Desktop.Services;
+using ByteOracle.Desktop.ViewModels.Records;
+using ByteOracle.Domain.Objects;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +24,9 @@ public sealed partial class NavItem(string key, string icon, Func<PageViewModel>
     public string Title => Loc.Get($"Nav.{Key}");
 
     public PageViewModel Page => _page ??= factory();
+
+    /// <summary>The page if it has been opened, without creating it.</summary>
+    public PageViewModel? PageIfCreated => _page;
 
     public void RefreshTitle() => OnPropertyChanged(nameof(Title));
 }
@@ -57,6 +62,8 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
 {
     private readonly IVaultService _vault;
     private readonly AutoLockService _autoLock;
+    private readonly EditSessions _sessions;
+    private readonly RecordNavigator _navigator;
     private readonly DispatcherTimer _clock;
     private readonly DateTime _sessionStartUtc = DateTime.UtcNow;
 
@@ -82,16 +89,26 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _memoryLabel = string.Empty;
 
-    public ShellViewModel(IServiceProvider services, IVaultService vault, AutoLockService autoLock)
+    public ShellViewModel(
+        IServiceProvider services,
+        IVaultService vault,
+        AutoLockService autoLock,
+        EditSessions sessions,
+        RecordNavigator navigator,
+        DialogService dialogs,
+        Application.Search.ISearchService searchService)
     {
         _vault = vault;
         _autoLock = autoLock;
+        _sessions = sessions;
+        _navigator = navigator;
+        Dialogs = dialogs;
 
         var dashboard = new NavItem("Dashboard", "layout-dashboard", services.GetRequiredService<DashboardViewModel>);
-        var dossiers = new NavItem("Dossiers", "folder-open", () => new PlaceholderPageViewModel("Dossiers", "folder-open", 1));
-        var entities = new NavItem("Entities", "users", () => new PlaceholderPageViewModel("Entities", "users", 1));
+        var dossiers = new NavItem("Dossiers", "folder-open", services.GetRequiredService<DossiersViewModel>);
+        var entities = new NavItem("Entities", "users", services.GetRequiredService<EntitiesViewModel>);
         var graph = new NavItem("Graph", "share-2", () => new PlaceholderPageViewModel("Graph", "share-2", 2));
-        var search = new NavItem("Search", "search", () => new PlaceholderPageViewModel("Search", "search", 1));
+        var search = new NavItem("Search", "search", services.GetRequiredService<SearchViewModel>);
         var files = new NavItem("Files", "files", () => new PlaceholderPageViewModel("Files", "files", 3));
         var settings = new NavItem("Settings", "settings", services.GetRequiredService<SettingsViewModel>);
 
@@ -103,7 +120,8 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         ];
         SystemSection = new NavSection(this, "Nav.Section.System", [settings]);
 
-        Palette = new CommandPaletteViewModel(this);
+        Palette = new CommandPaletteViewModel(this, searchService, navigator);
+        _navigator.Attach(OpenRecordAsync);
         Loc.Instance.CultureChanged += OnCultureChanged;
 
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -119,6 +137,8 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
     public IEnumerable<NavItem> AllNav => Sections.SelectMany(s => s.Items).Concat(SystemSection.Items);
 
     public CommandPaletteViewModel Palette { get; }
+
+    public DialogService Dialogs { get; }
 
     public string VaultName => _vault.Current?.Name ?? string.Empty;
 
@@ -159,11 +179,42 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _clock.Stop();
+        _navigator.Detach();
         Loc.Instance.CultureChanged -= OnCultureChanged;
+        foreach (var item in AllNav)
+        {
+            (item.PageIfCreated as IDisposable)?.Dispose();
+        }
+    }
+
+    /// <summary>Navigates to the page that owns the record and opens it there.</summary>
+    public async Task OpenRecordAsync(ObjectKind kind, Guid id)
+    {
+        var key = kind == ObjectKind.Entity ? "Entities" : "Dossiers";
+        var item = AllNav.First(n => n.Key == key);
+        if (SelectedNav != item)
+        {
+            SelectedNav = item;
+        }
+
+        switch (item.Page)
+        {
+            case DossiersViewModel dossiers:
+                await dossiers.OpenAsync(id);
+                break;
+            case EntitiesViewModel entities:
+                await entities.OpenAsync(id);
+                break;
+        }
     }
 
     [RelayCommand]
-    private void Lock() => _vault.Lock();
+    private async Task LockAsync()
+    {
+        // Pending autosaves are written before the keys are discarded.
+        await _sessions.FlushAllAsync();
+        _vault.Lock();
+    }
 
     [RelayCommand]
     private void OpenPalette() => Palette.Open();

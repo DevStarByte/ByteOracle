@@ -10,17 +10,20 @@ public sealed partial class MainWindow : Window
 {
     private readonly AppSettings _settings;
     private readonly AutoLockService _autoLock;
+    private readonly EditSessions? _sessions;
+    private bool _flushedForClose;
 
     // Parameterless constructor for the XAML previewer only.
     public MainWindow()
-        : this(null!, null!)
+        : this(null!, null!, null)
     {
     }
 
-    public MainWindow(AppSettings settings, AutoLockService autoLock)
+    public MainWindow(AppSettings settings, AutoLockService autoLock, EditSessions? sessions)
     {
         _settings = settings;
         _autoLock = autoLock;
+        _sessions = sessions;
         InitializeComponent();
 
         if (settings?.Data is { WindowWidth: > 0, WindowHeight: > 0 } data)
@@ -46,8 +49,25 @@ public sealed partial class MainWindow : Window
 
     private void ApplyMotion() => Root.Classes.Set("motion", !MotionPreference.Reduced);
 
-    protected override void OnClosing(WindowClosingEventArgs e)
+    protected override async void OnClosing(WindowClosingEventArgs e)
     {
+        // Write pending autosaves once, then close for real.
+        if (_sessions is not null && !_flushedForClose)
+        {
+            e.Cancel = true;
+            _flushedForClose = true;
+            try
+            {
+                await _sessions.FlushAllAsync();
+            }
+            finally
+            {
+                Close();
+            }
+
+            return;
+        }
+
         if (_settings is not null)
         {
             _settings.Data.WindowMaximized = WindowState == WindowState.Maximized;

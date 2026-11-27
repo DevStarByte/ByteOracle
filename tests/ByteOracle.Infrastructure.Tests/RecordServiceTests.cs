@@ -220,3 +220,39 @@ public sealed class RecordServiceTests : IAsyncLifetime
         public DateTime UtcNow { get; set; } = start;
     }
 }
+
+public sealed class RefCodeRecoveryTests : IAsyncLifetime
+{
+    private readonly TestVault _vault = new();
+
+    public async ValueTask InitializeAsync() => await _vault.Service.CreateAsync(_vault.Folder, "Imported", TestVault.Password);
+
+    public ValueTask DisposeAsync()
+    {
+        _vault.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Codes_continue_after_existing_records_without_a_counter()
+    {
+        // Simulates imported/restored data: records carry codes but no counter row exists.
+        await using (var db = _vault.Service.CreateContext())
+        {
+            var type = await db.EntityTypes.FirstAsync();
+            foreach (var n in new[] { 1, 2, 7 })
+            {
+                var e = new Domain.Objects.Entity($"Imported {n}", type.Id);
+                e.AssignRefCode(new Domain.Common.RefCode("ENT", DateTime.UtcNow.Year, n));
+                db.Entities.Add(e);
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        var service = new EntityService(_vault.Service, new Application.Abstractions.SystemClock());
+        var types = await service.ListTypesAsync();
+        var created = await service.CreateAsync(new EntityInput("New", string.Empty, types[0].Id, Domain.Common.Sensitivity.Internal, [], string.Empty, string.Empty));
+        Assert.EndsWith("-0008", created.RefCode, StringComparison.Ordinal);
+    }
+}

@@ -1,0 +1,169 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:r="using:ByteOracle.Desktop.Views.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.EntitiesView"
+             x:DataType="vm:EntitiesViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:IChoice">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Ellipse Width="7" Height="7" Fill="{Binding Brush}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:TypeChoice">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:Icon Kind="{Binding Icon}" Size="13" Foreground="{Binding Brush}" />
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <UserControl.Styles>
+    <Style Selector="Button.typeChip">
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontSize" Value="{StaticResource FontSmall}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="Button.typeChip.selected">
+      <Setter Property="Background" Value="{StaticResource AccentMuted}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentDim}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="360,*">
+    <!-- ===== List ===== -->
+    <Border BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,1,0" Background="{StaticResource BgSidebar}">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="18,16,14,10">
+          <TextBlock Classes="title" FontSize="22" Text="{l:Tr Nav.Entities}" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="primary" Padding="12,4" MinHeight="30" Command="{Binding CreateCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="user-plus" Size="13" Foreground="{StaticResource AccentForeground}" />
+              <TextBlock Text="{l:Tr Entities.New}" Foreground="{StaticResource AccentForeground}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <TextBox Grid.Row="1" Margin="14,0,14,10" Text="{Binding FilterText}" PlaceholderText="{l:Tr Entities.Filter}">
+          <TextBox.InnerLeftContent>
+            <c:Icon Kind="filter" Size="13" Foreground="{StaticResource TextMuted}" Margin="10,0,0,0" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <StackPanel Grid.Row="2" Margin="14,0,14,8" Spacing="4">
+          <ItemsControl ItemsSource="{Binding Filters}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TypeFilter">
+                <Button Classes="typeChip" Classes.selected="{Binding IsSelected}"
+                        Command="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).SelectFilterCommand}" CommandParameter="{Binding}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="{Binding Icon}" Size="12" Foreground="{Binding Brush, FallbackValue={StaticResource Accent}, TargetNullValue={StaticResource Accent}}" />
+                    <TextBlock Text="{Binding Label}" />
+                    <TextBlock Classes="meta" Text="{Binding Count}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <CheckBox IsChecked="{Binding ShowArchived}" Content="{l:Tr Record.ShowArchived}" FontSize="12" MinHeight="24" />
+        </StackPanel>
+
+        <Panel Grid.Row="3">
+          <ListBox Classes="records" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:EntityRow">
+                <Grid ColumnDefinitions="Auto,*" Margin="14,9,14,10">
+                  <Border Width="34" Height="34" Background="{StaticResource BgRaised}" BorderBrush="{Binding Type.Brush}" BorderThickness="0,0,0,2" Margin="0,0,12,0" VerticalAlignment="Top">
+                    <c:Icon Kind="{Binding Type.Icon}" Size="15" Foreground="{Binding Type.Brush}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <TextBlock Text="{Binding Item.Title}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <c:Icon Grid.Column="1" Kind="pin" Size="11" Foreground="{StaticResource Accent}" Margin="6,0" IsVisible="{Binding Item.IsPinned}" />
+                      <TextBlock Grid.Column="2" Classes="meta" Text="{Binding Updated}" VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock Classes="small" Foreground="{Binding Type.Brush}" Text="{Binding Type.Label}" />
+                      <TextBlock Classes="meta" Text="{Binding Item.RefCode}" VerticalAlignment="Center" />
+                      <TextBlock Classes="small muted" Text="{l:Tr Record.Archived}" IsVisible="{Binding Item.IsArchived}" />
+                    </StackPanel>
+                    <TextBlock Classes="small muted" Text="{Binding Item.Summary}" IsVisible="{Binding HasSummary}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Top" Margin="18,24" Spacing="6">
+            <TextBlock Classes="heading" Text="{l:Tr Entities.EmptyTitle}" />
+            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:Tr Entities.EmptyBody}" />
+          </StackPanel>
+        </Panel>
+      </Grid>
+    </Border>
+
+    <!-- ===== Profile ===== -->
+    <Panel Grid.Column="1">
+      <StackPanel IsVisible="{Binding HasNoSelection}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" MaxWidth="380">
+        <Panel Width="64" Height="64" HorizontalAlignment="Center">
+          <Path Data="M0,10 L10,0 L64,0 L64,54 L54,64 L0,64 Z" Stroke="{StaticResource BorderStrong}" Fill="{StaticResource BgPanel}" />
+          <c:Icon Kind="users" Size="24" Foreground="{StaticResource Accent}" />
+        </Panel>
+        <TextBlock Classes="heading" HorizontalAlignment="Center" Text="{l:Tr Entities.NoSelection}" />
+        <TextBlock Classes="subtitle" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Entities.NoSelectionBody}" />
+      </StackPanel>
+
+      <ContentControl Content="{Binding Detail}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:EntityDetailViewModel">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="28,14,28,12">
+              <r:RecordHeader Record="{Binding}"
+                              PinCommand="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).TogglePinCommand}"
+                              ArchiveCommand="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).ToggleArchiveCommand}"
+                              DeleteCommand="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).DeleteCommand}">
+                <r:RecordHeader.MiddleContent>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" MinWidth="150" MinHeight="30" Height="30" FontSize="12" ToolTip.Tip="{l:Tr Record.Type}" />
+                    <ComboBox ItemsSource="{Binding Sensitivities}" SelectedItem="{Binding Sensitivity}" MinWidth="140" MinHeight="30" Height="30" FontSize="12" ToolTip.Tip="{l:Tr Record.Sensitivity}" />
+                  </StackPanel>
+                </r:RecordHeader.MiddleContent>
+              </r:RecordHeader>
+
+              <Border Grid.Row="1" Margin="0,12,0,0" Padding="12,6" Background="#1FF5A524" BorderBrush="{StaticResource Warning}" BorderThickness="2,0,0,0" IsVisible="{Binding IsArchived}">
+                <TextBlock Classes="small" Foreground="{StaticResource Warning}" Text="{l:Tr Record.ArchivedBanner}" />
+              </Border>
+
+              <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,14,0,0">
+                <Panel Width="58" Height="58" Margin="0,0,16,0" VerticalAlignment="Top">
+                  <Path Data="M0,9 L9,0 L58,0 L58,49 L49,58 L0,58 Z" Fill="{StaticResource BgRaised}" Stroke="{Binding Type.Brush}" StrokeThickness="1.2" />
+                  <c:Icon Kind="{Binding Type.Icon}" Size="24" Foreground="{Binding Type.Brush}" />
+                </Panel>
+                <StackPanel Grid.Column="1">
+                  <TextBox x:Name="TitleBox" Classes="inline titleField" Text="{Binding Title}" PlaceholderText="{l:Tr Record.NamePlaceholder}" />
+                  <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="small" Foreground="{Binding Type.Brush}" Text="{Binding Type.Label}" />
+                </StackPanel>
+              </Grid>
+              <TextBox Grid.Row="3" Classes="inline" Margin="0,10,0,0" Text="{Binding Summary}" PlaceholderText="{l:Tr Record.SummaryPlaceholder}"
+                       AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" Foreground="{StaticResource TextSecondary}" />
+              <r:TagEditor Grid.Row="4" Margin="0,12,0,10" />
+              <c:NotesEditor Grid.Row="5" Document="{Binding Document}" />
+              <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="18" Margin="0,8,0,0">
+                <TextBlock Classes="meta"><Run Text="{l:Tr Record.Created}" /><Run Text=" " /><Run Text="{Binding CreatedLabel}" /></TextBlock>
+                <TextBlock Classes="meta"><Run Text="{l:Tr Record.Updated}" /><Run Text=" " /><Run Text="{Binding UpdatedLabel}" /></TextBlock>
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Panel>
+  </Grid>
+</UserControl>

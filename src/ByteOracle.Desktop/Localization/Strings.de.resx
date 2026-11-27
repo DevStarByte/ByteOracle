@@ -159,4 +159,98 @@
   <data name="Notify.PasswordChangedBody" xml:space="preserve"><value>Beim nächsten Entsperren das neue Passwort verwenden.</value></data>
   <data name="Dashboard.ActivityTotalOne" xml:space="preserve"><value>{0} Ereignis</value></data>
   <data name="Dashboard.EventsUnitOne" xml:space="preserve"><value>Ereignis</value></data>
+  <data name="Dashboard.QuickAccess" xml:space="preserve"><value>Schnellzugriff</value></data>
+  <data name="Dashboard.QuickAccessEmpty" xml:space="preserve"><value>Angeheftete und zuletzt bearbeitete Dossiers erscheinen hier.</value></data>
+  <data name="Dossiers.All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Dossiers.EmptyTitle" xml:space="preserve"><value>Keine passenden Dossiers</value></data>
+  <data name="Dossiers.EmptyBody" xml:space="preserve"><value>Legen Sie ein Dossier an oder ändern Sie den Filter.</value></data>
+  <data name="Dossiers.Filter" xml:space="preserve"><value>Nach Titel, Code oder Zusammenfassung filtern</value></data>
+  <data name="Dossiers.New" xml:space="preserve"><value>Neues Dossier</value></data>
+  <data name="Dossiers.NoSelection" xml:space="preserve"><value>Kein Dossier ausgewählt</value></data>
+  <data name="Dossiers.NoSelectionBody" xml:space="preserve"><value>Wählen Sie ein Dossier aus der Liste oder legen Sie ein neues an.</value></data>
+  <data name="Dossiers.Untitled" xml:space="preserve"><value>Unbenanntes Dossier</value></data>
+  <data name="Editor.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Editor.Heading1" xml:space="preserve"><value>Überschrift 1</value></data>
+  <data name="Editor.Heading2" xml:space="preserve"><value>Überschrift 2</value></data>
+  <data name="Editor.Heading3" xml:space="preserve"><value>Überschrift 3</value></data>
+  <data name="Editor.Bold" xml:space="preserve"><value>Fett (Strg+B)</value></data>
+  <data name="Editor.Italic" xml:space="preserve"><value>Kursiv (Strg+I)</value></data>
+  <data name="Editor.Underline" xml:space="preserve"><value>Unterstrichen (Strg+U)</value></data>
+  <data name="Editor.Strike" xml:space="preserve"><value>Durchgestrichen (Strg+Umschalt+X)</value></data>
+  <data name="Editor.Code" xml:space="preserve"><value>Code (Strg+E)</value></data>
+  <data name="Editor.Highlight" xml:space="preserve"><value>Hervorheben (Strg+Umschalt+H)</value></data>
+  <data name="Editor.Bullets" xml:space="preserve"><value>Aufzählung (Strg+Umschalt+8)</value></data>
+  <data name="Editor.Numbered" xml:space="preserve"><value>Nummerierte Liste (Strg+Umschalt+7)</value></data>
+  <data name="Editor.Checklist" xml:space="preserve"><value>Checkliste (Strg+Umschalt+9)</value></data>
+  <data name="Editor.Quote" xml:space="preserve"><value>Zitat</value></data>
+  <data name="Editor.Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Editor.LinkUrl" xml:space="preserve"><value>Link-Adresse</value></data>
+  <data name="Editor.LinkApply" xml:space="preserve"><value>Link setzen</value></data>
+  <data name="Editor.LinkRemove" xml:space="preserve"><value>Link entfernen</value></data>
+  <data name="Editor.LinkInvalid" xml:space="preserve"><value>Erst Text markieren und eine Web- oder E-Mail-Adresse angeben.</value></data>
+  <data name="Editor.Undo" xml:space="preserve"><value>Rückgängig (Strg+Z)</value></data>
+  <data name="Editor.Redo" xml:space="preserve"><value>Wiederholen (Strg+Y)</value></data>
+  <data name="Editor.Placeholder" xml:space="preserve"><value>Notizen schreiben… # für Überschrift, - für Liste.</value></data>
+  <data name="Entities.AllTypes" xml:space="preserve"><value>Alle</value></data>
+  <data name="Entities.EmptyTitle" xml:space="preserve"><value>Keine passenden Entitäten</value></data>
+  <data name="Entities.EmptyBody" xml:space="preserve"><value>Fügen Sie eine Person, Organisation oder einen Ort hinzu oder ändern Sie den Filter.</value></data>
+  <data name="Entities.Filter" xml:space="preserve"><value>Nach Name, Code oder Zusammenfassung filtern</value></data>
+  <data name="Entities.New" xml:space="preserve"><value>Neue Entität</value></data>
+  <data name="Entities.NoSelection" xml:space="preserve"><value>Keine Entität ausgewählt</value></data>
+  <data name="Entities.NoSelectionBody" xml:space="preserve"><value>Wählen Sie eine Entität aus der Liste, um ihr Profil zu öffnen.</value></data>
+  <data name="Entities.Untitled" xml:space="preserve"><value>Neue(r) {0}</value></data>
+  <data name="Record.AddTag" xml:space="preserve"><value>Tag hinzufügen</value></data>
+  <data name="Record.RemoveTag" xml:space="preserve"><value>Tag entfernen</value></data>
+  <data name="Record.Archived" xml:space="preserve"><value>Archiviert</value></data>
+  <data name="Record.ArchivedBanner" xml:space="preserve"><value>Dieser Datensatz ist archiviert. Er erscheint erst nach dem Wiederherstellen wieder in Listen und Suche.</value></data>
+  <data name="Record.Archive" xml:space="preserve"><value>Archivieren</value></data>
+  <data name="Record.Restore" xml:space="preserve"><value>Aus dem Archiv wiederherstellen</value></data>
+  <data name="Record.ArchivedToast" xml:space="preserve"><value>Archiviert</value></data>
+  <data name="Record.RestoredToast" xml:space="preserve"><value>Wiederhergestellt</value></data>
+  <data name="Record.Pin" xml:space="preserve"><value>An Schnellzugriff anheften</value></data>
+  <data name="Record.Unpin" xml:space="preserve"><value>Lösen</value></data>
+  <data name="Record.Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Record.NoCategory" xml:space="preserve"><value>Keine Kategorie</value></data>
+  <data name="Record.NewCategory" xml:space="preserve"><value>Neue Kategorie</value></data>
+  <data name="Record.CreateCategory" xml:space="preserve"><value>Kategorie anlegen</value></data>
+  <data name="Record.Created" xml:space="preserve"><value>Angelegt</value></data>
+  <data name="Record.Updated" xml:space="preserve"><value>Geändert</value></data>
+  <data name="Record.Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Record.DeleteTitle" xml:space="preserve"><value>Endgültig löschen?</value></data>
+  <data name="Record.DeleteMessage" xml:space="preserve"><value>„{0}“ ({1}) wird samt Notizen, Tags und Verknüpfungen entfernt. Das Aktivitätsprotokoll vermerkt, dass es existierte. Dies kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Record.DeletedToast" xml:space="preserve"><value>Gelöscht</value></data>
+  <data name="Record.TitlePlaceholder" xml:space="preserve"><value>Titel des Dossiers</value></data>
+  <data name="Record.NamePlaceholder" xml:space="preserve"><value>Name</value></data>
+  <data name="Record.SummaryPlaceholder" xml:space="preserve"><value>Kurze Zusammenfassung hinzufügen…</value></data>
+  <data name="Record.TitleRequired" xml:space="preserve"><value>Ein Titel ist erforderlich. Änderungen werden gespeichert, sobald er ausgefüllt ist.</value></data>
+  <data name="Record.Saved" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="Record.Saving" xml:space="preserve"><value>Wird gespeichert…</value></data>
+  <data name="Record.Unsaved" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
+  <data name="Record.SaveFailed" xml:space="preserve"><value>Nicht gespeichert</value></data>
+  <data name="Record.Sensitivity" xml:space="preserve"><value>Einstufung</value></data>
+  <data name="Record.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Record.Type" xml:space="preserve"><value>Typ</value></data>
+  <data name="Record.ShowArchived" xml:space="preserve"><value>Archivierte einbeziehen</value></data>
+  <data name="Status.Open" xml:space="preserve"><value>Offen</value></data>
+  <data name="Status.Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Status.Dormant" xml:space="preserve"><value>Ruhend</value></data>
+  <data name="Status.Closed" xml:space="preserve"><value>Geschlossen</value></data>
+  <data name="Sensitivity.Unrestricted" xml:space="preserve"><value>Offen</value></data>
+  <data name="Sensitivity.Internal" xml:space="preserve"><value>Intern</value></data>
+  <data name="Sensitivity.Confidential" xml:space="preserve"><value>Vertraulich</value></data>
+  <data name="Sensitivity.Restricted" xml:space="preserve"><value>Streng vertraulich</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Titel, Notizen, Tags und Referenzcodes durchsuchen</value></data>
+  <data name="Search.ScopeAll" xml:space="preserve"><value>Alles</value></data>
+  <data name="Search.KindDossier" xml:space="preserve"><value>Dossier</value></data>
+  <data name="Search.KindEntity" xml:space="preserve"><value>Entität</value></data>
+  <data name="Search.HintTitle" xml:space="preserve"><value>Den ganzen Tresor durchsuchen</value></data>
+  <data name="Search.HintBody" xml:space="preserve"><value>Findet Wortanfänge und ignoriert Akzente: „koln“ findet „Köln“. Alle Wörter müssen vorkommen. Enter öffnet den ersten Treffer.</value></data>
+  <data name="Search.NoResults" xml:space="preserve"><value>Keine Treffer</value></data>
+  <data name="Search.NoResultsBody" xml:space="preserve"><value>Weniger oder kürzere Wörter versuchen oder archivierte Datensätze einbeziehen.</value></data>
+  <data name="Search.Results" xml:space="preserve"><value>{0} Treffer</value></data>
+  <data name="Search.ResultOne" xml:space="preserve"><value>1 Treffer</value></data>
+  <data name="Time.JustNow" xml:space="preserve"><value>gerade eben</value></data>
+  <data name="Time.MinutesAgo" xml:space="preserve"><value>vor {0} Min.</value></data>
+  <data name="Time.HoursAgo" xml:space="preserve"><value>vor {0} Std.</value></data>
+  <data name="Time.Yesterday" xml:space="preserve"><value>gestern</value></data>
 </root>

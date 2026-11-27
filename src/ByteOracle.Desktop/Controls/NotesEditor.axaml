@@ -1,0 +1,99 @@
+<!-- Rich-text notes: formatting toolbar + native EditorView, styled from the design tokens. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:ed="using:ByteOracle.Editor.View"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Controls.NotesEditor">
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.tool, Button.tool">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="ToggleButton.tool c|Icon, Button.tool c|Icon">
+      <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BgHover}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BgSelected}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked c|Icon">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.tool:disabled c|Icon">
+      <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+    </Style>
+    <Style Selector="Button.tool:disabled c|Icon">
+      <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+    </Style>
+    <Style Selector="Border.toolsep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Margin" Value="6,0" />
+      <Setter Property="Background" Value="{StaticResource BorderDefault}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border Background="{StaticResource BgRaised}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" Padding="6,4">
+      <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <ComboBox x:Name="BlockTypeBox" Width="132" MinHeight="28" Height="28" Padding="8,0" FontSize="12" Focusable="False" VerticalAlignment="Center" />
+        <Border Classes="toolsep" />
+        <ToggleButton x:Name="BulletButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Bullets}"><c:Icon Kind="list" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="NumberedButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Numbered}"><c:Icon Kind="list-ordered" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="CheckButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Checklist}"><c:Icon Kind="list-checks" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="QuoteButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Quote}"><c:Icon Kind="quote" Size="15" /></ToggleButton>
+        <Border Classes="toolsep" />
+        <ToggleButton x:Name="BoldButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Bold}"><c:Icon Kind="bold" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="ItalicButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Italic}"><c:Icon Kind="italic" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="UnderlineButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Underline}"><c:Icon Kind="underline" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="StrikeButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Strike}"><c:Icon Kind="strikethrough" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="CodeButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Code}"><c:Icon Kind="code" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="HighlightButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Highlight}"><c:Icon Kind="highlighter" Size="15" /></ToggleButton>
+        <ToggleButton x:Name="LinkButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Link}">
+          <c:Icon Kind="link" Size="15" />
+          <ToggleButton.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Width="320" Spacing="8" Margin="4">
+                <TextBlock Classes="label" Text="{l:Tr Editor.LinkUrl}" />
+                <TextBox x:Name="LinkBox" PlaceholderText="https://" Classes="mono" />
+                <TextBlock x:Name="LinkError" Classes="error" IsVisible="False" Text="{l:Tr Editor.LinkInvalid}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button x:Name="LinkRemove" Classes="ghost" Content="{l:Tr Editor.LinkRemove}" />
+                  <Button x:Name="LinkApply" Classes="primary" Content="{l:Tr Editor.LinkApply}" />
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </ToggleButton.Flyout>
+        </ToggleButton>
+        <Border Classes="toolsep" />
+        <Button x:Name="UndoButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Undo}"><c:Icon Kind="undo-2" Size="15" /></Button>
+        <Button x:Name="RedoButton" Classes="tool" ToolTip.Tip="{l:Tr Editor.Redo}"><c:Icon Kind="redo-2" Size="15" /></Button>
+      </WrapPanel>
+    </Border>
+
+    <Border Grid.Row="1" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1,0,1,1">
+      <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ed:EditorView x:Name="Editor" Margin="22,18,22,28" MinHeight="240"
+                       BodyFont="{StaticResource UiFont}" HeadingFont="{StaticResource DisplayFont}" MonoFont="{StaticResource MonoFont}"
+                       TextBrush="{StaticResource TextPrimary}" MutedBrush="{StaticResource TextSecondary}" AccentBrush="{StaticResource Accent}"
+                       CodeBackground="{StaticResource BgRaised}" BaseFontSize="14"
+                       Placeholder="{l:Tr Editor.Placeholder}" />
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

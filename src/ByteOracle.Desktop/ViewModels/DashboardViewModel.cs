@@ -22,7 +22,9 @@ public sealed record TypeRow(string Label, string Icon, IBrush Color, int Count)
 
 public sealed record StatusRow(string Label, string Value);
 
-public sealed partial class DashboardViewModel(IDashboardQueries queries, IVaultService vault) : PageViewModel
+public sealed record QuickRow(Guid Id, string RefCode, string Title, bool IsPinned, string StatusLabel, IBrush StatusBrush, string Updated);
+
+public sealed partial class DashboardViewModel(IDashboardQueries queries, IVaultService vault, Services.RecordNavigator navigator) : PageViewModel
 {
     private static readonly IBrush SignalTone = new SolidColorBrush(Color.Parse("#00E5FF"));
     private static readonly IBrush NeutralTone = new SolidColorBrush(Color.Parse("#5F6F82"));
@@ -51,6 +53,10 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
     public ObservableCollection<TypeRow> EntityTypes { get; } = [];
 
     public ObservableCollection<StatusRow> Status { get; } = [];
+
+    public ObservableCollection<QuickRow> QuickAccess { get; } = [];
+
+    public bool HasQuickAccess => QuickAccess.Count > 0;
 
     public bool HasActivity => Activity.Count > 0;
 
@@ -106,6 +112,15 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
             ActivityBars = snapshot.ActivityByDay.Select(d => new ActivityBar(d.Day, d.Count)).ToList();
             ActivityTotal = snapshot.ActivityByDay.Sum(d => d.Count);
 
+            QuickAccess.Clear();
+            foreach (var d in snapshot.QuickAccess)
+            {
+                var status = (Domain.Objects.DossierStatus)d.Status;
+                QuickAccess.Add(new QuickRow(d.Id, d.RefCode, d.Title, d.IsPinned,
+                    Records.RecordLabels.Status(status), Records.RecordLabels.StatusBrush(status), Records.RecordLabels.Relative(d.UpdatedAtUtc)));
+            }
+
+            OnPropertyChanged(nameof(HasQuickAccess));
             Status.Clear();
             Status.Add(new StatusRow(Loc.Get("Dashboard.Cipher"), "SQLCipher 4 · AES-256"));
             Status.Add(new StatusRow(Loc.Get("Dashboard.Kdf"), "Argon2id"));
@@ -127,6 +142,10 @@ public sealed partial class DashboardViewModel(IDashboardQueries queries, IVault
             IsLoading = false;
         }
     }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private Task OpenDossierAsync(QuickRow? row) =>
+        row is null ? Task.CompletedTask : navigator.OpenAsync(Domain.Objects.ObjectKind.Dossier, row.Id);
 
     internal static string FormatBytes(long bytes) => bytes switch
     {

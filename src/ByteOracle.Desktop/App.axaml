@@ -2,6 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ByteOracle.Desktop.ViewModels"
              xmlns:v="using:ByteOracle.Desktop.Views"
+             xmlns:rvm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:rv="using:ByteOracle.Desktop.Views.Records"
              x:Class="ByteOracle.Desktop.App"
              Name="ByteOracle"
              RequestedThemeVariant="Dark">
@@ -52,5 +54,8 @@
     <DataTemplate DataType="vm:DashboardViewModel"><v:DashboardView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
     <DataTemplate DataType="vm:PlaceholderPageViewModel"><v:PlaceholderView /></DataTemplate>
+    <DataTemplate DataType="rvm:DossiersViewModel"><rv:DossiersView /></DataTemplate>
+    <DataTemplate DataType="rvm:EntitiesViewModel"><rv:EntitiesView /></DataTemplate>
+    <DataTemplate DataType="rvm:SearchViewModel"><rv:SearchView /></DataTemplate>
   </Application.DataTemplates>
 </Application>

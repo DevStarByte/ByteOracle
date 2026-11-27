@@ -1,0 +1,301 @@
+using System.Collections.ObjectModel;
+using Avalonia.Media;
+using Avalonia.Threading;
+using ByteOracle.Application.Records;
+using ByteOracle.Desktop.Localization;
+using ByteOracle.Desktop.Services;
+using ByteOracle.Domain.Common;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace ByteOracle.Desktop.ViewModels.Records;
+
+public sealed record EntityRow(EntityListItem Item, TypeChoice Type)
+{
+    public Guid Id => Item.Id;
+
+    public IBrush SensitivityBrush => RecordLabels.SensitivityBrush(Item.Sensitivity);
+
+    public string SensitivityLabel => RecordLabels.SensitivityLabel(Item.Sensitivity);
+
+    public string Updated => RecordLabels.Relative(Item.UpdatedAtUtc);
+
+    public bool HasSummary => Item.Summary.Length > 0;
+}
+
+/// <summary>Type filter chip; <see cref="Type"/> null means all types.</summary>
+public sealed partial class TypeFilter(TypeChoice? type, string label, int count) : ObservableObject
+{
+    public TypeChoice? Type { get; } = type;
+
+    public string Label { get; } = label;
+
+    public string Icon => Type?.Icon ?? "layers";
+
+    public IBrush? Brush => Type?.Brush;
+
+    [ObservableProperty]
+    private int _count = count;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
+
+public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
+{
+    private readonly IEntityService _entities;
+    private readonly ITaxonomyService _taxonomy;
+    private readonly EditSessions _sessions;
+    private readonly DialogService _dialogs;
+    private readonly INotifier _notifier;
+    private readonly DispatcherTimer _filterDebounce;
+    private List<TypeChoice> _types = [];
+    private bool _suppressSelection;
+
+    [ObservableProperty]
+    private EntityRow? _selectedRow;
+
+    [ObservableProperty]
+    private EntityDetailViewModel? _detail;
+
+    [ObservableProperty]
+    private string _filterText = string.Empty;
+
+    [ObservableProperty]
+    private bool _showArchived;
+
+    [ObservableProperty]
+    private TypeFilter? _activeFilter;
+
+    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier)
+    {
+        _entities = entities;
+        _taxonomy = taxonomy;
+        _sessions = sessions;
+        _dialogs = dialogs;
+        _notifier = notifier;
+        _filterDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
+        _filterDebounce.Tick += async (_, _) =>
+        {
+            _filterDebounce.Stop();
+            await ReloadAsync();
+        };
+        _sessions.Register(FlushAsync);
+    }
+
+    public ObservableCollection<EntityRow> Rows { get; } = [];
+
+    public ObservableCollection<TypeFilter> Filters { get; } = [];
+
+    public bool IsEmpty => Rows.Count == 0;
+
+    public bool HasNoSelection => Detail is null;
+
+    public Action? FocusTitle { get; set; }
+
+    public override async Task ActivateAsync()
+    {
+        _types = (await _entities.ListTypesAsync()).Select(TypeChoice.From).ToList();
+        var activeType = ActiveFilter?.Type?.Id;
+        Filters.Clear();
+        Filters.Add(new TypeFilter(null, Loc.Get("Entities.AllTypes"), 0));
+        foreach (var type in _types)
+        {
+            Filters.Add(new TypeFilter(type, type.Label, 0));
+        }
+
+        ActiveFilter = Filters.FirstOrDefault(f => f.Type?.Id == activeType) ?? Filters[0];
+        ActiveFilter.IsSelected = true;
+        await ReloadAsync();
+    }
+
+    public async Task OpenAsync(Guid id)
+    {
+        if (_types.Count == 0)
+        {
+            await ActivateAsync();
+        }
+
+        if (Rows.All(r => r.Id != id))
+        {
+            ShowArchived = ShowArchived || (await _entities.GetAsync(id))?.IsArchived == true;
+            FilterText = string.Empty;
+            SelectFilter(Filters[0]);
+            await ReloadAsync();
+        }
+
+        _suppressSelection = true;
+        SelectedRow = Rows.FirstOrDefault(r => r.Id == id);
+        _suppressSelection = false;
+        await LoadDetailAsync(id);
+    }
+
+    public Task FlushAsync() => Detail?.FlushAsync() ?? Task.CompletedTask;
+
+    public void Dispose()
+    {
+        _sessions.Unregister(FlushAsync);
+        _filterDebounce.Stop();
+        Detail?.Dispose();
+    }
+
+    partial void OnFilterTextChanged(string value)
+    {
+        _filterDebounce.Stop();
+        _filterDebounce.Start();
+    }
+
+    partial void OnShowArchivedChanged(bool value) => _ = ReloadAsync();
+
+    partial void OnSelectedRowChanged(EntityRow? value)
+    {
+        if (!_suppressSelection && value is not null)
+        {
+            _ = LoadDetailAsync(value.Id);
+        }
+    }
+
+    partial void OnDetailChanged(EntityDetailViewModel? value) => OnPropertyChanged(nameof(HasNoSelection));
+
+    [RelayCommand]
+    private async Task SelectFilterAsync(TypeFilter filter)
+    {
+        SelectFilter(filter);
+        await ReloadAsync();
+    }
+
+    [RelayCommand]
+    private async Task CreateAsync()
+    {
+        await FlushAsync();
+        var type = ActiveFilter?.Type ?? _types[0];
+        var created = await _entities.CreateAsync(new EntityInput(
+            Loc.Format("Entities.Untitled", type.Label), string.Empty, type.Id, Sensitivity.Internal, [], string.Empty, string.Empty));
+        FilterText = string.Empty;
+        await ReloadAsync();
+        await OpenAsync(created.Id);
+        FocusTitle?.Invoke();
+    }
+
+    [RelayCommand]
+    private async Task TogglePinAsync()
+    {
+        if (Detail is null)
+        {
+            return;
+        }
+
+        await _entities.SetPinnedAsync(Detail.Id, !Detail.IsPinned);
+        Detail.IsPinned = !Detail.IsPinned;
+        await ReloadAsync();
+    }
+
+    [RelayCommand]
+    private async Task ToggleArchiveAsync()
+    {
+        if (Detail is null)
+        {
+            return;
+        }
+
+        await Detail.FlushAsync();
+        var archive = !Detail.IsArchived;
+        await _entities.SetArchivedAsync(Detail.Id, archive);
+        _notifier.Info(Loc.Get(archive ? "Record.ArchivedToast" : "Record.RestoredToast"), Detail.Title);
+        Detail.IsArchived = archive;
+        if (archive && !ShowArchived)
+        {
+            ClearDetail();
+        }
+
+        await ReloadAsync();
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync()
+    {
+        if (Detail is not { } detail)
+        {
+            return;
+        }
+
+        var confirmed = await _dialogs.ConfirmAsync(
+            Loc.Get("Record.DeleteTitle"),
+            Loc.Format("Record.DeleteMessage", detail.Title, detail.RefCode),
+            Loc.Get("Record.Delete"),
+            isDanger: true);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await _entities.DeleteAsync(detail.Id);
+        _notifier.Info(Loc.Get("Record.DeletedToast"), detail.Title);
+        ClearDetail();
+        await ReloadAsync();
+    }
+
+    private void SelectFilter(TypeFilter filter)
+    {
+        if (ActiveFilter is not null)
+        {
+            ActiveFilter.IsSelected = false;
+        }
+
+        ActiveFilter = filter;
+        filter.IsSelected = true;
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (_types.Count == 0)
+        {
+            return;
+        }
+
+        var all = await _entities.ListAsync(new EntityQuery(FilterText, IncludeArchived: ShowArchived));
+        foreach (var filter in Filters)
+        {
+            filter.Count = filter.Type is null ? all.Count : all.Count(e => e.Type.Id == filter.Type.Id);
+        }
+
+        var typeId = ActiveFilter?.Type?.Id;
+        var selected = Detail?.Id;
+        _suppressSelection = true;
+        Rows.Clear();
+        foreach (var item in all.Where(e => typeId is null || e.Type.Id == typeId))
+        {
+            Rows.Add(new EntityRow(item, _types.FirstOrDefault(t => t.Id == item.Type.Id) ?? TypeChoice.From(item.Type)));
+        }
+
+        SelectedRow = Rows.FirstOrDefault(r => r.Id == selected);
+        _suppressSelection = false;
+        OnPropertyChanged(nameof(IsEmpty));
+    }
+
+    private async Task LoadDetailAsync(Guid id)
+    {
+        await FlushAsync();
+        var detail = await _entities.GetAsync(id);
+        if (detail is null)
+        {
+            ClearDetail();
+            return;
+        }
+
+        var tags = (await _taxonomy.ListTagsAsync()).Select(t => t.Name).ToList();
+        Detail?.Dispose();
+        var vm = new EntityDetailViewModel(detail, _entities, _types, tags);
+        vm.Saved += async (_, _) => await ReloadAsync();
+        Detail = vm;
+    }
+
+    private void ClearDetail()
+    {
+        Detail?.Dispose();
+        Detail = null;
+        _suppressSelection = true;
+        SelectedRow = null;
+        _suppressSelection = false;
+    }
+}

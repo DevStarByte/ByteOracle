@@ -1,6 +1,6 @@
 # ByteOracle progress
 
-Last updated: 2026-11-27
+Last updated: 2026-11-27 (Phase 1 complete)
 
 ## Done
 
@@ -12,34 +12,25 @@ Last updated: 2026-11-27
   `EditorImeClient`. Headless tests cover umlauts, emoji, Markdown shortcuts, lists, undo, IME
   preedit/commit. *Still to check by hand:* dead keys on the physical German keyboard (´ + e → é).
 
-## In progress: Phase 1, step 2 · Data services
+- **Phase 1 · MVP** (done):
+  - Services: dossiers, entities, tags, categories; FTS5 search (prefix, accent-insensitive, bm25,
+    highlighted snippets, operator-safe); self-healing reference codes; merged edit history
+  - Dossiers and Entities pages (list + detail, filters, pin, archive, delete with confirmation),
+    notes editor with toolbar, debounced autosave that only writes real changes and is flushed
+    before lock/auto-lock/exit
+  - Search page, record results in the command palette, dashboard quick access, EN/DE strings
 
-Already in place:
-- `IntelObject.IsPinned` + migration `AddPinnedFlag`
-- Application contracts: `Records/RecordModels.cs`, `Records/IRecordServices.cs`
-  (`IDossierService`, `IEntityService`, `ITaxonomyService`), `Search/ISearchService.cs`
-- `DashboardSnapshot.QuickAccess` (pinned first, then recent dossiers) in `DashboardQueries`
+## Next: Phase 2 · Relationships & graph
 
-Next, in this order:
-1. Migration with the FTS5 table:
-   `CREATE VIRTUAL TABLE search_index USING fts5(object_id UNINDEXED, kind UNINDEXED, ref_code, title, summary, body, tags, tokenize='unicode61 remove_diacritics 2', prefix='2 3')`
-2. Infrastructure: `DossierService`, `EntityService`, `TaxonomyService`, `SearchService`
-   - reference codes via `RefCounter` (DOS/ENT-year-sequence) inside the save transaction
-   - tags by name, created on demand (`Tag.Normalize`)
-   - search index upserted in the same transaction as the record; removed on delete
-   - search: each term quoted with prefix `*`, `bm25` ranking, `snippet(search_index, -1, char(2), char(3), '…', 12)`
-   - activity: Created/Updated/Archived/Restored/Deleted; repeated Updated entries for the same record
-     within 10 min are merged
-   - validation: title required (max 500 chars), summary max 4000 → `RecordValidationException`
-   - register in `DependencyInjection.cs`; add tests in `ByteOracle.Infrastructure.Tests`
-3. Desktop:
-   - Dossiers page: list + detail split view; autosave (debounced); status, sensitivity,
-     category (create inline), tag chips, pin, archive, delete with confirmation
-   - Editor toolbar + `EditorView` themed from tokens
-   - Entities page: type filter chips, profile detail
-   - Search page (highlighted snippets); command palette also searches records
-   - Dashboard "Quick access" panel; navigation to a record by id
-   - EN/DE strings for everything new; extend `UiFlowTests`
+- Relationship CRUD in the record views (typed links, confidence, dates, notes)
+- Network page: interactive graph (custom SkiaSharp/Avalonia control), expand neighbourhoods,
+  filter by type, find path between two records
+- Editor v2: @-mentions that create "mentioned in" relationships; quote/divider insertion
+- Intelligence Core: show relationship density
+
+## Open checks for the user
+
+- Dead keys on the physical German keyboard in the notes editor (´ + e → é)
 
 ## Remaining phases
 

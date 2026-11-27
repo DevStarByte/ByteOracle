@@ -104,8 +104,42 @@
         </StackPanel>
       </Grid>
 
+      <Grid Grid.Row="3" ColumnDefinitions="2*,16,3*">
+        <!-- Quick access: pinned first, then recently changed dossiers -->
+        <c:CyberPanel Cut="10" VerticalAlignment="Top">
+          <StackPanel>
+            <Border Classes="panelHeader">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="pin" Size="14" Foreground="{StaticResource Accent}" Margin="0,0,10,0" />
+                <TextBlock Grid.Column="1" Classes="heading" Text="{l:Tr Dashboard.QuickAccess}" />
+              </Grid>
+            </Border>
+            <TextBlock Classes="muted small" Margin="16,14" TextWrapping="Wrap" Text="{l:Tr Dashboard.QuickAccessEmpty}" IsVisible="{Binding !HasQuickAccess}" />
+            <ItemsControl ItemsSource="{Binding QuickAccess}" Margin="0,4,0,8">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:QuickRow">
+                  <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,6" CornerRadius="0"
+                          Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenDossierCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Panel Width="18" Margin="0,0,8,0">
+                        <c:Icon Kind="pin" Size="12" Foreground="{StaticResource Accent}" IsVisible="{Binding IsPinned}" />
+                        <Ellipse Width="6" Height="6" Fill="{Binding StatusBrush}" IsVisible="{Binding !IsPinned}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Panel>
+                      <StackPanel Grid.Column="1" Spacing="0">
+                        <TextBlock Text="{Binding Title}" FontFamily="{StaticResource UiFont}" FontSize="13" FontWeight="Medium" LetterSpacing="0" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextPrimary}" />
+                        <TextBlock Classes="meta" Text="{Binding RefCode}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="meta" Text="{Binding Updated}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </c:CyberPanel>
+
       <!-- Event stream -->
-      <c:CyberPanel Grid.Row="3" Cut="10">
+      <c:CyberPanel Grid.Column="2" Cut="10" VerticalAlignment="Top">
         <StackPanel>
           <Border Classes="panelHeader">
             <Grid ColumnDefinitions="Auto,*">
@@ -131,6 +165,7 @@
           </ItemsControl>
         </StackPanel>
       </c:CyberPanel>
+      </Grid>
     </Grid>
   </ScrollViewer>
 </UserControl>

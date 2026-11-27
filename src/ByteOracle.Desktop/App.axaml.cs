@@ -5,6 +5,7 @@ using ByteOracle.Application.Vault;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Desktop.Services;
 using ByteOracle.Desktop.ViewModels;
+using ByteOracle.Desktop.ViewModels.Records;
 using ByteOracle.Desktop.Views;
 using ByteOracle.Infrastructure;
 using ByteOracle.Infrastructure.Vault;
@@ -33,7 +34,7 @@ public sealed class App : Avalonia.Application
             MotionPreference.Reduced = settings.Data.ReduceMotion;
 
             _ = _services.GetRequiredService<AutoLockService>();
-            var window = new MainWindow(settings, _services.GetRequiredService<AutoLockService>())
+            var window = new MainWindow(settings, _services.GetRequiredService<AutoLockService>(), _services.GetRequiredService<EditSessions>())
             {
                 DataContext = _services.GetRequiredService<MainWindowViewModel>(),
             };
@@ -60,11 +61,17 @@ public sealed class App : Avalonia.Application
         services.AddSingleton(notifier);
         services.AddSingleton<AppSettings>();
         services.AddSingleton<AutoLockService>();
+        services.AddSingleton<EditSessions>();
+        services.AddSingleton<DialogService>();
+        services.AddSingleton<RecordNavigator>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<LockViewModel>();
         services.AddTransient<ShellViewModel>();
         services.AddTransient<DashboardViewModel>();
         services.AddTransient<SettingsViewModel>();
+        services.AddTransient<DossiersViewModel>();
+        services.AddTransient<EntitiesViewModel>();
+        services.AddTransient<SearchViewModel>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 }

@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:r="using:ByteOracle.Desktop.Views.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.SearchView"
+             x:DataType="vm:SearchViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="28,22,28,16" MaxWidth="1100" HorizontalAlignment="Stretch">
+    <StackPanel Spacing="14">
+      <TextBlock Classes="title" Text="{l:Tr Nav.Search}" />
+      <TextBox x:Name="QueryBox" Text="{Binding Query}" PlaceholderText="{l:Tr Search.Placeholder}" FontSize="17" MinHeight="48" Padding="12,0" VerticalContentAlignment="Center">
+        <TextBox.InnerLeftContent>
+          <c:Icon Kind="search" Size="17" Foreground="{StaticResource Accent}" Margin="14,0,0,0" />
+        </TextBox.InnerLeftContent>
+      </TextBox>
+    </StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,12,0,10">
+      <ListBox Classes="segmented" ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ScopeChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <CheckBox Grid.Column="1" Margin="12,0,0,4" IsChecked="{Binding IncludeArchived}" Content="{l:Tr Record.ShowArchived}" FontSize="12" MinHeight="24" />
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" IsVisible="{Binding HasQuery}">
+        <ProgressBar Classes="scan" Width="60" IsIndeterminate="True" IsVisible="{Binding IsSearching}" />
+        <TextBlock Classes="meta" Text="{Binding ResultCountLabel}" />
+      </StackPanel>
+    </Grid>
+
+    <Panel Grid.Row="2">
+      <ListBox Classes="records" ItemsSource="{Binding Results}" x:Name="ResultList">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SearchRow">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,11">
+              <Border Width="34" Height="34" Background="{StaticResource BgRaised}" BorderBrush="{Binding IconBrush}" BorderThickness="0,0,0,2" Margin="0,0,14,0" VerticalAlignment="Top">
+                <c:Icon Kind="{Binding Icon}" Size="15" Foreground="{Binding IconBrush}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="3">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding Hit.Title}" FontFamily="{StaticResource DisplayFont}" FontSize="16.5" FontWeight="SemiBold" />
+                  <TextBlock Classes="small" Foreground="{Binding IconBrush}" Text="{Binding KindLabel}" VerticalAlignment="Center" />
+                  <TextBlock Classes="meta" Text="{Binding Hit.RefCode}" VerticalAlignment="Center" />
+                </StackPanel>
+                <c:HighlightText Snippet="{Binding Hit.Snippet}" HighlightBrush="{StaticResource Accent}" Foreground="{StaticResource TextSecondary}"
+                                 TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontSize="12.5" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="meta" Text="{Binding Updated}" VerticalAlignment="Top" Margin="12,2,0,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel IsVisible="{Binding !HasQuery}" Margin="4,20" Spacing="6">
+        <TextBlock Classes="heading" Text="{l:Tr Search.HintTitle}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:Tr Search.HintBody}" />
+      </StackPanel>
+      <StackPanel IsVisible="{Binding NoResults}" Margin="4,20" Spacing="6">
+        <TextBlock Classes="heading" Text="{l:Tr Search.NoResults}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:Tr Search.NoResultsBody}" />
+      </StackPanel>
+    </Panel>
+  </Grid>
+</UserControl>

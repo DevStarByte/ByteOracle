@@ -1,0 +1,35 @@
+<!-- Tag chips with remove buttons plus an autocompleting input. DataContext: a RecordDetailViewModel. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.TagEditor"
+             x:DataType="vm:RecordDetailViewModel">
+  <WrapPanel Orientation="Horizontal">
+    <ItemsControl ItemsSource="{Binding Tags}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <Border Classes="tag">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Classes="mono" FontSize="11.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center">
+                <Run Text="#" Foreground="{StaticResource AccentBlue}" /><Run Text="{Binding}" />
+              </TextBlock>
+              <Button Classes="icon ghost" Width="18" Height="18" Padding="0"
+                      Command="{Binding $parent[UserControl].((vm:RecordDetailViewModel)DataContext).RemoveTagCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{l:Tr Record.RemoveTag}">
+                <c:Icon Kind="x" Size="11" Foreground="{StaticResource TextMuted}" />
+              </Button>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <AutoCompleteBox x:Name="TagInput" Width="170" MinHeight="26" Height="28" Margin="0,0,0,6" FontSize="12"
+                     ItemsSource="{Binding AllTags}" Text="{Binding NewTag}" FilterMode="ContainsOrdinal" MinimumPrefixLength="1"
+                     PlaceholderText="{l:Tr Record.AddTag}" />
+  </WrapPanel>
+</UserControl>

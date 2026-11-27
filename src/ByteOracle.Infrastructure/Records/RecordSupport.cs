@@ -49,11 +49,30 @@ internal static class RecordSupport
         var counter = await context.RefCounters.FindAsync([prefix, year], cancellationToken);
         if (counter is null)
         {
+            // First code of this kind this year. Records may already carry codes (imported or restored
+            // data), so continue after the highest existing sequence rather than starting at 1.
             counter = new RefCounter(prefix, year);
             context.RefCounters.Add(counter);
+            var stem = string.Create(CultureInfo.InvariantCulture, $"{prefix}-{year:D4}-");
+            var existing = await context.Objects.AsNoTracking()
+                .Where(o => o.RefCode.StartsWith(stem))
+                .Select(o => o.RefCode)
+                .ToListAsync(cancellationToken);
+            var highest = existing.Select(c => RefCode.TryParse(c, out var parsed) ? parsed.Sequence : 0).DefaultIfEmpty(0).Max();
+            for (var i = 0; i < highest; i++)
+            {
+                counter.Take();
+            }
         }
 
-        return counter.Take();
+        // Never hand out a code that is already taken, whatever state the counter is in.
+        var code = counter.Take();
+        while (await context.Objects.AnyAsync(o => o.RefCode == code.ToString(), cancellationToken))
+        {
+            code = counter.Take();
+        }
+
+        return code;
     }
 
     /// <summary>Finds or creates tags by name (case-insensitive, trimmed, de-duplicated).</summary>

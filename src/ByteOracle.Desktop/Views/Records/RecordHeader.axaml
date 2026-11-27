@@ -1,0 +1,31 @@
+<!--
+  Shared top bar for a record's detail view: reference code, save state and the pin / archive / delete actions.
+  DataContext: the page view model (Dossiers or Entities), which owns the commands and exposes Detail.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.RecordHeader">
+  <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+    <Border Classes="chip"><TextBlock x:Name="RefText" /></Border>
+    <ContentPresenter Grid.Column="1" x:Name="Middle" Margin="12,0" VerticalAlignment="Center" />
+    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,12,0">
+      <c:Icon x:Name="SaveIcon" Kind="check" Size="12" Foreground="{StaticResource TextMuted}" />
+      <TextBlock x:Name="SaveText" Classes="meta" VerticalAlignment="Center" />
+    </StackPanel>
+    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2">
+      <Button x:Name="PinButton" Classes="icon ghost">
+        <Panel>
+          <c:Icon x:Name="PinIcon" Kind="pin" Size="15" />
+        </Panel>
+      </Button>
+      <Button x:Name="ArchiveButton" Classes="icon ghost">
+        <c:Icon x:Name="ArchiveIcon" Kind="archive" Size="15" Foreground="{StaticResource TextSecondary}" />
+      </Button>
+      <Button x:Name="DeleteButton" Classes="icon ghost danger" ToolTip.Tip="{l:Tr Record.Delete}">
+        <c:Icon Kind="trash-2" Size="15" Foreground="{StaticResource TextSecondary}" />
+      </Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

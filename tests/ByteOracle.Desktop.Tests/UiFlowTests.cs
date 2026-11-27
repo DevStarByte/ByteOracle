@@ -6,6 +6,10 @@ using ByteOracle.Desktop.Localization;
 using ByteOracle.Desktop.Services;
 using ByteOracle.Desktop.ViewModels;
 using ByteOracle.Desktop.Views;
+using ByteOracle.Desktop.ViewModels.Records;
+using ByteOracle.Application.Records;
+using ByteOracle.Editor.Model;
+using TextRun = ByteOracle.Editor.Model.TextRun;
 using ByteOracle.Domain.Common;
 using ByteOracle.Domain.Objects;
 using ByteOracle.Domain.Relationships;
@@ -37,7 +41,7 @@ public sealed class UiFlowTests
         Loc.Instance.Culture = CultureInfo.GetCultureInfo("en");
 
         var main = services.GetRequiredService<MainWindowViewModel>();
-        var window = new MainWindow(settings, services.GetRequiredService<AutoLockService>())
+        var window = new MainWindow(settings, services.GetRequiredService<AutoLockService>(), services.GetRequiredService<EditSessions>())
         {
             DataContext = main,
             Width = 1440,
@@ -118,6 +122,8 @@ public sealed class UiFlowTests
         Pump();
         Snap(window, "08-placeholder");
 
+        await Phase1RecordsAsync(window, shell, services);
+
         // Lock → unlock screen for the remembered vault
         shell.LockCommand.Execute(null);
         Pump();
@@ -138,6 +144,136 @@ public sealed class UiFlowTests
 
         window.Close();
         services.GetRequiredService<IVaultService>().Lock();
+    }
+
+    /// <summary>Dossiers, entities, search, palette, quick access and delete-with-confirmation.</summary>
+    private static async Task Phase1RecordsAsync(MainWindow window, ShellViewModel shell, IServiceProvider services)
+    {
+        // --- Dossier: create, edit, autosave
+        shell.Navigate("Dossiers");
+        var dossiers = Assert.IsType<DossiersViewModel>(shell.CurrentPage);
+        await dossiers.ActivateAsync();
+        await dossiers.CreateCommand.ExecuteAsync(null);
+        Pump();
+        var detail = Assert.IsType<DossierDetailViewModel>(dossiers.Detail);
+        detail.Title = "Harbour smuggling network";
+        detail.Summary = "Container fraud through Pier 41, linked to Northgate Holdings.";
+        detail.Status = detail.Statuses.Single(s => s.Value == DossierStatus.Active);
+        detail.Sensitivity = detail.Sensitivities.Single(s => s.Value == Sensitivity.Confidential);
+        detail.NewTag = "smuggling";
+        detail.AddTagCommand.Execute(null);
+        detail.NewTag = "Köln";
+        detail.AddTagCommand.Execute(null);
+        detail.NewCategoryName = "Organised crime";
+        await detail.CreateCategoryCommand.ExecuteAsync(null);
+        detail.Document = new EditorDocument(
+        [
+            Block.Create(BlockType.Heading2, new TextRun("Findings", [])),
+            Block.Create(BlockType.Paragraph, new TextRun("Shipments are relabelled at the ", []), new TextRun("customs warehouse", [new Mark(Mark.Bold)]), new TextRun(" before dawn.", [])),
+            Block.Create(BlockType.CheckItem, new TextRun("Obtain manifest copies", [])),
+            Block.Create(BlockType.BulletItem, new TextRun("Vessel: MV Aurora", [])),
+        ]);
+        Assert.Equal(SaveState.Pending, detail.SaveState);
+        await dossiers.FlushAsync();
+        Pump();
+        Assert.Equal(SaveState.Saved, detail.SaveState);
+
+        var stored = await services.GetRequiredService<IDossierService>().GetAsync(detail.Id);
+        Assert.Equal("Harbour smuggling network", stored!.Title);
+        Assert.Equal(DossierStatus.Active, stored.Status);
+        Assert.Equal(["Köln", "smuggling"], stored.Tags.Select(t => t.Name));
+        Assert.Contains("customs warehouse", EditorDocumentSerializer.ToPlainText(EditorDocumentSerializer.Deserialize(stored.ContentJson)), StringComparison.Ordinal);
+        Assert.Equal("Harbour smuggling network", dossiers.Rows.Single(r => r.Id == detail.Id).Item.Title);
+
+        await dossiers.TogglePinCommand.ExecuteAsync(null);
+        await dossiers.CreateCommand.ExecuteAsync(null);
+        dossiers.Detail!.Title = "Payment trail";
+        await dossiers.FlushAsync();
+        await dossiers.OpenAsync(detail.Id);
+        var reopened = dossiers.Detail!;
+        var phantom = new List<string>();
+        reopened.PropertyChanged += (_, e) => phantom.Add(e.PropertyName ?? "?");
+        Pump();
+        Snap(window, "10-dossiers");
+        Assert.True(!phantom.Contains(nameof(RecordDetailViewModel.SaveState)), "Phantom edit: " + string.Join(", ", phantom));
+        var header = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<ByteOracle.Desktop.Views.Records.RecordHeader>().Single();
+        var saveText = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(header).OfType<Avalonia.Controls.TextBlock>().Single(t => t.Name == "SaveText").Text;
+        Assert.True(ReferenceEquals(header.Record, reopened), $"Header shows another record: {header.Record?.Title} / {header.Record?.SaveState}");
+        Assert.Equal(reopened.SaveLabel, saveText);
+        Assert.Equal(SaveState.Saved, reopened.SaveState);
+
+        // --- Entity
+        shell.Navigate("Entities");
+        var entities = Assert.IsType<EntitiesViewModel>(shell.CurrentPage);
+        await entities.ActivateAsync();
+        Pump();
+        var dossierCount = entities.Filters[0].Count;
+        await entities.CreateCommand.ExecuteAsync(null);
+        var person = Assert.IsType<EntityDetailViewModel>(entities.Detail);
+        person.Title = "Mara Lindqvist";
+        person.Summary = "Logistics manager at Helix; signs the night manifests.";
+        await entities.FlushAsync();
+        Pump();
+        Assert.Equal(dossierCount + 1, entities.Filters[0].Count);
+        Snap(window, "11-entities");
+
+        // --- Full-text search (accent-insensitive, prefix) and opening a result
+        shell.Navigate("Search");
+        var search = Assert.IsType<SearchViewModel>(shell.CurrentPage);
+        search.Query = "koln warehou";
+        await search.ActivateAsync();
+        Pump();
+        var hit = Assert.Single(search.Results);
+        Assert.Equal(detail.Id, hit.Hit.Id);
+        search.Query = "manifest";
+        await search.ActivateAsync();
+        Pump();
+        Assert.Equal(2, search.Results.Count);
+        Snap(window, "12-search");
+
+        await search.OpenCommand.ExecuteAsync(search.Results.First(r => r.Hit.Kind == Domain.Objects.ObjectKind.Entity));
+        Pump();
+        Assert.IsType<EntitiesViewModel>(shell.CurrentPage);
+        Assert.Equal("Mara Lindqvist", entities.Detail?.Title);
+
+        // --- Command palette finds records
+        shell.Palette.Open();
+        shell.Palette.Query = "harbour";
+        await Task.Delay(250);
+        Pump();
+        Assert.Contains(shell.Palette.Results, r => r.Title == "Harbour smuggling network" && r.Hint == detail.RefCode);
+        Snap(window, "13-palette-records");
+        shell.Palette.CloseCommand.Execute(null);
+
+        // --- Dashboard quick access opens the pinned dossier
+        shell.Navigate("Dashboard");
+        var dashboard = Assert.IsType<DashboardViewModel>(shell.CurrentPage);
+        await dashboard.ActivateAsync();
+        Pump();
+        Assert.True(dashboard.QuickAccess[0].IsPinned);
+        Snap(window, "14-dashboard-quick");
+        await dashboard.OpenDossierCommand.ExecuteAsync(dashboard.QuickAccess[0]);
+        Pump();
+        Assert.Equal(detail.Id, dossiers.Detail?.Id);
+
+        // --- Delete asks first; cancel keeps the record, confirm removes it
+        var dialogs = services.GetRequiredService<DialogService>();
+        var cancelled = dossiers.DeleteCommand.ExecuteAsync(null);
+        Pump();
+        Snap(window, "15-delete-confirm");
+        Assert.NotNull(dialogs.Current);
+        dialogs.Current!.CancelCommand.Execute(null);
+        await cancelled;
+        Assert.NotNull(await services.GetRequiredService<IDossierService>().GetAsync(detail.Id));
+
+        var confirmed = dossiers.DeleteCommand.ExecuteAsync(null);
+        Pump();
+        dialogs.Current!.ConfirmCommand.Execute(null);
+        await confirmed;
+        Pump();
+        Assert.Null(await services.GetRequiredService<IDossierService>().GetAsync(detail.Id));
+        Assert.Null(dossiers.Detail);
+        Assert.DoesNotContain(dossiers.Rows, r => r.Id == detail.Id);
     }
 
     private static async Task SeedAsync(IVaultDatabase database)

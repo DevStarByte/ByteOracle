@@ -12,13 +12,15 @@ public sealed class AutoLockService : IDisposable
 {
     private readonly IVaultService _vault;
     private readonly IVaultSettings _settings;
+    private readonly EditSessions _sessions;
     private readonly DispatcherTimer _timer;
     private DateTime _lastInputUtc = DateTime.UtcNow;
 
-    public AutoLockService(IVaultService vault, IVaultSettings settings)
+    public AutoLockService(IVaultService vault, IVaultSettings settings, EditSessions sessions)
     {
         _vault = vault;
         _settings = settings;
+        _sessions = sessions;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         _timer.Tick += (_, _) => Check();
         _vault.StateChanged += OnVaultStateChanged;
@@ -39,6 +41,18 @@ public sealed class AutoLockService : IDisposable
         TimeoutMinutes = Math.Max(0, minutes);
         await _settings.SetAsync(VaultSettingKeys.AutoLockMinutes, TimeoutMinutes);
         RegisterActivity();
+    }
+
+    private async Task LockAsync()
+    {
+        try
+        {
+            await _sessions.FlushAllAsync();
+        }
+        finally
+        {
+            _vault.Lock();
+        }
     }
 
     public void Dispose()
@@ -67,7 +81,8 @@ public sealed class AutoLockService : IDisposable
         if (TimeoutMinutes > 0 && _vault.State == VaultState.Unlocked &&
             DateTime.UtcNow - _lastInputUtc >= TimeSpan.FromMinutes(TimeoutMinutes))
         {
-            _vault.Lock();
+            _timer.Stop();
+            _ = LockAsync();
         }
     }
 }
