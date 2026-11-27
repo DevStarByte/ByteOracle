@@ -54,6 +54,14 @@ DEK (256-bit random, created once, never stored in plaintext)
 - Passwords are Unicode-normalised (NFC) before hashing so they unlock identically on every OS.
 - The vault folder is created with mode `0700` on Linux/macOS.
 
+### Where vaults live
+
+New vaults default to ByteOracle's private, machine-local data folder, created with mode `0700`:
+`~/.local/share/ByteOracle/vaults` (Linux), `%LOCALAPPDATA%\ByteOracle\vaults` (Windows),
+`~/Library/Application Support/ByteOracle/vaults` (macOS). `~/Documents` is deliberately avoided:
+it is often cloud-synced, indexed by desktop search and offered in every file dialog. Any other
+folder can still be chosen; the vault folder itself is always `0700`.
+
 ### What is stored outside the vault
 
 `~/.config/ByteOracle/settings.json` (or `%APPDATA%`, `~/Library/Application Support`): UI language,

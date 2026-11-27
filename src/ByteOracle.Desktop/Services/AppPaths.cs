@@ -22,24 +22,29 @@ public static class AppPaths
 
     public static string SettingsFile => Path.Combine(ConfigDirectory, "settings.json");
 
-    /// <summary>Suggested parent folder for new vaults.</summary>
-    public static string DefaultVaultParent
-    {
-        get
-        {
-            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            if (string.IsNullOrEmpty(documents))
-            {
-                documents = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            }
-
-            return Path.Combine(documents, "ByteOracle");
-        }
-    }
+    /// <summary>
+    /// Suggested parent folder for new vaults: ByteOracle's private, machine-local data folder
+    /// (not ~/Documents, which is commonly cloud-synced, indexed by desktop search and shown in
+    /// every file dialog). Linux: ~/.local/share/ByteOracle/vaults, Windows: %LOCALAPPDATA%,
+    /// macOS: ~/Library/Application Support. Users can still choose any folder.
+    /// </summary>
+    public static string DefaultVaultParent { get; } = EnsurePrivate(Path.Combine(DataDirectory, "vaults"));
 
     private static string Ensure(string path)
     {
         Directory.CreateDirectory(path);
+        return path;
+    }
+
+    /// <summary>Creates the folder readable only by the current user (mode 0700 on Linux/macOS).</summary>
+    private static string EnsurePrivate(string path)
+    {
+        Directory.CreateDirectory(path);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
         return path;
     }
 }
