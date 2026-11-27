@@ -1,6 +1,7 @@
 using ByteOracle.Application.Abstractions;
 using ByteOracle.Application.Dashboard;
 using ByteOracle.Application.Records;
+using ByteOracle.Application.Relationships;
 using ByteOracle.Application.Search;
 using ByteOracle.Application.Settings;
 using ByteOracle.Application.Vault;
@@ -28,6 +29,7 @@ public static class DependencyInjection
         services.AddSingleton<IEntityService, EntityService>();
         services.AddSingleton<ITaxonomyService, TaxonomyService>();
         services.AddSingleton<ISearchService, SearchService>();
+        services.AddSingleton<IRelationshipService, RelationshipService>();
         return services;
     }
 }
