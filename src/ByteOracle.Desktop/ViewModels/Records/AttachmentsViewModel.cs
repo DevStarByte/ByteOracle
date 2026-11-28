@@ -71,9 +71,9 @@ public sealed partial class AttachmentsViewModel : ViewModelBase, IMediaOwner
         OnPropertyChanged(nameof(HasFiles));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(Count));
-        foreach (var item in Media.Where(m => m.IsImage).ToList())
+        foreach (var item in Media.ToList())
         {
-            item.Thumbnail = await _services.Cache.GetThumbnailAsync(item.Id);
+            item.Thumbnail = await _services.Cache.GetThumbnailAsync(item.Id, item.IsVideo);
         }
     }
 

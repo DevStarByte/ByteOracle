@@ -63,6 +63,13 @@ public sealed class MediaTests
         var photo = attachments.Media.Single(m => m.IsImage);
         var video = attachments.Media.Single(m => m.IsVideo);
         Assert.NotNull(photo.Thumbnail);
+        if (services.GetRequiredService<VideoEngine>().IsAvailable)
+        {
+            // Videos get a still decoded by VLC in memory; the capture player is released afterwards.
+            Assert.Equal(MediaCache.ThumbnailWidth, video.Thumbnail!.PixelSize.Width);
+            Assert.Equal(0, services.GetRequiredService<VideoEngine>().ActiveCount);
+        }
+
         Assert.True(photo.IsProfile);
         Assert.Equal(photo.Id, page.Detail.ProfileImageId);
         Assert.True(page.Detail.HasPortrait);

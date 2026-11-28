@@ -40,9 +40,9 @@ public sealed partial class MediaViewerService : ObservableObject, IDisposable
         Close();
         var index = Math.Max(0, items.ToList().IndexOf(start));
         var viewer = new MediaViewerViewModel(items, index, owner, _cache, _files, _video, _navigator, Close);
-        foreach (var item in viewer.Items.Where(i => i.Thumbnail is null && i.IsImage))
+        foreach (var item in viewer.Items.Where(i => i.Thumbnail is null))
         {
-            item.Thumbnail = await _cache.GetThumbnailAsync(item.Id);
+            item.Thumbnail = await _cache.GetThumbnailAsync(item.Id, item.IsVideo);
         }
 
         Current = viewer;

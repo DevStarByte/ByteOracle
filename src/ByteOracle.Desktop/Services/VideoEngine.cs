@@ -59,7 +59,56 @@ public sealed partial class VideoEngine : IDisposable
     /// Prepares a playback for <paramref name="content"/> (takes ownership of the stream) or returns null
     /// when VLC is unavailable. Playback starts paused until <see cref="VideoPlayback.Play"/> is called.
     /// </summary>
-    public VideoPlayback? Create(Stream content)
+    public VideoPlayback? Create(Stream content) => Create(content, muted: false);
+
+    /// <summary>
+    /// Decodes a few frames of a video (silently, in memory) and returns a still scaled to <paramref name="width"/>
+    /// pixels, or null when VLC is unavailable or no picture arrives in time. Call on the UI thread.
+    /// </summary>
+    public async Task<Avalonia.Media.Imaging.Bitmap?> CaptureThumbnailAsync(Stream content, int width, TimeSpan timeout)
+    {
+        using var playback = Create(content, muted: true);
+        if (playback is null)
+        {
+            return null;
+        }
+
+        // The very first frame is often black (fade-in); a few frames in is more representative.
+        var ready = new TaskCompletionSource();
+        var frames = 0;
+        playback.FrameReady += (_, _) =>
+        {
+            if (++frames >= 4)
+            {
+                ready.TrySetResult();
+            }
+        };
+        playback.Play();
+        try
+        {
+            await ready.Task.WaitAsync(timeout);
+        }
+        catch (TimeoutException)
+        {
+            // Use whatever frame arrived (if any).
+        }
+
+        if (playback.Frame is not { } frame)
+        {
+            return null;
+        }
+
+        var height = Math.Max(1, (int)Math.Round(frame.Size.Height * width / frame.Size.Width));
+        var still = new Avalonia.Media.Imaging.RenderTargetBitmap(new Avalonia.PixelSize(width, height));
+        using (var context = still.CreateDrawingContext())
+        {
+            context.DrawImage(frame, new Avalonia.Rect(frame.Size), new Avalonia.Rect(0, 0, width, height));
+        }
+
+        return still;
+    }
+
+    private VideoPlayback? Create(Stream content, bool muted)
     {
         if (Instance() is not { } libVlc)
         {
@@ -67,7 +116,7 @@ public sealed partial class VideoEngine : IDisposable
             return null;
         }
 
-        var playback = new VideoPlayback(libVlc, content, Release);
+        var playback = new VideoPlayback(libVlc, content, Release, muted);
         lock (_gate)
         {
             _active.Add(playback);

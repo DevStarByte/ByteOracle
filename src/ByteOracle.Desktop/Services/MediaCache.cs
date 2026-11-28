@@ -16,23 +16,25 @@ public sealed class MediaCache : IDisposable
 
     private readonly IFileService _files;
     private readonly IVaultService _vault;
+    private readonly VideoEngine _video;
     private readonly Dictionary<Guid, Task<Bitmap?>> _thumbnails = [];
 
-    public MediaCache(IFileService files, IVaultService vault)
+    public MediaCache(IFileService files, IVaultService vault, VideoEngine video)
     {
         _files = files;
         _vault = vault;
+        _video = video;
         _vault.StateChanged += OnVaultStateChanged;
     }
 
     public int Count => _thumbnails.Count;
 
     /// <summary>A small decoded version of an image file, or null if it cannot be decoded.</summary>
-    public Task<Bitmap?> GetThumbnailAsync(Guid fileId)
+    public Task<Bitmap?> GetThumbnailAsync(Guid fileId, bool isVideo = false)
     {
         if (!_thumbnails.TryGetValue(fileId, out var task))
         {
-            task = DecodeAsync(fileId, ThumbnailWidth);
+            task = isVideo ? CaptureVideoAsync(fileId) : DecodeAsync(fileId, ThumbnailWidth);
             _thumbnails[fileId] = task;
         }
 
@@ -104,6 +106,19 @@ public sealed class MediaCache : IDisposable
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // Not an image, damaged, deleted, or the vault locked meanwhile.
+            return null;
+        }
+    }
+
+    /// <summary>A still from a video, decoded by VLC in memory (null when VLC cannot play it).</summary>
+    private async Task<Bitmap?> CaptureVideoAsync(Guid fileId)
+    {
+        try
+        {
+            return await _video.CaptureThumbnailAsync(await _files.OpenReadAsync(fileId), ThumbnailWidth, TimeSpan.FromSeconds(4));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
             return null;
         }
     }

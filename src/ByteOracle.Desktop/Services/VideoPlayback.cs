@@ -72,12 +72,12 @@ public sealed partial class VideoPlayback : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isMuted;
 
-    internal VideoPlayback(LibVLC libVlc, Stream content, Action<VideoPlayback> release)
+    internal VideoPlayback(LibVLC libVlc, Stream content, Action<VideoPlayback> release, bool muted = false)
     {
         _content = content;
         _release = release;
         _input = new StreamMediaInput(content);
-        _media = new Media(libVlc, _input, ":no-video-title-show");
+        _media = muted ? new Media(libVlc, _input, ":no-video-title-show", ":no-audio") : new Media(libVlc, _input, ":no-video-title-show");
         _player = new MediaPlayer(_media) { EnableHardwareDecoding = false };
 
         _formatCb = OnFormat;
