@@ -31,8 +31,8 @@ Flat list; nesting of list items uses `indent` (0–8).
 | `code` | `language` | inline (text only) |
 | `callout` | `tone` | inline |
 | `divider` | – | none |
-| `image` | `fileId`, `width` | none (editor v3) |
-| `table` | defined in editor v3 | – |
+| `image` | `fileId` (vault file id), `caption` | none |
+| `table` | `cells`: JSON array of rows, each an array of cell strings; the first row is the header | none |
 
 ## Inline nodes
 

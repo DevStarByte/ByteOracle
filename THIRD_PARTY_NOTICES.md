@@ -12,6 +12,7 @@ those components only.
 | Rajdhani (font) | SIL Open Font License 1.1 | `src/ByteOracle.Desktop/Assets/Fonts/Rajdhani-OFL.txt` |
 | Lucide (icon font) | ISC License | `src/ByteOracle.Desktop/Assets/Fonts/lucide-LICENSE.txt` |
 | Inter (font, via Avalonia.Fonts.Inter) | SIL Open Font License 1.1 (package: MIT) | https://github.com/rsms/inter |
+| Natural Earth 1:50m countries, lakes, populated places (map data) | Public domain | https://www.naturalearthdata.com (packed into `src/ByteOracle.Graph/Assets/world.bin.gz`) |
 
 ## Libraries (NuGet packages)
 

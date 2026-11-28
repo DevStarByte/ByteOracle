@@ -1,6 +1,6 @@
 # ByteOracle progress
 
-Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
+Last updated: 2026-11-28 (Phases 0–5 complete)
 
 ## Done
 
@@ -74,24 +74,21 @@ Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
   Before, locking on exit depended on Avalonia's ShutdownRequested event, which a normal window
   close does not raise.
 
-- **Requested batch (2026-11-28)**: user asked for Timeline, Filters, Map, video thumbnails, editor v3
-  (images and tables in notes), custom entity types and fields; then push. Not wanted: backup,
-  export/reports. Done so far: video thumbnails, custom types and fields (Types & fields page),
-  entity filters and saved views, timeline, map. Still to do: editor v3 (images and tables in notes), demo seed, docs. Push after all.
+- **Batch of 2026-11-28** (done): video thumbnails; custom entity types and fields (Types & fields page);
+  entity filters and saved views; timeline (events + profile dates, migration `Timeline`); offline map
+  (Natural Earth, placing by click); editor v3 (images and tables in notes); demo seed covers all of it.
+  Not wanted by the user: backup/restore and export/reports.
 
-## Next: Phase 4 · Flexibility
+## Next: Phase 6 · Polish and packaging
 
-- Custom entity types and field schemas (editor in settings; built-in fields exist, see `FieldCatalog`)
-- Custom metadata fields on dossiers; advanced filters and saved searches
-- Editor v3: tables, inline images from attachments, rich paste
+- Packaging for Linux, Windows and macOS (VLC engine bundled on Windows/macOS)
+- Ideas, if wanted: custom fields on dossiers, filters on the Dossiers page, rich paste in the editor
 
 ## Open checks for the user
 
 - Dead keys on the physical German keyboard in the notes editor (´ + e → é)
 - Video playback of phone videos (H.264/HEVC) on Linux needs `vlc-plugin-ffmpeg` installed
-- Video tiles have no thumbnail yet (film icon); frame thumbnails could come from VLC later
 
 ## Remaining phases
 
-2 Relationships & graph (+ editor v2 mentions) · 3 Documents · 4 Custom types & advanced search
-(+ editor v3) · 5 Vault management (backup/restore, export) · 6 Polish & packaging
+6 Polish & packaging

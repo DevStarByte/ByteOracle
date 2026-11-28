@@ -310,11 +310,13 @@ await Fields("lantern",
 await Fields("nightfall",
     (FieldCatalog.StartDate, [V("2026-09-01")]));
 await Fields("vellmar",
-    (FieldCatalog.Coordinates, [V("54.31 N, 13.09 E")]));
+    (FieldCatalog.Coordinates, [V("54.3100 N, 13.0900 E")]));
 await Fields("pier41",
-    (FieldCatalog.Address, [V("Kai 41, 18055 Vellmar")]));
+    (FieldCatalog.Address, [V("Kai 41, 18055 Vellmar")]),
+    (FieldCatalog.Coordinates, [V("54.3049 N, 13.1123 E")]));
 await Fields("cafe",
-    (FieldCatalog.Address, [V("Hafentor 3, 18055 Vellmar")]));
+    (FieldCatalog.Address, [V("Hafentor 3, 18055 Vellmar")]),
+    (FieldCatalog.Coordinates, [V("54.3071 N, 13.0985 E")]));
 
 // ------------------------------------------------------------------ documents (encrypted in the vault)
 var files = services.GetRequiredService<ByteOracle.Application.Files.IFileService>();
@@ -352,7 +354,7 @@ async Task<Guid> Embedded(string name, Guid attachTo, params Guid[] alsoAttachTo
 
 await Embedded("pier41-cam03.webm", e["courier"], e["pier41"], d["harbour"]);
 await Embedded("pier41-cam03-still.png", e["courier"], e["pier41"], d["debrief"]);
-await Embedded("cafe-cam01-still.png", e["hale"], e["cafe"], d["debrief"]);
+var cafeStill = await Embedded("cafe-cam01-still.png", e["hale"], e["cafe"], d["debrief"]);
 
 // A Word document, so text extraction from .docx shows up in search ("consultancy fee").
 await files.ImportAsync(new MemoryStream(DemoDocx(
@@ -363,11 +365,65 @@ await files.ImportAsync(new MemoryStream(DemoDocx(
     "northgate-board-minutes.docx", d["northgate"]);
 
 await services.GetRequiredService<ISearchService>().RebuildAsync();
+// ------------------------------------------------------------------ custom type: vehicles
+var vehicleType = await entities.CreateTypeAsync(new EntityTypeInput("Vehicle", "car", "#7A8CFF",
+[
+    new(null, "Licence plate", FieldKind.Text),
+    new(null, "Colour", FieldKind.Text),
+    new(null, "Registered owner", FieldKind.Link),
+    new(null, "Sighted", FieldKind.Date, Multiple: true),
+]));
+var vehicleKey = vehicleType.Fields.ToDictionary(f => f.Label, f => f.Key);
+var sedan = await entities.CreateAsync(new EntityInput("Dark grey sedan", "Seen near Café Brücke and the harbour gate.", vehicleType.Id, Sensitivity.Restricted, ["vehicle"], "", "",
+    new Dictionary<string, IReadOnlyList<FieldValue>>
+    {
+        [vehicleKey["Licence plate"]] = [V("VL-7 4411")],
+        [vehicleKey["Colour"]] = [V("dark grey")],
+        [vehicleKey["Registered owner"]] = [Ln("northgate")],
+        [vehicleKey["Sighted"]] = [V("2026-11-14"), V("2026-11-24")],
+    }));
+e["sedan"] = sedan.Id;
+var relationshipTypes = (await relationshipService.ListTypesAsync()).ToDictionary(t => t.Key);
+await relationshipService.CreateAsync(new ByteOracle.Application.Relationships.RelationshipInput(e["hale"], sedan.Id, relationshipTypes["associated"].Id, "Drives it", 75, null, null));
+
+// ------------------------------------------------------------------ timeline (invented events)
+var timeline = services.GetRequiredService<ByteOracle.Application.Timeline.ITimelineService>();
+async Task Event(string title, string date, string? time, string? placeKey, string notes, params Guid[] records) =>
+    await timeline.CreateAsync(new ByteOracle.Application.Timeline.TimelineEventInput(
+        title, date, time, false, notes, string.Empty, placeKey is null ? null : e[placeKey], records));
+await Event("Board approves consultancy fee to V. Hale", "2026-06-12", null, null, "Minutes of the Northgate board meeting.", e["northgate"], e["hale"], e["sokolova"], d["northgate"]);
+await Event("Operation Nightfall opened", "2026-09-01", null, null, "Undeclared cargo reported at Vellmar harbour.", e["nightfall"], d["harbour"]);
+await Event("Courier arrives on foot", "2026-11-14", "22:41", "pier41", "From the tram stop, grey backpack.", e["courier"], d["debrief"]);
+await Event("Envelope handed to the night supervisor", "2026-11-14", "22:47", "pier41", "Brandt on shift; scan logged at 23:05.", e["courier"], e["brandt"], d["customs"]);
+await Event("Hale meets a contact at Café Brücke", "2026-11-24", "08:47", "cafe", "CAM 01 still attached.", e["hale"], e["sedan"]);
+await Event("Courier seen again", "2026-11-28", "22:39", "pier41", "Same route as on 14 November.", e["courier"]);
+
+// ------------------------------------------------------------------ Hale's notes: a sightings table and the camera still
+var haleNow = (await entities.GetAsync(e["hale"]))!;
+var haleNotes = EditorDocumentSerializer.Deserialize(haleNow.ContentJson);
+var sightings = TableBlock.With(Block.Create(BlockType.Table),
+[
+    ["Date", "Place", "Source"],
+    ["14 Nov, 22:47", "Pier 41", "Customs scan log"],
+    ["24 Nov, 08:47", "Café Brücke", "CAM 01"],
+]);
+haleNotes = haleNotes with { Blocks = haleNotes.Blocks.AddRange([H2("Sightings"), sightings, ImageBlock.Create(cafeStill, "CAM 01, Café Brücke, 24 Nov 08:47"), Block.Paragraph()]) };
+await entities.UpdateAsync(haleNow.Id, new EntityInput(haleNow.Title, haleNow.Summary, haleNow.Type.Id, haleNow.Sensitivity, [.. haleNow.Tags.Select(t => t.Name)],
+    EditorDocumentSerializer.Serialize(haleNotes), EditorDocumentSerializer.ToPlainText(haleNotes)));
+
+// ------------------------------------------------------------------ a saved view on the Entities page
+await services.GetRequiredService<ByteOracle.Application.Settings.IVaultSettings>().SetAsync(ByteOracle.Application.Settings.VaultSettingKeys.SavedEntityViews,
+[
+    new SavedEntityView(Guid.NewGuid(), "Restricted, lives in Vellmar", new EntityFilter(
+        Sensitivities: [Sensitivity.Restricted],
+        Conditions: [new FieldCondition(FieldCatalog.Residence, FieldOperator.Contains, "Vellmar")])),
+]);
+
 string summary;
 await using (var db = database.CreateContext())
 {
     summary = $"{await db.Entities.CountAsync()} entities, {await db.Dossiers.CountAsync()} dossiers, {await db.Files.CountAsync()} files, " +
-              $"{await db.Relationships.CountAsync()} links (incl. attachments and mentions)";
+              $"{await db.Relationships.CountAsync()} links (incl. attachments and mentions), {await db.TimelineEvents.CountAsync()} timeline events";
 }
 
 vault.Lock();

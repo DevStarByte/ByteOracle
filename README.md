@@ -31,7 +31,7 @@ A live network view shows how records relate, and full-text search finds anythin
 It is a native application: the interface is drawn with Avalonia and Skia, not a web view. It works
 offline, keeps no telemetry, and makes no network connections.
 
-> **Status:** early development (phases 0–3 of 6 complete). It is usable, but the security design
+> **Status:** early development (phases 0–5 of 6 complete). It is usable, but the security design
 > has not been independently audited. Keep backups of anything that matters.
 
 ## Features
@@ -46,7 +46,9 @@ offline, keeps no telemetry, and makes no network connections.
 
 **Dossiers and entities**
 - Case reference codes (`DOS-2026-0001`, `ENT-2026-0001`), status, sensitivity labels, categories, tags, pinning, archive.
-- Six built-in entity types with profile pages.
+- Six built-in entity types with profile pages, plus **your own types** (e.g. Vehicle, Bank account) with their
+  own icon and color, and **custom fields** on any type: text, long text, number, date, phone, email, web address,
+  or a link to another record.
 - **Profile fields** for each type. People have date of birth (partial dates like `1971` or `1971-03` allowed, age
   calculated), place of birth, nationality, aliases, residence, last seen, phone numbers, email, online handles,
   occupation, employer, ID numbers and a description. Companies and organisations have registration, founding date,
@@ -56,7 +58,8 @@ offline, keeps no telemetry, and makes no network connections.
 - The person header sums the profile up in a sentence ("55, born 2 March 1971 in Gdańsk. Lives in Vellmar.") and shows
   a passport-style identity line generated from the profile.
 - A native rich-text editor: headings, lists, checklists, quotes, dividers, inline code, highlights, links,
-  undo/redo, Markdown shortcuts (`# `, `- `, `1. `, `[] `, `> `, `---`).
+  undo/redo, Markdown shortcuts (`# `, `- `, `1. `, `[] `, `> `, `---`), **tables** (edit cells in place, Tab to
+  move on) and **images** from the record's attachments.
 - **@-mentions**: type `@` to reference another record; it appears as a chip and links the records automatically.
 - Autosave that only writes real changes and always finishes before the vault locks or the app closes.
 
@@ -81,9 +84,18 @@ offline, keeps no telemetry, and makes no network connections.
   (play/pause with `Space`, seek, volume, mute with `M`). Built on VLC: videos are decrypted
   on the fly in memory, never written to disk, and playback stops when the vault locks.
 
+**Timeline and map**
+- A **timeline** of events (partial dates, times, places, people involved) together with dates from profiles:
+  births, “last seen”, founding dates, custom date fields. Filter by text or by one person; open it from any profile.
+- An **offline world map** of locations with coordinates, sized by connected records; select a place to see who is
+  connected and where else they turn up. Place locations by clicking on the map. Map data from Natural Earth,
+  bundled with the app: no tiles are downloaded.
+
 **Find anything**
-- Full-text search across titles, notes, tags, reference codes and the text inside documents,
+- Full-text search across titles, notes, tags, reference codes, profile fields and the text inside documents,
   accent-insensitive (“koln” finds “Köln”), with highlighted snippets.
+- **Filters and saved views** on the Entities page: sensitivity, tags, profile photo, and conditions on any field
+  (“residence contains Vellmar”, “born before 1980”), saved by name inside the vault.
 - `Ctrl+K` command palette for navigation, actions and record lookup.
 
 **Interface**
@@ -101,8 +113,12 @@ offline, keeps no telemetry, and makes no network connections.
 | **Connections.** Links read from the record's side; @-mentions link automatically. | **Network.** The shortest path between two records, highlighted. |
 | <img src="docs/screenshots/documents.png" alt="Documents page with a PDF preview" /> | <img src="docs/screenshots/search.png" alt="Full-text search results" /> |
 | **Documents.** Encrypted files with native PDF and image previews. | **Search.** Prefix and accent-insensitive, including text inside files. |
-| <img src="docs/screenshots/person-profile.png" alt="Person profile with fact sheet and identity line" /> | |
-| **People.** Profile fields, a summary sentence, and links that create connections. | |
+| <img src="docs/screenshots/person-profile.png" alt="Person profile with fact sheet and identity line" /> | <img src="docs/screenshots/notes-table.png" alt="Notes with an image and a table" /> |
+| **People.** Profile fields, a summary sentence, and links that create connections. | **Notes.** Images from attachments and tables inside notes. |
+| <img src="docs/screenshots/timeline.png" alt="Timeline grouped by year and month" /> | <img src="docs/screenshots/map.png" alt="Offline map with a selected location" /> |
+| **Timeline.** Events and profile dates in order. | **Map.** Locations on an offline world map. |
+| <img src="docs/screenshots/filters.png" alt="Entity filters with a field condition" /> | <img src="docs/screenshots/types.png" alt="Types and fields editor" /> |
+| **Filters.** Conditions on any field, saved as views. | **Types & fields.** Your own record types and custom fields. |
 | <img src="docs/screenshots/media-profile.png" alt="Entity profile with photo and media gallery" /> | <img src="docs/screenshots/media-viewer.png" alt="Media viewer playing a video" /> |
 | **Photos.** Profile photo and a gallery of attached images and videos. | **Viewer.** Full-window photos and in-app video playback, decrypted in memory. |
 | <img src="docs/screenshots/settings-german.png" alt="Settings in German" /> | |
@@ -131,15 +147,17 @@ somewhere safe and offline. It is shown only once.
 
 ### Try it with demo data
 
-A fictional investigation is one command away: 14 entities with filled-in profiles, 6 dossiers, documents
-(PDF, Word, text), placeholder portraits, camera stills, a CCTV clip, and the connections between them:
+A fictional investigation is one command away: 15 entities with filled-in profiles (including a custom “Vehicle”
+type), 6 dossiers, documents (PDF, Word, text), placeholder portraits, camera stills, a CCTV clip, timeline events,
+places on the map, a saved view, and the connections between them:
 
 ```bash
 dotnet run --project tools/ByteOracle.DemoSeed
 ```
 
 It appears under recent vaults on the lock screen. Password: `nightfall-demo-2026`.
-Running the command again replaces the previous demo vault. All names in it are invented.
+Running the command again replaces the previous demo vault (it refuses while the vault is open in the app).
+All names in it are invented.
 
 ### Where data is stored
 
@@ -167,6 +185,8 @@ recently opened vaults. Set `BYTEORACLE_HOME=/some/folder` to keep all app state
 | `@` | Mention a record |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
 | `Ctrl+Click` | Open a link in notes |
+| `Tab` / `Shift+Tab` / `Enter` / `Esc` | Table cell: next / previous / finish / cancel |
+| Wheel / drag / `+` `−` `0` | Map: zoom / pan / zoom in, out, show all |
 | `←` / `→` / `Esc` | Media viewer: previous / next / close |
 | `Space` / `M` | Media viewer: play or pause video / mute |
 
@@ -203,9 +223,10 @@ src/
   ByteOracle.Application     use-case contracts: vault, records, search, relationships
   ByteOracle.Infrastructure  encrypted SQLite (EF Core), crypto, services, full-text search
   ByteOracle.Editor          native rich-text editor control and document model
-  ByteOracle.Graph           force-directed layout and network graph control
+  ByteOracle.Graph           network graph and offline world map controls
   ByteOracle.Desktop         Avalonia application: theme, views, view models
 tools/ByteOracle.DemoSeed    demo vault generator
+tools/convert-world-map.py   packs Natural Earth data into the embedded map file
 tests/                       unit, service and headless UI tests
 docs/                        architecture, editor format, progress
 ```
@@ -216,8 +237,8 @@ docs/                        architecture, editor format, progress
 - [x] **Phase 1:** dossiers, entities, notes editor, tags, categories, full-text search
 - [x] **Phase 2:** connections, network graph, path finding, @-mentions
 - [x] **Phase 3:** encrypted documents and attachments, previews, search inside files, photos and in-app video
-- [ ] **Phase 4:** custom entity types and fields (built-in profile fields done), advanced filters, tables and images in notes
-- [ ] **Phase 5:** backup and restore, export, vault maintenance
+- [x] **Phase 4:** profile fields, custom entity types and fields, filters and saved views, tables and images in notes
+- [x] **Phase 5:** timeline and offline map
 - [ ] **Phase 6:** polish, packaging for Linux, Windows and macOS
 
 ## Responsible use

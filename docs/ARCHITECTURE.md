@@ -96,6 +96,20 @@ window size and the **paths and names** of recently opened vaults. Nothing else.
   exactly that connection, never one the user made by hand.
 - Field text (and labels) is added to the full-text index together with the notes.
 
+## Custom types, filters, timeline and map
+
+- **Custom fields** live in `EntityType.FieldSchemaJson` (`[{key, label, kind, multiple}]`); keys are generated once
+  and kept across renames, so stored values stay attached. Built-in types keep their catalog fields and can gain custom
+  ones. `EntityTypeInfo.Sections` merges both for the UI and validation.
+- **Filters** run sensitivity, tag and photo conditions in SQL and field conditions in memory over `FieldsJson`
+  (dates compare by calendar, numbers by value). Saved views are stored with `IVaultSettings` inside the vault.
+- **Timeline**: `timeline_events` and `timeline_event_records` (migration `Timeline`); profile dates are derived at
+  query time from date fields, so they never go stale.
+- **Map**: `WorldMap` (ByteOracle.Graph) draws Natural Earth 1:50m outlines from an embedded, gzip-packed extract in
+  Web Mercator, panning and zooming with a transform; no tiles and no network. Coordinates are read by `GeoPoint`.
+- **Notes v3**: image blocks store only a vault file id; the editor asks the host to decode it. Table cells are plain
+  strings in the block; a text box placed over the cell edits one cell at a time, and every commit is an undo step.
+
 ## Design system
 
 Tokens live in `src/ByteOracle.Desktop/Themes/Tokens.axaml`, control styles in `Controls.axaml`.
