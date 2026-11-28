@@ -565,4 +565,9 @@
   <data name="Map.EmptyTitle" xml:space="preserve"><value>No locations yet</value></data>
   <data name="Map.EmptyBody" xml:space="preserve"><value>Create location records (Entities, type Location) and give them coordinates to see them here.</value></data>
   <data name="Map.Attribution" xml:space="preserve"><value>Map data: Natural Earth (public domain). Offline, no network.</value></data>
+  <data name="Editor.Table" xml:space="preserve"><value>Insert table</value></data>
+  <data name="Editor.Image" xml:space="preserve"><value>Insert image</value></data>
+  <data name="Editor.ImageAttached" xml:space="preserve"><value>Images attached to this record</value></data>
+  <data name="Editor.ImageNone" xml:space="preserve"><value>No images attached yet.</value></data>
+  <data name="Editor.ImageFromFile" xml:space="preserve"><value>Attach an image file…</value></data>
 </root>

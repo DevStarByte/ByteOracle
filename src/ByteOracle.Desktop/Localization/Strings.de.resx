@@ -565,4 +565,9 @@
   <data name="Map.EmptyTitle" xml:space="preserve"><value>Noch keine Orte</value></data>
   <data name="Map.EmptyBody" xml:space="preserve"><value>Lege Orte an (Entitäten, Typ Ort) und gib ihnen Koordinaten, um sie hier zu sehen.</value></data>
   <data name="Map.Attribution" xml:space="preserve"><value>Kartendaten: Natural Earth (gemeinfrei). Offline, ohne Netzwerk.</value></data>
+  <data name="Editor.Table" xml:space="preserve"><value>Tabelle einfügen</value></data>
+  <data name="Editor.Image" xml:space="preserve"><value>Bild einfügen</value></data>
+  <data name="Editor.ImageAttached" xml:space="preserve"><value>An diesen Eintrag angehängte Bilder</value></data>
+  <data name="Editor.ImageNone" xml:space="preserve"><value>Noch keine Bilder angehängt.</value></data>
+  <data name="Editor.ImageFromFile" xml:space="preserve"><value>Bilddatei anhängen…</value></data>
 </root>

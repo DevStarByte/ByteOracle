@@ -13,7 +13,7 @@ namespace ByteOracle.Desktop.ViewModels.Records;
 /// Files attached to one dossier or entity: images and videos as a gallery, other files as a list.
 /// For entities, one attached image can be the profile photo.
 /// </summary>
-public sealed partial class AttachmentsViewModel : ViewModelBase, IMediaOwner
+public sealed partial class AttachmentsViewModel : ViewModelBase, IMediaOwner, Controls.INoteImages
 {
     private readonly Guid _recordId;
     private readonly AttachmentsServices _services;
@@ -120,6 +120,33 @@ public sealed partial class AttachmentsViewModel : ViewModelBase, IMediaOwner
         _services.Notifier.Success(Loc.Get(fileId is null ? "Media.ProfileRemoved" : "Media.ProfileSet"), string.Empty);
         ProfileImageChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    public IEnumerable<MediaItem> NoteImageChoices => Media.Where(m => m.IsImage);
+
+    public async Task<MediaItem?> AttachImageForNotesAsync()
+    {
+        var picked = await _services.Platform.PickFilesAsync(Loc.Get("Editor.ImageFromFile"));
+        if (picked.Count == 0)
+        {
+            return null;
+        }
+
+        IsImporting = true;
+        try
+        {
+            var imported = await _services.Importer.ImportAsync(picked, _recordId);
+            await LoadAsync();
+            return imported.FirstOrDefault(f => f.Category == FileCategory.Image) is { } image ? Media.FirstOrDefault(m => m.Id == image.Id) : null;
+        }
+        finally
+        {
+            IsImporting = false;
+        }
+    }
+
+    public async Task<Avalonia.Media.IImage?> LoadNoteImageAsync(Guid fileId) => await _services.Cache.LoadFullAsync(fileId, 1600);
+
+    public Task OpenNoteImageAsync(Guid fileId) => Media.Any(m => m.Id == fileId) ? OpenMediaAsync(fileId) : _services.Navigator.OpenAsync(ObjectKind.File, fileId);
 
     /// <summary>Opens the viewer at a file attached to this record (e.g. the profile photo).</summary>
     public Task OpenMediaAsync(Guid fileId) =>

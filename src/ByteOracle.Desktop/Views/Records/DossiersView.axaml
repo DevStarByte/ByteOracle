@@ -140,7 +140,7 @@
               </Grid>
 
               <Grid Grid.Row="5" ColumnDefinitions="*,14,330">
-                <c:NotesEditor Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" />
+                <c:NotesEditor Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" NoteImages="{Binding Attachments}" />
                 <Grid Grid.Column="2" RowDefinitions="Auto,14,*">
                   <r:AttachmentsPanel DataContext="{Binding Attachments}" />
                   <r:ConnectionsPanel Grid.Row="2" DataContext="{Binding Connections}" />

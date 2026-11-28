@@ -67,8 +67,8 @@ public sealed record Block(
     /// <summary>Length in offset space.</summary>
     public int Length => Inlines.Sum(i => i.Length);
 
-    /// <summary>Divider and image blocks hold no text and cannot contain the caret's text input.</summary>
-    public bool IsVoid => Type is BlockType.Divider or BlockType.Image;
+    /// <summary>Divider, image and table blocks hold no inline text; the caret steps over them as a unit.</summary>
+    public bool IsVoid => Type is BlockType.Divider or BlockType.Image or BlockType.Table;
 
     public static string NewId() => Guid.CreateVersion7().ToString("N")[..12];
 }
@@ -122,4 +122,76 @@ public sealed record Mark(string Type, string? Value = null)
     public const string Link = "link";
 
     public static Mark LinkTo(string url) => new(Link, url);
+}
+
+/// <summary>
+/// Image blocks: <c>attrs.fileId</c> points to a file in the vault (the picture itself stays encrypted there),
+/// <c>attrs.caption</c> is shown below it.
+/// </summary>
+public static class ImageBlock
+{
+    public const string FileId = "fileId";
+    public const string Caption = "caption";
+
+    public static Block Create(Guid fileId, string caption) => Block.Create(BlockType.Image) with
+    {
+        Attributes = ImmutableDictionary<string, string>.Empty.Add(FileId, fileId.ToString("D")).Add(Caption, caption),
+    };
+
+    public static Guid? FileOf(Block block) =>
+        block.Type == BlockType.Image && block.Attributes.TryGetValue(FileId, out var id) && Guid.TryParse(id, out var g) ? g : null;
+
+    public static string CaptionOf(Block block) => block.Attributes.GetValueOrDefault(Caption) ?? string.Empty;
+}
+
+/// <summary>
+/// Table blocks keep their cells as plain text in <c>attrs.cells</c> (a JSON array of rows); the first row is the header.
+/// </summary>
+public static class TableBlock
+{
+    public const string Cells = "cells";
+    public const int MaxRows = 200;
+    public const int MaxColumns = 12;
+
+    public static Block Create(int rows, int columns) =>
+        With(Block.Create(BlockType.Table), [.. Enumerable.Range(0, rows).Select(_ => Enumerable.Repeat(string.Empty, columns).ToList())]);
+
+    /// <summary>The cells as a rectangular grid (short rows are padded).</summary>
+    public static List<List<string>> CellsOf(Block block)
+    {
+        List<List<string>> rows = [];
+        if (block.Attributes.TryGetValue(Cells, out var json))
+        {
+            try
+            {
+                rows = System.Text.Json.JsonSerializer.Deserialize<List<List<string>>>(json) ?? [];
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                rows = [];
+            }
+        }
+
+        if (rows.Count == 0)
+        {
+            rows.Add([string.Empty]);
+        }
+
+        var width = Math.Max(1, rows.Max(r => r.Count));
+        foreach (var row in rows)
+        {
+            while (row.Count < width)
+            {
+                row.Add(string.Empty);
+            }
+        }
+
+        return rows;
+    }
+
+    public static Block With(Block block, IReadOnlyList<IReadOnlyList<string>> cells) => block with
+    {
+        Attributes = block.Attributes.SetItem(Cells, System.Text.Json.JsonSerializer.Serialize(
+            cells.Take(MaxRows).Select(r => r.Take(MaxColumns).Select(c => c.Replace("\r", string.Empty, StringComparison.Ordinal)).ToList()).ToList())),
+    };
 }

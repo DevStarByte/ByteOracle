@@ -370,7 +370,7 @@
                     <TextBlock Text="{l:Tr Profile.Notes}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" />
                     <Border Grid.Column="1" Classes="hairline" Margin="12,2,0,0" VerticalAlignment="Center" />
                   </Grid>
-                  <c:NotesEditor Height="440" Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" />
+                  <c:NotesEditor Height="440" Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" NoteImages="{Binding Attachments}" />
                 </StackPanel>
               </ScrollViewer>
 

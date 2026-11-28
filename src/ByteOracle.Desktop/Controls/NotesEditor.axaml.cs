@@ -15,6 +15,9 @@ public sealed partial class NotesEditor : UserControl
     public static readonly StyledProperty<MentionProvider?> MentionProviderProperty =
         AvaloniaProperty.Register<NotesEditor, MentionProvider?>(nameof(MentionProvider));
 
+    public static readonly StyledProperty<INoteImages?> NoteImagesProperty =
+        AvaloniaProperty.Register<NotesEditor, INoteImages?>(nameof(NoteImages));
+
     public static readonly StyledProperty<EditorDocument> DocumentProperty =
         AvaloniaProperty.Register<NotesEditor, EditorDocument>(nameof(Document), EditorDocument.Empty, defaultBindingMode: BindingMode.TwoWay);
 
@@ -67,6 +70,30 @@ public sealed partial class NotesEditor : UserControl
             Editor.InsertDivider();
             Editor.Focus();
         };
+        TableButton.Click += (_, _) => Editor.InsertTable();
+        ImageFlyout.Opening += (_, _) =>
+        {
+            var images = NoteImages?.NoteImageChoices.ToList() ?? [];
+            ImageChoices.ItemsSource = images;
+            NoImages.IsVisible = images.Count == 0;
+            ImageFromFile.IsVisible = NoteImages is not null;
+        };
+        ImageFromFile.Click += async (_, _) =>
+        {
+            ImageFlyout.Hide();
+            if (NoteImages is { } images && await images.AttachImageForNotesAsync() is { } added)
+            {
+                Editor.InsertImage(added.Id, added.Title);
+            }
+        };
+        Editor.ImageLoader = id => NoteImages?.LoadNoteImageAsync(id) ?? Task.FromResult<Avalonia.Media.IImage?>(null);
+        Editor.ImageActivated += async (_, id) =>
+        {
+            if (NoteImages is { } images)
+            {
+                await images.OpenNoteImageAsync(id);
+            }
+        };
         UndoButton.Click += (_, _) => Editor.Undo();
         RedoButton.Click += (_, _) => Editor.Redo();
 
@@ -100,6 +127,28 @@ public sealed partial class NotesEditor : UserControl
     }
 
     private Flyout LinkFlyout => (Flyout)LinkButton.Flyout!;
+
+    private Flyout ImageFlyout => (Flyout)ImageButton.Flyout!;
+
+    /// <summary>Source of pictures for image blocks (the record's attachments).</summary>
+    public INoteImages? NoteImages
+    {
+        get => GetValue(NoteImagesProperty);
+        set => SetValue(NoteImagesProperty, value);
+    }
+
+    /// <summary>The underlying editor (for tests and focus handling).</summary>
+    public EditorView EditorControl => Editor;
+
+    private void OnImageChosen(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: ViewModels.Records.MediaItem item })
+        {
+            ImageFlyout.Hide();
+            Editor.InsertImage(item.Id, item.Title);
+            Editor.Focus();
+        }
+    }
 
     /// <summary>Record lookup for @-mentions.</summary>
     public MentionProvider? MentionProvider

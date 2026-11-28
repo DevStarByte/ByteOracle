@@ -115,8 +115,13 @@ public static class EditorDocumentSerializer
         var builder = new StringBuilder();
         foreach (var block in document.Blocks)
         {
-            var text = block.PlainText;
-            if (text.Length > 0)
+            var text = block.Type switch
+            {
+                BlockType.Image => ImageBlock.CaptionOf(block),
+                BlockType.Table => string.Join('\n', TableBlock.CellsOf(block).Select(r => string.Join(" | ", r))),
+                _ => block.PlainText,
+            };
+            if (text.Trim().Length > 0)
             {
                 builder.AppendLine(text);
             }

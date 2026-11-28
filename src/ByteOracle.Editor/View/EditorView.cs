@@ -22,7 +22,7 @@ namespace ByteOracle.Editor.View;
 /// snapshot (cheap undo). Host it in a ScrollViewer with horizontal scrolling disabled.
 /// </summary>
 #pragma warning disable CA1001 // Avalonia controls are not IDisposable; the lookup token is released on detach and when replaced.
-public sealed class EditorView : Control
+public sealed partial class EditorView : Control
 #pragma warning restore CA1001
 {
     public static readonly StyledProperty<EditorDocument> DocumentProperty =
@@ -119,7 +119,8 @@ public sealed class EditorView : Control
         };
         TextInputMethodClientRequested += (_, e) =>
         {
-            if (!IsReadOnly)
+            // Only for the editor itself, not for the table cell box inside it.
+            if (!IsReadOnly && ReferenceEquals(e.Source, this))
             {
                 e.Client = _ime;
             }
@@ -396,6 +397,7 @@ public sealed class EditorView : Control
             _history.Clear();
             _pendingMarks = null;
             _preedit = null;
+            CloseCellEditor(commit: false);
             _selection = DocSelection.Caret(EditorOps.Clamp(_doc, _selection.Focus));
             _layoutCache.Clear();
             InvalidateMeasure();
@@ -458,8 +460,9 @@ public sealed class EditorView : Control
 
             if (block.IsVoid)
             {
-                _visuals.Add(new BlockVisual(i, block, null, new Point(left, y), new Rect(0, y, width, 20), marker, style));
-                y += 20 + style.SpaceAfter;
+                var voidHeight = VoidHeight(block, width, left);
+                _visuals.Add(new BlockVisual(i, block, null, new Point(left, y), new Rect(0, y, width, voidHeight), marker, style));
+                y += voidHeight + style.SpaceAfter;
                 continue;
             }
 
@@ -650,6 +653,11 @@ public sealed class EditorView : Control
     {
         var block = visual.Block;
         var style = visual.Style;
+        if (DrawMediaBlock(context, visual))
+        {
+            return;
+        }
+
         if (block.Type == BlockType.Divider)
         {
             var y = visual.Bounds.Y + visual.Bounds.Height / 2;
@@ -844,6 +852,15 @@ public sealed class EditorView : Control
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
+        if (FromCellEditor(e))
+        {
+            // A table cell is being edited: no caret in the notes meanwhile.
+            _caretTimer.Stop();
+            _caretVisible = false;
+            InvalidateVisual();
+            return;
+        }
+
         _caretVisible = true;
         _caretTimer.Start();
         InvalidateVisual();
@@ -852,6 +869,11 @@ public sealed class EditorView : Control
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
+        if (FromCellEditor(e))
+        {
+            return;
+        }
+
         _caretTimer.Stop();
         _history.Break();
         if (!_mentionList.IsPointerOver)
@@ -870,7 +892,7 @@ public sealed class EditorView : Control
     protected override void OnTextInput(TextInputEventArgs e)
     {
         base.OnTextInput(e);
-        if (IsReadOnly || string.IsNullOrEmpty(e.Text))
+        if (IsReadOnly || string.IsNullOrEmpty(e.Text) || FromCellEditor(e))
         {
             return;
         }
@@ -904,7 +926,7 @@ public sealed class EditorView : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled)
+        if (e.Handled || FromCellEditor(e))
         {
             return;
         }
@@ -1075,8 +1097,17 @@ public sealed class EditorView : Control
             return;
         }
 
+        if (FromCellEditor(e))
+        {
+            return;
+        }
+
         Focus();
         e.Handled = true;
+        if (HandleMediaPointer(point, e.ClickCount))
+        {
+            return;
+        }
 
         // Checkbox of a check item toggles it.
         var check = _visuals.FirstOrDefault(v => v.Block.Type == BlockType.CheckItem && CheckBoxRect(v).Inflate(4).Contains(point));

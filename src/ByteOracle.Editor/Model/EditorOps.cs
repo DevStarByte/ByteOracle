@@ -181,6 +181,39 @@ public static class EditorOps
     }
 
     /// <summary>Inserts a divider after the caret's block, followed by an empty paragraph for the caret.</summary>
+    /// <summary>Inserts an image block (a reference to a vault file) below the current block.</summary>
+    public static EditResult InsertImage(EditorDocument doc, DocSelection selection, Guid fileId, string caption) =>
+        InsertVoid(doc, selection, ImageBlock.Create(fileId, caption));
+
+    /// <summary>Inserts an empty table below the current block.</summary>
+    public static EditResult InsertTable(EditorDocument doc, DocSelection selection, int rows = 3, int columns = 3) =>
+        InsertVoid(doc, selection, TableBlock.Create(Math.Clamp(rows, 1, TableBlock.MaxRows), Math.Clamp(columns, 1, TableBlock.MaxColumns)));
+
+    /// <summary>Replaces the cells of the table block with id <paramref name="blockId"/>.</summary>
+    public static EditResult SetTableCells(EditorDocument doc, DocSelection selection, string blockId, IReadOnlyList<IReadOnlyList<string>> cells)
+    {
+        var index = doc.Blocks.FindIndex(b => b.Id == blockId);
+        if (index < 0 || doc.Blocks[index].Type != BlockType.Table || cells.Count == 0 || cells[0].Count == 0)
+        {
+            return new EditResult(doc, selection);
+        }
+
+        return new EditResult(doc with { Blocks = doc.Blocks.SetItem(index, TableBlock.With(doc.Blocks[index], cells)) }, selection);
+    }
+
+    private static EditResult InsertVoid(EditorDocument doc, DocSelection selection, Block block)
+    {
+        var index = selection.End.Block;
+        var current = doc.Blocks[index];
+
+        // An empty paragraph is replaced instead of leaving a blank line above.
+        var replace = current.Type == BlockType.Paragraph && current.Length == 0;
+        var blocks = replace ? doc.Blocks.SetItem(index, block) : doc.Blocks.Insert(index + 1, block);
+        var at = replace ? index : index + 1;
+        blocks = blocks.Insert(at + 1, Block.Paragraph());
+        return new EditResult(doc with { Blocks = blocks }, DocSelection.Caret(at + 1, 0));
+    }
+
     public static EditResult InsertDivider(EditorDocument doc, DocSelection selection)
     {
         var index = selection.End.Block;
