@@ -268,12 +268,12 @@ internal sealed class RelationshipService(IVaultDatabase database) : IRelationsh
         var objects = await context.Objects.AsNoTracking().Where(o => set.Contains(o.Id)).ToListAsync(cancellationToken);
         var entityTypes = await context.Entities.AsNoTracking()
             .Where(e => set.Contains(e.Id))
-            .Select(e => new { e.Id, e.EntityType!.Key, e.EntityType.Color, e.EntityType.Icon })
+            .Select(e => new { e.Id, e.EntityType!.Key, e.EntityType.Color, e.EntityType.Icon, e.ProfileImageId })
             .ToDictionaryAsync(e => e.Id, cancellationToken);
         return objects.ToDictionary(o => o.Id, o =>
         {
             entityTypes.TryGetValue(o.Id, out var t);
-            return new RecordRef(o.Id, o.Kind, o.RefCode, o.Title, t?.Key, t?.Color, t?.Icon, o.IsArchived);
+            return new RecordRef(o.Id, o.Kind, o.RefCode, o.Title, t?.Key, t?.Color, t?.Icon, o.IsArchived, t?.ProfileImageId);
         });
     }
 

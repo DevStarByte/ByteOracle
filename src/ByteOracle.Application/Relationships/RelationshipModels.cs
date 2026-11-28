@@ -21,7 +21,7 @@ public static class RelationshipKeys
 }
 
 /// <summary>A record as it appears at the end of a link or as a graph node.</summary>
-public sealed record RecordRef(Guid Id, ObjectKind Kind, string RefCode, string Title, string? TypeKey, string? TypeColor, string? TypeIcon, bool IsArchived);
+public sealed record RecordRef(Guid Id, ObjectKind Kind, string RefCode, string Title, string? TypeKey, string? TypeColor, string? TypeIcon, bool IsArchived, Guid? ProfileImageId = null);
 
 /// <summary>
 /// A relationship seen from one record. <see cref="Outgoing"/> tells whether that record is the

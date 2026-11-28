@@ -111,3 +111,72 @@ public sealed class BlobStoreTests : IAsyncLifetime
         Assert.Throws<ArgumentException>(() => _store.PathFor("../../etc/passwd"));
     }
 }
+
+public sealed class DecryptingStreamTests : IAsyncLifetime
+{
+    private readonly TestVault _vault = new();
+    private EncryptedBlobStore _store = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        await _vault.Service.CreateAsync(_vault.Folder, "Stream", TestVault.Password);
+        _store = new EncryptedBlobStore(_vault.Service);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _vault.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(EncryptedBlobStore.ChunkSize)]
+    [InlineData(EncryptedBlobStore.ChunkSize * 5 + 333)]
+    public async Task Random_reads_match_the_original(int size)
+    {
+        var data = RandomNumberGenerator.GetBytes(size);
+        var written = await _store.WriteAsync(new MemoryStream(data));
+        using var stream = _store.OpenRead(written.BlobId);
+
+        Assert.True(stream.CanSeek);
+        Assert.Equal(size, stream.Length);
+        var random = new Random(3);
+        for (var i = 0; i < 40 && size > 0; i++)
+        {
+            var offset = random.Next(size);
+            var count = Math.Min(random.Next(1, 200_000), size - offset);
+            var buffer = new byte[count];
+            stream.Position = offset;
+            var read = 0;
+            while (read < count)
+            {
+                var n = stream.Read(buffer, read, count - read);
+                Assert.True(n > 0);
+                read += n;
+            }
+
+            Assert.Equal(data.AsSpan(offset, count).ToArray(), buffer); // crosses chunk boundaries
+        }
+
+        stream.Position = size;
+        Assert.Equal(0, stream.Read(new byte[10], 0, 10));
+    }
+
+    [Fact]
+    public async Task Tampering_is_detected_when_that_part_is_read()
+    {
+        var data = RandomNumberGenerator.GetBytes(EncryptedBlobStore.ChunkSize * 3);
+        var written = await _store.WriteAsync(new MemoryStream(data));
+        var path = _store.PathFor(written.BlobId);
+        var bytes = await File.ReadAllBytesAsync(path);
+        bytes[17 + (EncryptedBlobStore.ChunkSize + 16) + 10] ^= 0xFF; // inside chunk 1
+        await File.WriteAllBytesAsync(path, bytes);
+
+        using var stream = _store.OpenRead(written.BlobId);
+        var buffer = new byte[100];
+        Assert.Equal(100, stream.Read(buffer, 0, 100)); // chunk 0 is fine
+        stream.Position = EncryptedBlobStore.ChunkSize + 5;
+        Assert.Throws<BlobCorruptException>(() => stream.Read(buffer, 0, 100));
+    }
+}

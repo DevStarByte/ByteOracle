@@ -18,6 +18,12 @@ public interface IFileService
 
     Task DetachAsync(Guid fileId, Guid recordId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Opens the file as a read-only, seekable stream that decrypts on the fly (for video playback).
+    /// Nothing is written to disk. Dispose it before the vault locks.
+    /// </summary>
+    Task<Stream> OpenReadAsync(Guid id, CancellationToken cancellationToken = default);
+
     /// <summary>Writes the decrypted file to <paramref name="destination"/>.</summary>
     Task ExportAsync(Guid id, Stream destination, CancellationToken cancellationToken = default);
 

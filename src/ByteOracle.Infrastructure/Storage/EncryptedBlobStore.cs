@@ -181,6 +181,43 @@ internal sealed class EncryptedBlobStore(VaultService vault)
         }
     }
 
+    /// <summary>Opens a blob for random-access reading; each chunk is verified as it is read.</summary>
+    public Stream OpenRead(string blobId)
+    {
+        var path = PathFor(blobId);
+        if (!File.Exists(path))
+        {
+            throw new BlobCorruptException($"The stored file {blobId} is missing from the vault.");
+        }
+
+        var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.RandomAccess);
+        try
+        {
+            var header = new byte[HeaderSize];
+            if (input.Read(header, 0, HeaderSize) != HeaderSize || !header.AsSpan(0, 4).SequenceEqual(Magic) || header[4] != 1)
+            {
+                throw new BlobCorruptException("The stored file has an unknown format.");
+            }
+
+            var chunkSize = BinaryPrimitives.ReadInt32BigEndian(header.AsSpan(5));
+            var sealedSize = (long)chunkSize + TagSize;
+            var body = input.Length - HeaderSize;
+            var chunkCount = Math.Max(1, (int)((body + sealedSize - 1) / sealedSize));
+            var plainLength = body - ((long)chunkCount * TagSize);
+            if (plainLength < 0 || chunkSize is <= 0 or > 16 * 1024 * 1024)
+            {
+                throw new BlobCorruptException("The stored file is truncated.");
+            }
+
+            return new DecryptingStream(input, KeyFor(blobId), blobId, header.AsSpan(9, 8).ToArray(), chunkSize, chunkCount, plainLength);
+        }
+        catch
+        {
+            input.Dispose();
+            throw;
+        }
+    }
+
     public bool Exists(string blobId) => File.Exists(PathFor(blobId));
 
     public void Delete(string blobId)
@@ -205,7 +242,7 @@ internal sealed class EncryptedBlobStore(VaultService vault)
 
     private SecretKey KeyFor(string blobId) => vault.FilesKey.DeriveSubKey("byteoracle:blob:v1:" + blobId, []);
 
-    private static byte[] Nonce(byte[] prefix, uint index)
+    internal static byte[] Nonce(byte[] prefix, uint index)
     {
         var nonce = new byte[12];
         prefix.CopyTo(nonce, 0);
@@ -213,7 +250,7 @@ internal sealed class EncryptedBlobStore(VaultService vault)
         return nonce;
     }
 
-    private static byte[] Aad(string blobId, uint index, bool isFinal) =>
+    internal static byte[] Aad(string blobId, uint index, bool isFinal) =>
         Encoding.ASCII.GetBytes($"byteoracle-blob|v1|{blobId}|{index}|{(isFinal ? 1 : 0)}");
 
     private static async Task<int> ReadFullAsync(Stream stream, byte[] buffer, CancellationToken cancellationToken)

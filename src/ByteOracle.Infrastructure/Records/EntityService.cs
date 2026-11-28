@@ -44,7 +44,7 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
         var rows = await q.OrderByDescending(e => e.IsPinned).ThenBy(e => e.Title).ToListAsync(cancellationToken);
         return rows.Select(e => new EntityListItem(
             e.Id, e.RefCode, e.Title, e.Summary, ToInfo(e.EntityType!), e.Sensitivity,
-            RecordSupport.TagInfos(e.Tags), e.IsPinned, e.IsArchived, e.UpdatedAtUtc)).ToList();
+            RecordSupport.TagInfos(e.Tags), e.IsPinned, e.IsArchived, e.UpdatedAtUtc, e.ProfileImageId)).ToList();
     }
 
     public async Task<EntityDetail?> GetAsync(Guid id, CancellationToken cancellationToken = default)
@@ -129,6 +129,29 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task SetProfileImageAsync(Guid entityId, Guid? fileId, CancellationToken cancellationToken = default)
+    {
+        await using var context = database.CreateContext();
+        var entity = await context.Entities.FirstOrDefaultAsync(e => e.Id == entityId, cancellationToken) ?? throw new RecordNotFoundException(entityId);
+        if (fileId is { } id)
+        {
+            var file = await context.Files.AsNoTracking().FirstOrDefaultAsync(f => f.Id == id, cancellationToken) ?? throw new RecordNotFoundException(id);
+            if (!file.MediaType.StartsWith("image/", StringComparison.Ordinal))
+            {
+                throw new RecordValidationException("image", "Only images can be used as a profile photo.");
+            }
+
+            var attachType = await context.RelationshipTypes.Where(t => t.Key == "attached_to").Select(t => t.Id).FirstAsync(cancellationToken);
+            if (!await context.Relationships.AnyAsync(r => r.TypeId == attachType && r.SourceId == id && r.TargetId == entityId, cancellationToken))
+            {
+                context.Relationships.Add(new Domain.Relationships.Relationship(id, entityId, attachType) { Confidence = 100 });
+            }
+        }
+
+        entity.ProfileImageId = fileId;
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         await using var context = database.CreateContext();
@@ -158,5 +181,5 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
 
     private static EntityDetail ToDetail(Entity e) => new(
         e.Id, e.RefCode, e.Title, e.Summary, ToInfo(e.EntityType!), e.Sensitivity, RecordSupport.TagInfos(e.Tags),
-        e.ContentJson, e.IsPinned, e.IsArchived, e.CreatedAtUtc, e.UpdatedAtUtc);
+        e.ContentJson, e.IsPinned, e.IsArchived, e.CreatedAtUtc, e.UpdatedAtUtc, e.ProfileImageId);
 }

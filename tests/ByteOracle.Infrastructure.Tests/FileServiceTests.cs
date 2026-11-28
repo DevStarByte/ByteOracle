@@ -216,3 +216,57 @@ public sealed class FileServiceTests : IAsyncLifetime
         public override long Length => FileLimits.MaxImportBytes + 1;
     }
 }
+
+public sealed class MediaTests : IAsyncLifetime
+{
+    private readonly TestVault _vault = new();
+    private FileService _files = null!;
+    private EntityService _entities = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        await _vault.Service.CreateAsync(_vault.Folder, "Media", TestVault.Password);
+        _files = new FileService(_vault.Service, new EncryptedBlobStore(_vault.Service), new SystemClock());
+        _entities = new EntityService(_vault.Service, new SystemClock());
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _vault.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private static readonly byte[] Png = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
+    [Theory]
+    [InlineData(new byte[] { 0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D, 0, 0, 2, 0 }, "clip.bin", "video/mp4")]
+    [InlineData(new byte[] { 0, 0, 0, 0x14, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20, 0, 0, 0, 0 }, "clip.bin", "video/quicktime")]
+    [InlineData(new byte[] { 0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42, 0x86, 0x81, 0x01, 0x42, 0x82, 0x84, 0x77, 0x65, 0x62, 0x6D }, "clip.bin", "video/webm")]
+    [InlineData(new byte[] { 0x52, 0x49, 0x46, 0x46, 0x24, 0, 0, 0, 0x41, 0x56, 0x49, 0x20, 0x4C, 0x49, 0x53, 0x54 }, "clip.bin", "video/x-msvideo")]
+    public async Task Videos_are_recognised_by_content(byte[] head, string name, string expected)
+    {
+        var result = await _files.ImportAsync(new MemoryStream([.. head, .. new byte[64]]), name);
+        Assert.Equal(expected, result.File.MediaType);
+        Assert.Equal(Application.Files.FileCategory.Video, result.File.Category);
+    }
+
+    [Fact]
+    public async Task Profile_photo_attaches_validates_and_clears_on_delete()
+    {
+        var types = await _entities.ListTypesAsync();
+        var hale = await _entities.CreateAsync(new EntityInput("Viktor Hale", "", types[0].Id, Sensitivity.Internal, [], "", ""));
+        var photo = await _files.ImportAsync(new MemoryStream(Png), "hale.png");
+        var text = await _files.ImportAsync(new MemoryStream(Encoding.UTF8.GetBytes("not an image")), "note.txt");
+
+        await _entities.SetProfileImageAsync(hale.Id, photo.File.Id);
+        Assert.Equal(photo.File.Id, (await _entities.GetAsync(hale.Id))!.ProfileImageId);
+        Assert.Single(await _files.ListAsync(new Application.Files.FileQuery(AttachedTo: hale.Id))); // attached automatically
+        Assert.Equal(photo.File.Id, (await _entities.ListAsync(new EntityQuery())).Single().ProfileImageId);
+
+        await Assert.ThrowsAsync<RecordValidationException>(() => _entities.SetProfileImageAsync(hale.Id, text.File.Id));
+
+        await _files.DeleteAsync(photo.File.Id);
+        Assert.Null((await _entities.GetAsync(hale.Id))!.ProfileImageId);
+    }
+}

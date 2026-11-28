@@ -6,6 +6,7 @@ namespace ByteOracle.Application.Files;
 public enum FileCategory
 {
     Image,
+    Video,
     Pdf,
     Document,
     Text,

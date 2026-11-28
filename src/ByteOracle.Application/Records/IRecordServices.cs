@@ -34,6 +34,9 @@ public interface IEntityService
 
     Task SetPinnedAsync(Guid id, bool pinned, CancellationToken cancellationToken = default);
 
+    /// <summary>Sets (or with null clears) the entity's profile photo. The image is attached to the entity if it is not yet.</summary>
+    Task SetProfileImageAsync(Guid entityId, Guid? fileId, CancellationToken cancellationToken = default);
+
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }
 

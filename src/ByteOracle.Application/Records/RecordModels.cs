@@ -71,7 +71,8 @@ public sealed record EntityListItem(
     IReadOnlyList<TagInfo> Tags,
     bool IsPinned,
     bool IsArchived,
-    DateTime UpdatedAtUtc);
+    DateTime UpdatedAtUtc,
+    Guid? ProfileImageId = null);
 
 public sealed record EntityDetail(
     Guid Id,
@@ -85,7 +86,8 @@ public sealed record EntityDetail(
     bool IsPinned,
     bool IsArchived,
     DateTime CreatedAtUtc,
-    DateTime UpdatedAtUtc);
+    DateTime UpdatedAtUtc,
+    Guid? ProfileImageId = null);
 
 public sealed record EntityInput(
     string Title,

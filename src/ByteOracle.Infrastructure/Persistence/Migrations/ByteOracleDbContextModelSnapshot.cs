@@ -15,7 +15,7 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127220642_SearchIndex";
+    public override string LastMigrationId => "20261128012253_ProfileImage";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -376,6 +376,9 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("FieldsJson")
                     .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid?>("ProfileImageId")
                     .HasColumnType("TEXT");
 
                 b.HasIndex("EntityTypeId");

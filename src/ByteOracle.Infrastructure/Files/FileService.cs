@@ -193,6 +193,14 @@ internal sealed class FileService(IVaultDatabase database, EncryptedBlobStore bl
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<Stream> OpenReadAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await using var context = database.CreateContext();
+        var blobId = await context.Files.AsNoTracking().Where(f => f.Id == id).Select(f => f.BlobId).FirstOrDefaultAsync(cancellationToken)
+                     ?? throw new RecordNotFoundException(id);
+        return blobs.OpenRead(blobId);
+    }
+
     public async Task ExportAsync(Guid id, Stream destination, CancellationToken cancellationToken = default)
     {
         await using var context = database.CreateContext();
@@ -231,6 +239,11 @@ internal sealed class FileService(IVaultDatabase database, EncryptedBlobStore bl
         var file = await context.Files.FirstOrDefaultAsync(f => f.Id == id, cancellationToken) ?? throw new RecordNotFoundException(id);
         var blobId = file.BlobId;
         await RecordSupport.LogAsync(context, ActivityAction.Deleted, file, clock.UtcNow, cancellationToken);
+        foreach (var portrait in await context.Entities.Where(e => e.ProfileImageId == id).ToListAsync(cancellationToken))
+        {
+            portrait.ProfileImageId = null; // a deleted image is no longer anyone's profile photo
+        }
+
         context.Files.Remove(file);
         await context.SaveChangesAsync(cancellationToken);
         await RecordSupport.RemoveFromIndexAsync(context, id, cancellationToken);

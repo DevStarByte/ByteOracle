@@ -18,6 +18,9 @@ public sealed class Entity : IntelObject
     /// <summary>Field values, validated against <see cref="Objects.EntityType.FieldSchemaJson"/>.</summary>
     public string FieldsJson { get; set; } = "{}";
 
+    /// <summary>Attached image shown as this entity's portrait.</summary>
+    public Guid? ProfileImageId { get; set; }
+
     public string ContentJson { get; set; } = string.Empty;
 
     public string ContentText { get; set; } = string.Empty;

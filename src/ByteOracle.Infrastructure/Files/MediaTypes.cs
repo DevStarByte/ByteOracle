@@ -39,6 +39,29 @@ internal static class MediaTypes
             return "image/webp";
         }
 
+        // ISO base media (MP4, MOV, M4V): "ftyp" box at offset 4, brand tells QuickTime apart.
+        if (head.Length >= 12 && head[4..8].SequenceEqual("ftyp"u8))
+        {
+            var brand = head[8..12];
+            if (brand.SequenceEqual("qt  "u8))
+            {
+                return "video/quicktime";
+            }
+
+            return brand.StartsWith("M4A"u8) ? "audio/mp4" : "video/mp4";
+        }
+
+        // Matroska / WebM (EBML header)
+        if (head.StartsWith(new byte[] { 0x1A, 0x45, 0xDF, 0xA3 }))
+        {
+            return head.IndexOf("webm"u8) >= 0 ? "video/webm" : "video/x-matroska";
+        }
+
+        if (head.Length >= 12 && head.StartsWith("RIFF"u8) && head[8..12].SequenceEqual("AVI "u8))
+        {
+            return "video/x-msvideo";
+        }
+
         if (head.StartsWith("BM"u8) && head.Length > 14)
         {
             return "image/bmp";
@@ -75,6 +98,7 @@ internal static class MediaTypes
     public static FileCategory Categorize(string mediaType) => mediaType switch
     {
         _ when mediaType.StartsWith("image/", StringComparison.Ordinal) => FileCategory.Image,
+        _ when mediaType.StartsWith("video/", StringComparison.Ordinal) => FileCategory.Video,
         "application/pdf" => FileCategory.Pdf,
         _ when mediaType.Contains("officedocument", StringComparison.Ordinal) || mediaType.Contains("opendocument", StringComparison.Ordinal) => FileCategory.Document,
         _ when mediaType.StartsWith("text/", StringComparison.Ordinal) || mediaType is "application/json" or "application/xml" => FileCategory.Text,
