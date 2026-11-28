@@ -2,7 +2,20 @@ namespace ByteOracle.Application.Relationships;
 
 public interface IRelationshipService
 {
+    /// <summary>All relationship types with the number of links each one has.</summary>
     Task<IReadOnlyList<RelationshipTypeInfo>> ListTypesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Adds a user-defined type. Throws <c>RecordValidationException</c> for an empty or duplicate label or a bad color.</summary>
+    Task<RelationshipTypeInfo> CreateTypeAsync(RelationshipTypeInput input, CancellationToken cancellationToken = default);
+
+    /// <summary>Changes a type. Built-in types keep their labels and direction; only their color changes.</summary>
+    Task<RelationshipTypeInfo> UpdateTypeAsync(Guid id, RelationshipTypeInput input, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes a user-defined type. Its links move to <paramref name="moveLinksTo"/> (duplicates are dropped);
+    /// a type that still has links needs one.
+    /// </summary>
+    Task DeleteTypeAsync(Guid id, Guid? moveLinksTo, CancellationToken cancellationToken = default);
 
     /// <summary>All links of a record, both directions, mentions included.</summary>
     Task<IReadOnlyList<RelationshipView>> ListForAsync(Guid recordId, CancellationToken cancellationToken = default);

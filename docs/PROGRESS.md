@@ -1,6 +1,6 @@
 # ByteOracle progress
 
-Last updated: 2026-11-28 (Phases 0–5 complete)
+Last updated: 2026-11-28 (Phases 0–5 complete, plus personal relationships)
 
 ## Done
 
@@ -78,6 +78,13 @@ Last updated: 2026-11-28 (Phases 0–5 complete)
   entity filters and saved views; timeline (events + profile dates, migration `Timeline`); offline map
   (Natural Earth, placing by click); editor v3 (images and tables in notes); demo seed covers all of it.
   Not wanted by the user: backup/restore and export/reports.
+
+- **Personal relationships** (done): built-in types married to, partner, former partner, child of / parent of,
+  sibling, friend, knows, rival, colleague, reports to / manages, mentor of / mentored by; German labels for all
+  built-in types (they were English only before); custom relationship types on a second tab of Types & fields
+  (rename, one-way or mutual, color, delete with moving links); Spouse and Parents fields on people create
+  "married to" / "child of" links; Network quick filters All / Family / Personal / Work, and new types appear there
+  without a restart. Undirected links can no longer be added twice in opposite directions.
 
 ## Next: Phase 6 · Polish and packaging
 

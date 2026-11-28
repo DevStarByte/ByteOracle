@@ -43,5 +43,20 @@ public sealed class RelationshipType
         new("mentioned_in", "mentioned in", "mentions", true, "#6B7A90", true),
         new("subject_of", "subject of", "concerns", true, "#3FB8D4", true),
         new("attached_to", "attached to", "has attachment", true, "#5F6F82", true),
+
+        // Personal and family
+        new("married_to", "married to", "married to", false, "#E5484D", true),
+        new("partner_of", "partner of", "partner of", false, "#D55181", true),
+        new("ex_partner_of", "former partner of", "former partner of", false, "#B07A93", true),
+        new("child_of", "child of", "parent of", true, "#F07A3A", true),
+        new("sibling_of", "sibling of", "sibling of", false, "#E0A02E", true),
+        new("friend_of", "friend of", "friend of", false, "#3FBF7F", true),
+        new("knows", "knows", "knows", false, "#7F9CB5", true),
+        new("rival_of", "rival of", "rival of", false, "#C0392B", true),
+
+        // Work
+        new("colleague_of", "colleague of", "colleague of", false, "#2BA3A3", true),
+        new("reports_to", "reports to", "manages", true, "#3987E5", true),
+        new("mentor_of", "mentor of", "mentored by", true, "#7A8CFF", true),
     ];
 }

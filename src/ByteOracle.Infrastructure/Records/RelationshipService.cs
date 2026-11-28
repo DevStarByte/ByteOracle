@@ -13,10 +13,99 @@ internal sealed class RelationshipService(IVaultDatabase database) : IRelationsh
     public async Task<IReadOnlyList<RelationshipTypeInfo>> ListTypesAsync(CancellationToken cancellationToken = default)
     {
         await using var context = database.CreateContext();
+        var counts = await context.Relationships.GroupBy(r => r.TypeId)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
         return (await context.RelationshipTypes.AsNoTracking().ToListAsync(cancellationToken))
             .OrderBy(t => t.Label, StringComparer.CurrentCultureIgnoreCase)
-            .Select(ToInfo)
+            .Select(t => ToInfo(t) with { LinkCount = counts.GetValueOrDefault(t.Id) })
             .ToList();
+    }
+
+    public async Task<RelationshipTypeInfo> CreateTypeAsync(RelationshipTypeInput input, CancellationToken cancellationToken = default)
+    {
+        var (label, inverse) = ValidateType(input);
+        await using var context = database.CreateContext();
+        await EnsureUniqueLabelAsync(context, label, null, cancellationToken);
+        var type = new RelationshipType("custom_" + Guid.NewGuid().ToString("N")[..10], label, inverse, input.IsDirected, input.Color.ToUpperInvariant());
+        context.RelationshipTypes.Add(type);
+        await context.SaveChangesAsync(cancellationToken);
+        return ToInfo(type);
+    }
+
+    public async Task<RelationshipTypeInfo> UpdateTypeAsync(Guid id, RelationshipTypeInput input, CancellationToken cancellationToken = default)
+    {
+        await using var context = database.CreateContext();
+        var type = await context.RelationshipTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new RecordNotFoundException(id);
+        if (type.IsBuiltIn)
+        {
+            ValidateColor(input.Color);
+        }
+        else
+        {
+            var (label, inverse) = ValidateType(input);
+            await EnsureUniqueLabelAsync(context, label, id, cancellationToken);
+            type.Label = label;
+            type.InverseLabel = inverse;
+            type.IsDirected = input.IsDirected;
+        }
+
+        type.Color = input.Color.ToUpperInvariant();
+        await context.SaveChangesAsync(cancellationToken);
+        var count = await context.Relationships.CountAsync(r => r.TypeId == id, cancellationToken);
+        return ToInfo(type) with { LinkCount = count };
+    }
+
+    public async Task DeleteTypeAsync(Guid id, Guid? moveLinksTo, CancellationToken cancellationToken = default)
+    {
+        await using var context = database.CreateContext();
+        await using var tx = await context.Database.BeginTransactionAsync(cancellationToken);
+        var type = await context.RelationshipTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new RecordNotFoundException(id);
+        if (type.IsBuiltIn)
+        {
+            throw new RecordValidationException("builtin", "Built-in relationship types cannot be deleted.");
+        }
+
+        var links = await context.Relationships.Where(r => r.TypeId == id).ToListAsync(cancellationToken);
+        if (links.Count > 0)
+        {
+            if (moveLinksTo is not { } targetId || targetId == id)
+            {
+                throw new RecordValidationException("in_use", "This type still has links. Choose a type to move them to.");
+            }
+
+            var target = await context.RelationshipTypes.FirstOrDefaultAsync(t => t.Id == targetId, cancellationToken)
+                         ?? throw new RecordValidationException("move", "The type to move the links to no longer exists.");
+            if (target.Key is RelationshipKeys.MentionedIn or RelationshipKeys.AttachedTo)
+            {
+                throw new RecordValidationException("move", "Links cannot be moved to a managed type.");
+            }
+
+            var existing = (await context.Relationships.Where(r => r.TypeId == targetId)
+                    .Select(r => new { r.SourceId, r.TargetId })
+                    .ToListAsync(cancellationToken))
+                .Select(r => (r.SourceId, r.TargetId))
+                .ToHashSet();
+            foreach (var link in links)
+            {
+                var duplicate = existing.Contains((link.SourceId, link.TargetId))
+                                || (!target.IsDirected && existing.Contains((link.TargetId, link.SourceId)));
+                if (duplicate)
+                {
+                    context.Relationships.Remove(link);
+                }
+                else
+                {
+                    link.TypeId = targetId;
+                    existing.Add((link.SourceId, link.TargetId));
+                }
+            }
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        context.RelationshipTypes.Remove(type);
+        await context.SaveChangesAsync(cancellationToken);
+        await tx.CommitAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<RelationshipView>> ListForAsync(Guid recordId, CancellationToken cancellationToken = default)
@@ -47,7 +136,10 @@ internal sealed class RelationshipService(IVaultDatabase database) : IRelationsh
             throw new RecordValidationException("type", "Attach files from the attachments panel.");
         }
 
-        if (await context.Relationships.AnyAsync(r => r.SourceId == input.SourceId && r.TargetId == input.TargetId && r.TypeId == input.TypeId, cancellationToken))
+        // An undirected link reads the same both ways, so B → A duplicates A → B.
+        if (await context.Relationships.AnyAsync(r => r.TypeId == input.TypeId &&
+                ((r.SourceId == input.SourceId && r.TargetId == input.TargetId) ||
+                 (!type.IsDirected && r.SourceId == input.TargetId && r.TargetId == input.SourceId)), cancellationToken))
         {
             throw new RecordValidationException("duplicate", "These records are already linked this way.");
         }
@@ -302,6 +394,50 @@ internal sealed class RelationshipService(IVaultDatabase database) : IRelationsh
 
         return await context.RelationshipTypes.FirstOrDefaultAsync(t => t.Id == input.TypeId, cancellationToken)
                ?? throw new RecordValidationException("type", "Choose a relationship type.");
+    }
+
+    private static (string Label, string Inverse) ValidateType(RelationshipTypeInput input)
+    {
+        var label = (input.Label ?? string.Empty).Trim();
+        var inverse = (input.InverseLabel ?? string.Empty).Trim();
+        if (label.Length == 0)
+        {
+            throw new RecordValidationException("label", "Give the relationship type a name.");
+        }
+
+        if (label.Length > 100 || inverse.Length > 100)
+        {
+            throw new RecordValidationException("label", "Names can have at most 100 characters.");
+        }
+
+        if (!input.IsDirected)
+        {
+            inverse = label;
+        }
+        else if (inverse.Length == 0)
+        {
+            throw new RecordValidationException("inverse", "A directed type needs a name for the other direction.");
+        }
+
+        ValidateColor(input.Color);
+        return (label, inverse);
+    }
+
+    private static void ValidateColor(string? color)
+    {
+        if (color is null || !System.Text.RegularExpressions.Regex.IsMatch(color, "^#[0-9A-Fa-f]{6}$"))
+        {
+            throw new RecordValidationException("color", "Colors are written as #RRGGBB.");
+        }
+    }
+
+    private static async Task EnsureUniqueLabelAsync(ByteOracleDbContext context, string label, Guid? except, CancellationToken cancellationToken)
+    {
+        var labels = await context.RelationshipTypes.Where(t => t.Id != except).Select(t => t.Label).ToListAsync(cancellationToken);
+        if (labels.Any(l => string.Equals(l, label, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new RecordValidationException("duplicate_label", "A relationship type with this name already exists.");
+        }
     }
 
     private static async Task<bool> IsMentionAsync(ByteOracleDbContext context, Relationship relationship, CancellationToken cancellationToken) =>

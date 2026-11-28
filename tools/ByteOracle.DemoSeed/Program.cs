@@ -105,6 +105,8 @@ await Entity("hale", "Viktor Hale", "person", "Suspected organiser of the harbou
 await Entity("lindqvist", "Mara Lindqvist", "person", "Logistics manager at Helix; signs the night manifests.", Sensitivity.Confidential, ["logistics"]);
 await Entity("brandt", "Jonas Brandt", "person", "Customs officer on the Pier 41 night shift. Possible insider.", Sensitivity.Restricted, ["customs", "insider"]);
 await Entity("sokolova", "Elena Sokolova", "person", "External accountant for Northgate Holdings and two of its subsidiaries.", Sensitivity.Confidential, ["finance"]);
+await Entity("anna", "Anna Hale", "person", "Viktor Hale's wife. Runs a gallery in Vellmar; no known role in the business.", Sensitivity.Confidential, ["family"]);
+await Entity("erik", "Erik Hale", "person", "Viktor Hale's father. Retired harbour pilot, knows everyone at the docks.", Sensitivity.Internal, ["family"]);
 await Entity("courier", "Unknown courier", "person", "Delivers envelopes to Pier 41 every second Thursday. Identity unconfirmed.", Sensitivity.Internal, ["unverified"]);
 await Entity("helix", "Helix Logistics GmbH", "company", "Freight forwarder operating warehouse 41. Ownership via Northgate.", Sensitivity.Internal, ["logistics", "shell-company"]);
 await Entity("northgate", "Northgate Holdings Ltd.", "company", "Holding company with three subsidiaries and no visible operations.", Sensitivity.Confidential, ["shell-company", "finance"], pinned: true);
@@ -224,7 +226,10 @@ await using (var db = database.CreateContext())
     Relate(e["hale"], d["harbour"], "subject_of", 85);
     Relate(e["northgate"], d["northgate"], "subject_of", 100);
     Relate(e["nightfall"], d["harbour"], "related_to", 100);
-    db.Activity.Add(new ByteOracle.Domain.Activity.ActivityEntry(ByteOracle.Domain.Activity.ActivityAction.Linked, null, "12 relationships"));
+    Relate(e["hale"], e["brandt"], "knows", 55, "Met at Café Brücke at least twice");
+    Relate(e["anna"], e["sokolova"], "friend_of", 70, "Same rowing club");
+    Relate(e["erik"], e["brandt"], "mentor_of", 40, "Trained him on harbour procedures, according to a former colleague");
+    db.Activity.Add(new ByteOracle.Domain.Activity.ActivityEntry(ByteOracle.Domain.Activity.ActivityAction.Linked, null, "15 relationships"));
     await db.SaveChangesAsync();
 }
 
@@ -254,7 +259,21 @@ await Fields("hale",
     (FieldCatalog.Email, [V("v.hale@northgate.example", "work")]),
     (FieldCatalog.Occupation, [V("Consultant")]),
     (FieldCatalog.Employer, [Ln("northgate")]),
+    (FieldCatalog.Spouse, [Ln("anna")]),
+    (FieldCatalog.Parents, [Ln("erik")]),
     (FieldCatalog.Description, [V("About 1.85 m, grey hair, reading glasses. Drives a dark grey sedan (VL-7…).")]));
+await Fields("anna",
+    (FieldCatalog.FullName, [V("Anna Maria Hale")]),
+    (FieldCatalog.BirthDate, [V("1975-09-18")]),
+    (FieldCatalog.Gender, [V("female")]),
+    (FieldCatalog.Residence, [Ln("vellmar")]),
+    (FieldCatalog.Occupation, [V("Gallery owner")]),
+    (FieldCatalog.Spouse, [Ln("hale")]));
+await Fields("erik",
+    (FieldCatalog.BirthDate, [V("1944", approx: true)]),
+    (FieldCatalog.Gender, [V("male")]),
+    (FieldCatalog.Residence, [Ln("vellmar")]),
+    (FieldCatalog.Occupation, [V("Harbour pilot (retired)")]));
 await Fields("lindqvist",
     (FieldCatalog.BirthDate, [V("1984-07")]),
     (FieldCatalog.Nationality, [V("Swedish")]),
@@ -339,6 +358,8 @@ await Portrait("hale", "hale-portrait.png", 0x5A6E8C);
 await Portrait("lindqvist", "lindqvist-badge-photo.png", 0x3E8C7A);
 await Portrait("brandt", "brandt-id-card.png", 0x8C6A3E);
 await Portrait("sokolova", "sokolova-portrait.png", 0x7A4E8C);
+await Portrait("anna", "anna-hale-portrait.png", 0x8C5A6E);
+await Portrait("erik", "erik-hale-portrait.png", 0x6E7A5A);
 // Camera stills and the clip, attached to several records so profiles and dossiers show galleries.
 async Task<Guid> Embedded(string name, Guid attachTo, params Guid[] alsoAttachTo)
 {

@@ -1,0 +1,137 @@
+<!-- Relationship types tab of Types & fields: list of link types and an editor for names, direction and color. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels"
+             xmlns:v="using:ByteOracle.Desktop.Views"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.RelationshipTypesView"
+             x:DataType="vm:RelationshipTypesViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.swatch.selected">
+      <Setter Property="BorderBrush" Value="{StaticResource TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="340,*">
+    <!-- ===== Types ===== -->
+    <Border BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,1,0" Background="{StaticResource BgSidebar}">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="18,16,14,6">
+          <TextBlock Classes="title" FontSize="22" Text="{l:Tr Types.TabRelationships}" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="primary" Padding="12,4" MinHeight="30" Command="{Binding NewCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="plus" Size="13" Foreground="{StaticResource AccentForeground}" />
+              <TextBlock Text="{l:Tr RelTypes.New}" Foreground="{StaticResource AccentForeground}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <TextBlock Grid.Row="1" Classes="small muted" Margin="18,0,18,10" TextWrapping="Wrap" Text="{l:Tr RelTypes.Intro}" />
+        <ListBox Grid.Row="2" Classes="records" ItemsSource="{Binding Types}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RelationshipTypeRow">
+              <Grid ColumnDefinitions="Auto,*" Margin="14,8">
+                <Border Width="32" Height="32" Background="{StaticResource BgRaised}" BorderBrush="{Binding Brush}" BorderThickness="0,0,0,2" Margin="0,0,12,0">
+                  <c:Icon Kind="{Binding Icon}" Size="14" Foreground="{Binding Brush}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Reading}" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="meta" Text="{Binding Summary}" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    <!-- ===== Editor ===== -->
+    <ScrollViewer Grid.Column="1" IsVisible="{Binding HasEditor}">
+      <StackPanel Margin="28,18,28,28" Spacing="18" MaxWidth="760" HorizontalAlignment="Left">
+        <!-- Preview: a line in the type's color with its name -->
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Border Width="58" Height="3" Background="{Binding PreviewBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding PreviewName}" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="Bold" />
+          </StackPanel>
+          <TextBlock Classes="small muted" Text="{Binding Example}" FontFamily="{StaticResource MonoFont}" />
+          <TextBlock Classes="small muted" Text="{l:Tr RelTypes.BuiltInNote}" IsVisible="{Binding IsBuiltIn}" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding CanRename}" Spacing="14">
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr RelTypes.Name}" />
+            <TextBox Text="{Binding Name}" PlaceholderText="{l:Tr RelTypes.NamePlaceholder}" Width="360" HorizontalAlignment="Left" />
+          </StackPanel>
+          <CheckBox IsChecked="{Binding IsDirected}" Content="{l:Tr RelTypes.Directed}" />
+          <StackPanel IsVisible="{Binding IsDirected}">
+            <TextBlock Classes="label" Text="{l:Tr RelTypes.Inverse}" />
+            <TextBox Text="{Binding InverseName}" PlaceholderText="{l:Tr RelTypes.InversePlaceholder}" Width="360" HorizontalAlignment="Left" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:Tr Types.Color}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ItemsControl ItemsSource="{Binding ColorChoices}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ColorChoice">
+                  <Button Classes="swatch" Classes.selected="{Binding IsSelected}" Background="{Binding Brush}" ToolTip.Tip="{Binding Hex}"
+                          Command="{Binding $parent[v:RelationshipTypesView].((vm:RelationshipTypesViewModel)DataContext).PickColorCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox Text="{Binding Color}" Width="104" FontFamily="{StaticResource MonoFont}" VerticalAlignment="Top" MinHeight="32" Padding="8,0" VerticalContentAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Button Classes="primary" Command="{Binding SaveCommand}" Padding="18,6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Kind="save" Size="13" Foreground="{StaticResource AccentForeground}" />
+              <TextBlock Text="{l:Tr Common.Save}" Foreground="{StaticResource AccentForeground}" />
+            </StackPanel>
+          </Button>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanDelete}">
+            <StackPanel IsVisible="{Binding NeedsMoveTarget}" Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="small muted" Text="{Binding MoveHint}" VerticalAlignment="Center" />
+              <ComboBox ItemsSource="{Binding MoveTargets}" SelectedItem="{Binding MoveTarget}" MinWidth="170" MinHeight="32">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RelationshipTypeRow">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Border Width="14" Height="2" Background="{Binding Brush}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Label}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Button Classes="danger" Command="{Binding DeleteCommand}" BorderBrush="{StaticResource Danger}" Foreground="{StaticResource Danger}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Kind="trash-2" Size="13" Foreground="{StaticResource Danger}" />
+                <TextBlock Text="{l:Tr RelTypes.Delete}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

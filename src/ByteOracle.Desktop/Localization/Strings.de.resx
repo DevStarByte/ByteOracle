@@ -570,4 +570,84 @@
   <data name="Editor.ImageAttached" xml:space="preserve"><value>An diesen Eintrag angehängte Bilder</value></data>
   <data name="Editor.ImageNone" xml:space="preserve"><value>Noch keine Bilder angehängt.</value></data>
   <data name="Editor.ImageFromFile" xml:space="preserve"><value>Bilddatei anhängen…</value></data>
+  <data name="RelType.associated" xml:space="preserve"><value>verbunden mit</value></data>
+  <data name="RelType.associated.Inverse" xml:space="preserve"><value>verbunden mit</value></data>
+  <data name="RelType.member_of" xml:space="preserve"><value>Mitglied von</value></data>
+  <data name="RelType.member_of.Inverse" xml:space="preserve"><value>hat Mitglied</value></data>
+  <data name="RelType.works_for" xml:space="preserve"><value>arbeitet für</value></data>
+  <data name="RelType.works_for.Inverse" xml:space="preserve"><value>beschäftigt</value></data>
+  <data name="RelType.owns" xml:space="preserve"><value>besitzt</value></data>
+  <data name="RelType.owns.Inverse" xml:space="preserve"><value>gehört</value></data>
+  <data name="RelType.located_at" xml:space="preserve"><value>befindet sich in</value></data>
+  <data name="RelType.located_at.Inverse" xml:space="preserve"><value>Standort von</value></data>
+  <data name="RelType.lives_in" xml:space="preserve"><value>wohnt in</value></data>
+  <data name="RelType.lives_in.Inverse" xml:space="preserve"><value>Wohnort von</value></data>
+  <data name="RelType.related_to" xml:space="preserve"><value>verwandt mit</value></data>
+  <data name="RelType.related_to.Inverse" xml:space="preserve"><value>verwandt mit</value></data>
+  <data name="RelType.mentioned_in" xml:space="preserve"><value>erwähnt in</value></data>
+  <data name="RelType.mentioned_in.Inverse" xml:space="preserve"><value>erwähnt</value></data>
+  <data name="RelType.subject_of" xml:space="preserve"><value>Gegenstand von</value></data>
+  <data name="RelType.subject_of.Inverse" xml:space="preserve"><value>betrifft</value></data>
+  <data name="RelType.attached_to" xml:space="preserve"><value>angehängt an</value></data>
+  <data name="RelType.attached_to.Inverse" xml:space="preserve"><value>hat Anhang</value></data>
+  <data name="RelType.married_to" xml:space="preserve"><value>verheiratet mit</value></data>
+  <data name="RelType.married_to.Inverse" xml:space="preserve"><value>verheiratet mit</value></data>
+  <data name="RelType.partner_of" xml:space="preserve"><value>Partner von</value></data>
+  <data name="RelType.partner_of.Inverse" xml:space="preserve"><value>Partner von</value></data>
+  <data name="RelType.ex_partner_of" xml:space="preserve"><value>ehemaliger Partner von</value></data>
+  <data name="RelType.ex_partner_of.Inverse" xml:space="preserve"><value>ehemaliger Partner von</value></data>
+  <data name="RelType.child_of" xml:space="preserve"><value>Kind von</value></data>
+  <data name="RelType.child_of.Inverse" xml:space="preserve"><value>Elternteil von</value></data>
+  <data name="RelType.sibling_of" xml:space="preserve"><value>Geschwister von</value></data>
+  <data name="RelType.sibling_of.Inverse" xml:space="preserve"><value>Geschwister von</value></data>
+  <data name="RelType.friend_of" xml:space="preserve"><value>befreundet mit</value></data>
+  <data name="RelType.friend_of.Inverse" xml:space="preserve"><value>befreundet mit</value></data>
+  <data name="RelType.knows" xml:space="preserve"><value>kennt</value></data>
+  <data name="RelType.knows.Inverse" xml:space="preserve"><value>kennt</value></data>
+  <data name="RelType.rival_of" xml:space="preserve"><value>Rivale von</value></data>
+  <data name="RelType.rival_of.Inverse" xml:space="preserve"><value>Rivale von</value></data>
+  <data name="RelType.colleague_of" xml:space="preserve"><value>Kollege von</value></data>
+  <data name="RelType.colleague_of.Inverse" xml:space="preserve"><value>Kollege von</value></data>
+  <data name="RelType.reports_to" xml:space="preserve"><value>berichtet an</value></data>
+  <data name="RelType.reports_to.Inverse" xml:space="preserve"><value>leitet</value></data>
+  <data name="RelType.mentor_of" xml:space="preserve"><value>Mentor von</value></data>
+  <data name="RelType.mentor_of.Inverse" xml:space="preserve"><value>betreut von</value></data>
+  <data name="FieldSection.family" xml:space="preserve"><value>Familie</value></data>
+  <data name="Field.spouse" xml:space="preserve"><value>Ehepartner</value></data>
+  <data name="Field.parents" xml:space="preserve"><value>Eltern</value></data>
+  <data name="Profile.MarriedTo" xml:space="preserve"><value>Verheiratet mit {0}.</value></data>
+  <data name="Network.Presets" xml:space="preserve"><value>Schnellfilter</value></data>
+  <data name="Network.Preset.All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Network.Preset.Family" xml:space="preserve"><value>Familie</value></data>
+  <data name="Network.Preset.Personal" xml:space="preserve"><value>Privat</value></data>
+  <data name="Network.Preset.Work" xml:space="preserve"><value>Beruf</value></data>
+  <data name="Types.TabEntities" xml:space="preserve"><value>Eintragstypen</value></data>
+  <data name="Types.TabRelationships" xml:space="preserve"><value>Beziehungstypen</value></data>
+  <data name="RelTypes.New" xml:space="preserve"><value>Neu</value></data>
+  <data name="RelTypes.Intro" xml:space="preserve"><value>Die Arten von Verbindungen zwischen Einträgen. Bei eingebauten Typen lässt sich nur die Farbe ändern; eigene kannst du umbenennen, umkehren oder löschen.</value></data>
+  <data name="RelTypes.NewName" xml:space="preserve"><value>Neuer Beziehungstyp</value></data>
+  <data name="RelTypes.Name" xml:space="preserve"><value>Bezeichnung (von der Quelle aus)</value></data>
+  <data name="RelTypes.NamePlaceholder" xml:space="preserve"><value>z. B. Pate von</value></data>
+  <data name="RelTypes.Inverse" xml:space="preserve"><value>Bezeichnung in Gegenrichtung</value></data>
+  <data name="RelTypes.InversePlaceholder" xml:space="preserve"><value>z. B. Patenkind von</value></data>
+  <data name="RelTypes.Directed" xml:space="preserve"><value>Gerichtet (liest sich von jeder Seite anders)</value></data>
+  <data name="RelTypes.Mutual" xml:space="preserve"><value>Gegenseitig: liest sich von beiden Seiten gleich.</value></data>
+  <data name="RelTypes.Example" xml:space="preserve"><value>A {0} B · B {1} A</value></data>
+  <data name="RelTypes.BuiltInNote" xml:space="preserve"><value>Eingebauter Typ · nur die Farbe ist änderbar</value></data>
+  <data name="RelTypes.Summary" xml:space="preserve"><value>{0} Verbindungen</value></data>
+  <data name="RelTypes.Created" xml:space="preserve"><value>Beziehungstyp angelegt</value></data>
+  <data name="RelTypes.Saved" xml:space="preserve"><value>Beziehungstyp gespeichert</value></data>
+  <data name="RelTypes.Deleted" xml:space="preserve"><value>Beziehungstyp gelöscht</value></data>
+  <data name="RelTypes.Delete" xml:space="preserve"><value>Typ löschen</value></data>
+  <data name="RelTypes.DeleteTitle" xml:space="preserve"><value>Beziehungstyp löschen?</value></data>
+  <data name="RelTypes.DeleteMessage" xml:space="preserve"><value>„{0}“ wird gelöscht.</value></data>
+  <data name="RelTypes.DeleteMoveMessage" xml:space="preserve"><value>„{0}“ wird gelöscht und seine {1} Verbindungen werden zu „{2}“.</value></data>
+  <data name="RelTypes.MoveHint" xml:space="preserve"><value>Seine {0} Verbindungen verschieben nach</value></data>
+  <data name="RelTypes.ChooseMoveTarget" xml:space="preserve"><value>Wähle den Typ, zu dem seine Verbindungen wechseln.</value></data>
+  <data name="RelTypes.Error.label" xml:space="preserve"><value>Gib dem Typ eine Bezeichnung (höchstens 100 Zeichen).</value></data>
+  <data name="RelTypes.Error.inverse" xml:space="preserve"><value>Ein gerichteter Typ braucht eine Bezeichnung für die Gegenrichtung.</value></data>
+  <data name="RelTypes.Error.color" xml:space="preserve"><value>Farben werden als #RRGGBB geschrieben.</value></data>
+  <data name="RelTypes.Error.duplicate_label" xml:space="preserve"><value>Es gibt schon einen Beziehungstyp mit dieser Bezeichnung.</value></data>
+  <data name="RelTypes.Error.in_use" xml:space="preserve"><value>Dieser Typ hat noch Verbindungen. Wähle einen Typ, zu dem sie wechseln.</value></data>
+  <data name="RelTypes.Error.move" xml:space="preserve"><value>Die Verbindungen können nicht zu diesem Typ verschoben werden.</value></data>
 </root>

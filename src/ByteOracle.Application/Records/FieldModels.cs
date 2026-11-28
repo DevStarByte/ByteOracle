@@ -101,11 +101,14 @@ public static class FieldCatalog
     public const string Coordinates = "coordinates";
     public const string StartDate = "start_date";
     public const string EndDate = "end_date";
+    public const string Spouse = "spouse";
+    public const string Parents = "parents";
 
     /// <summary>Relationship type created by residence links ("lives in" / "residence of").</summary>
     public const string LivesIn = "lives_in";
 
     private static readonly string[] Places = ["location"];
+    private static readonly string[] People = ["person"];
     private static readonly string[] Employers = ["company", "organization", "group"];
 
     private static readonly IReadOnlyList<FieldSection> Person =
@@ -131,6 +134,11 @@ public static class FieldCatalog
             new(Phone, FieldKind.Phone, Multiple: true, HasLabel: true),
             new(Email, FieldKind.Email, Multiple: true, HasLabel: true),
             new(Handle, FieldKind.Handle, Multiple: true, HasLabel: true),
+        ]),
+        new("family", 0,
+        [
+            new(Spouse, FieldKind.Link, LinkTypes: People, Relationship: "married_to"),
+            new(Parents, FieldKind.Link, Multiple: true, LinkTypes: People, Relationship: "child_of"),
         ]),
         new("work", 0,
         [

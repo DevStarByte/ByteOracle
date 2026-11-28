@@ -101,6 +101,34 @@ public sealed class EntityFieldTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Spouse_and_parents_fields_create_family_connections()
+    {
+        var anna = await Create("Anna Hale", "person");
+        var otto = await Create("Otto Hale", "person");
+        var greta = await Create("Greta Hale", "person");
+        var types = (await _links.ListTypesAsync()).ToDictionary(t => t.Key);
+
+        // Anna's profile already says she is married to Viktor; his spouse field must not add a second link.
+        var viktor = await Create("Viktor Hale", "person");
+        await _links.CreateAsync(new Application.Relationships.RelationshipInput(anna.Id, viktor.Id, types["married_to"].Id, "", 100, null, null));
+        viktor = await Update(viktor, new()
+        {
+            [FieldCatalog.Spouse] = [new("Anna", LinkedId: anna.Id)],
+            [FieldCatalog.Parents] = [new("Otto", LinkedId: otto.Id), new("Greta", LinkedId: greta.Id)],
+        });
+
+        var links = await _links.ListForAsync(viktor.Id);
+        Assert.Single(links, l => l.Type.Key == "married_to" && l.Other.Id == anna.Id);
+        Assert.Equal(2, links.Count(l => l.Type.Key == "child_of" && l.Outgoing));
+        Assert.Contains(await _links.ListForAsync(otto.Id), l => l.Type.Key == "child_of" && !l.Outgoing && l.Other.Id == viktor.Id); // Otto: parent of Viktor
+
+        viktor = await Update(viktor, new() { [FieldCatalog.Spouse] = [], [FieldCatalog.Parents] = [new("Greta", LinkedId: greta.Id)] });
+        links = await _links.ListForAsync(viktor.Id);
+        Assert.Single(links, l => l.Type.Key == "married_to"); // made by hand, kept
+        Assert.Single(links, l => l.Type.Key == "child_of");
+    }
+
+    [Fact]
     public async Task Links_to_the_wrong_kind_of_record_stay_plain_text()
     {
         var other = await Create("Mara Lindqvist", "person");

@@ -160,13 +160,16 @@ internal static class EntityFields
             return;
         }
 
-        var types = await context.RelationshipTypes.Where(t => relationshipKeys.Values.Contains(t.Key)).ToDictionaryAsync(t => t.Key, t => t.Id, cancellationToken);
+        var types = await context.RelationshipTypes.Where(t => relationshipKeys.Values.Contains(t.Key)).ToDictionaryAsync(t => t.Key, t => new { t.Id, t.IsDirected }, cancellationToken);
         foreach (var (fieldKey, relationshipKey) in relationshipKeys)
         {
-            if (!types.TryGetValue(relationshipKey, out var typeId))
+            if (!types.TryGetValue(relationshipKey, out var type))
             {
                 continue;
             }
+
+            var typeId = type.Id;
+            var undirected = !type.IsDirected;
 
             var before = previous.GetValueOrDefault(fieldKey) ?? [];
             var after = next.GetValueOrDefault(fieldKey) ?? [];
@@ -180,7 +183,9 @@ internal static class EntityFields
                     continue;
                 }
 
-                var exists = await context.Relationships.AnyAsync(r => r.TypeId == typeId && r.SourceId == entity.Id && r.TargetId == value.Id, cancellationToken);
+                // For undirected types (spouse) a link made from the other profile counts too.
+                var exists = await context.Relationships.AnyAsync(r => r.TypeId == typeId &&
+                    ((r.SourceId == entity.Id && r.TargetId == value.Id) || (undirected && r.SourceId == value.Id && r.TargetId == entity.Id)), cancellationToken);
                 if (exists)
                 {
                     value.Rel = null; // already linked by hand: not ours to remove later

@@ -15,7 +15,7 @@ public static class ProfileSummary
         return aliases.Count == 0 ? null : Loc.Format("Profile.Aka", string.Join(", ", aliases));
     }
 
-    /// <summary>"55, born 2 March 1971 in Gdańsk. Lives in Vellmar." Parts that are unknown are left out.</summary>
+    /// <summary>"55, born 2 March 1971 in Gdańsk. Lives in Vellmar. Married to Anna Hale." Parts that are unknown are left out.</summary>
     public static string? Life(ProfileFieldsViewModel fields, DateOnly today)
     {
         var sentences = new List<string>();
@@ -45,6 +45,11 @@ public static class ProfileSummary
         if (fields.First(FieldCatalog.Residence) is { } home)
         {
             sentences.Add(Loc.Format(home.IsLinked ? "Profile.LivesIn" : "Profile.LivesAt", home.Text.Trim()));
+        }
+
+        if (fields.First(FieldCatalog.Spouse)?.Text.Trim() is { Length: > 0 } spouse)
+        {
+            sentences.Add(Loc.Format("Profile.MarriedTo", spouse));
         }
 
         return sentences.Count == 0 ? null : string.Join(' ', sentences);

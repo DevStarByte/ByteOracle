@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Media;
 using ByteOracle.Application.Records;
+using ByteOracle.Application.Relationships;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Desktop.Services;
 using ByteOracle.Desktop.ViewModels.Records;
@@ -68,7 +69,10 @@ public sealed partial class ColorChoice(string hex) : ObservableObject
     private bool _isSelected;
 }
 
-/// <summary>"Types &amp; fields": create entity types and add custom fields to any type.</summary>
+/// <summary>A tab of the Types &amp; fields page.</summary>
+public sealed record TypesTab(bool Relationships, string Label);
+
+/// <summary>"Types &amp; fields": create entity types and add custom fields to any type; relationship types on a second tab.</summary>
 public sealed partial class EntityTypesViewModel : PageViewModel
 {
     private static readonly string[] Icons =
@@ -109,8 +113,14 @@ public sealed partial class EntityTypesViewModel : PageViewModel
     [ObservableProperty]
     private TypeDefinitionRow? _moveTarget;
 
-    public EntityTypesViewModel(IEntityService entities, DialogService dialogs, INotifier notifier)
+    [ObservableProperty]
+    private TypesTab? _tab;
+
+    public EntityTypesViewModel(IEntityService entities, IRelationshipService relationships, DialogService dialogs, INotifier notifier)
     {
+        Relationships = new RelationshipTypesViewModel(relationships, dialogs, notifier);
+        Tabs = [new TypesTab(false, Loc.Get("Types.TabEntities")), new TypesTab(true, Loc.Get("Types.TabRelationships"))];
+        _tab = Tabs[0];
         _entities = entities;
         _dialogs = dialogs;
         _notifier = notifier;
@@ -119,6 +129,12 @@ public sealed partial class EntityTypesViewModel : PageViewModel
     }
 
     public ObservableCollection<TypeDefinitionRow> Types { get; } = [];
+
+    public RelationshipTypesViewModel Relationships { get; }
+
+    public IReadOnlyList<TypesTab> Tabs { get; }
+
+    public bool ShowRelationships => Tab?.Relationships == true;
 
     public ObservableCollection<CustomFieldRow> Fields { get; } = [];
 
@@ -150,7 +166,22 @@ public sealed partial class EntityTypesViewModel : PageViewModel
 
     public bool HasNoFields => Fields.Count == 0;
 
-    public override async Task ActivateAsync() => await ReloadAsync(Selected?.Info.Id);
+    public override async Task ActivateAsync()
+    {
+        await ReloadAsync(Selected?.Info.Id);
+        await Relationships.ActivateAsync();
+    }
+
+    partial void OnTabChanged(TypesTab? oldValue, TypesTab? newValue)
+    {
+        if (newValue is null)
+        {
+            Tab = oldValue; // ListBox rebinding, not a choice
+            return;
+        }
+
+        OnPropertyChanged(nameof(ShowRelationships));
+    }
 
     partial void OnSelectedChanged(TypeDefinitionRow? value)
     {

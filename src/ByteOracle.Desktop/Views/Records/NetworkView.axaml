@@ -74,6 +74,16 @@
 
           <StackPanel Spacing="4">
             <TextBlock Classes="section" Text="{l:Tr Network.Links}" />
+            <ItemsControl ItemsSource="{Binding Presets}" Margin="0,0,0,4" ToolTip.Tip="{l:Tr Network.Presets}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FilterPreset">
+                  <Button Classes="ghost" Padding="10,2" MinHeight="0" Margin="0,0,6,6" FontSize="12"
+                          Content="{Binding Label}"
+                          Command="{Binding $parent[r:NetworkView].((vm:NetworkViewModel)DataContext).ApplyPresetCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <ItemsControl ItemsSource="{Binding TypeFilters}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:TypeToggle">

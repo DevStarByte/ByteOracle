@@ -42,7 +42,18 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid ColumnDefinitions="340,*">
+  <Grid RowDefinitions="Auto,*">
+  <Border BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Background="{StaticResource BgSidebar}" Padding="18,10,18,6">
+    <ListBox Classes="segmented" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:TypesTab"><TextBlock Text="{Binding Label}" /></DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Border>
+
+  <v:RelationshipTypesView Grid.Row="1" DataContext="{Binding Relationships}" IsVisible="{Binding $parent[v:EntityTypesView].((vm:EntityTypesViewModel)DataContext).ShowRelationships}" />
+
+  <Grid Grid.Row="1" ColumnDefinitions="340,*" IsVisible="{Binding !ShowRelationships}">
     <!-- ===== Types ===== -->
     <Border BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,1,0" Background="{StaticResource BgSidebar}">
       <Grid RowDefinitions="Auto,Auto,*">
@@ -214,5 +225,6 @@
         </Grid>
       </StackPanel>
     </ScrollViewer>
+  </Grid>
   </Grid>
 </UserControl>

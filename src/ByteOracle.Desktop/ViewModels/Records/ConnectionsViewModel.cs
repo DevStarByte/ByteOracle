@@ -18,7 +18,7 @@ public sealed record ConnectionRow(RelationshipView View)
 {
     private static readonly IBrush Signal = new SolidColorBrush(Color.Parse("#00E5FF"));
 
-    public string Verb => View.Outgoing ? View.Type.Label : View.Type.InverseLabel;
+    public string Verb => RecordLabels.Relationship(View.Type, inverse: !View.Outgoing);
 
     public string Icon => View.Other.Kind switch
     {
@@ -51,7 +51,7 @@ public sealed record ConnectionGroup(string Verb, IReadOnlyList<ConnectionRow> R
 /// <summary>A phrasing of a relationship type from the open record's point of view.</summary>
 public sealed record LinkPhrase(RelationshipTypeInfo Type, bool Outgoing)
 {
-    public string Label => Outgoing || !Type.IsDirected ? Type.Label : Type.InverseLabel;
+    public string Label => RecordLabels.Relationship(Type, inverse: !Outgoing);
 
     public IBrush Brush => new SolidColorBrush(Color.Parse(Type.Color));
 }

@@ -101,6 +101,11 @@ window size and the **paths and names** of recently opened vaults. Nothing else.
 - **Custom fields** live in `EntityType.FieldSchemaJson` (`[{key, label, kind, multiple}]`); keys are generated once
   and kept across renames, so stored values stay attached. Built-in types keep their catalog fields and can gain custom
   ones. `EntityTypeInfo.Sections` merges both for the UI and validation.
+- **Relationship types** are rows in `relationship_types`. Built-ins are added to every vault on unlock (new ones
+  reach old vaults that way, no migration) and are translated in the UI through `RelType.<key>` /
+  `RelType.<key>.Inverse`; custom types (`custom_<id>` keys) show the text the user typed. Undirected types store one
+  row per link, and a link B → A counts as a duplicate of A → B. Deleting a custom type moves its links to another type
+  in one transaction and drops links that would become duplicates.
 - **Filters** run sensitivity, tag and photo conditions in SQL and field conditions in memory over `FieldsJson`
   (dates compare by calendar, numbers by value). Saved views are stored with `IVaultSettings` inside the vault.
 - **Timeline**: `timeline_events` and `timeline_event_records` (migration `Timeline`); profile dates are derived at

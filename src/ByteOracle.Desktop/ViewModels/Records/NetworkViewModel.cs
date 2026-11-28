@@ -18,7 +18,7 @@ public sealed partial class TypeToggle(RelationshipTypeInfo type) : ObservableOb
 {
     public RelationshipTypeInfo Type { get; } = type;
 
-    public string Label => Type.Label;
+    public string Label => RecordLabels.Relationship(Type);
 
     public IBrush Brush { get; } = new SolidColorBrush(Color.Parse(type.Color));
 
@@ -29,6 +29,9 @@ public sealed partial class TypeToggle(RelationshipTypeInfo type) : ObservableOb
 public sealed record DepthChoice(int Depth, string Label);
 
 public sealed record ModeChoice(bool WholeVault, string Label);
+
+/// <summary>A quick filter that turns on one group of relationship types (null keys: all of them).</summary>
+public sealed record FilterPreset(string Name, string Label, IReadOnlySet<string>? Keys);
 
 /// <summary>Network page: neighbourhood or whole-vault graph, filters, path finding, selection details.</summary>
 public sealed partial class NetworkViewModel : PageViewModel
@@ -45,6 +48,7 @@ public sealed partial class NetworkViewModel : PageViewModel
     private readonly Dictionary<Guid, Avalonia.Media.Imaging.Bitmap?> _portraits = [];
     private readonly MediaCache _media;
     private bool _quiet;
+    private bool _applyingPreset;
 
     [ObservableProperty]
     private ModeChoice? _mode;
@@ -105,6 +109,14 @@ public sealed partial class NetworkViewModel : PageViewModel
 
     public ObservableCollection<TypeToggle> TypeFilters { get; } = [];
 
+    public IReadOnlyList<FilterPreset> Presets { get; } =
+    [
+        new("all", Loc.Get("Network.Preset.All"), null),
+        new("family", Loc.Get("Network.Preset.Family"), RelationshipKeys.Family),
+        new("personal", Loc.Get("Network.Preset.Personal"), RelationshipKeys.Personal),
+        new("work", Loc.Get("Network.Preset.Work"), RelationshipKeys.Work),
+    ];
+
     public ObservableCollection<LinkCandidate> CenterCandidates { get; } = [];
 
     public ObservableCollection<LinkCandidate> PathCandidates { get; } = [];
@@ -133,23 +145,59 @@ public sealed partial class NetworkViewModel : PageViewModel
     public override async Task ActivateAsync()
     {
         BuildChoices();
-        if (TypeFilters.Count == 0)
+        await RefreshTypeFiltersAsync();
+        await LoadAsync();
+    }
+
+    /// <summary>Turns on exactly the types of a preset (all types for "All") and reloads once.</summary>
+    [RelayCommand]
+    private async Task ApplyPresetAsync(FilterPreset preset)
+    {
+        _applyingPreset = true;
+        try
         {
-            foreach (var type in await _relationships.ListTypesAsync())
+            foreach (var toggle in TypeFilters)
             {
-                var toggle = new TypeToggle(type);
-                toggle.PropertyChanged += (_, e) =>
-                {
-                    if (e.PropertyName == nameof(TypeToggle.IsOn))
-                    {
-                        _ = LoadAsync();
-                    }
-                };
-                TypeFilters.Add(toggle);
+                toggle.IsOn = preset.Keys is null || preset.Keys.Contains(toggle.Type.Key);
             }
+        }
+        finally
+        {
+            _applyingPreset = false;
         }
 
         await LoadAsync();
+    }
+
+    /// <summary>
+    /// Builds the type toggles, or brings them up to date after types were added, renamed or deleted on
+    /// the Types page. Existing toggles keep their on/off state; new types start on.
+    /// </summary>
+    private async Task RefreshTypeFiltersAsync()
+    {
+        var types = (await _relationships.ListTypesAsync())
+            .OrderBy(t => RecordLabels.Relationship(t), StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        // Link counts change all the time; only a changed set of types needs new toggles.
+        if (types.Select(t => t with { LinkCount = 0 }).SequenceEqual(TypeFilters.Select(f => f.Type with { LinkCount = 0 })))
+        {
+            return;
+        }
+
+        var wasOn = TypeFilters.ToDictionary(f => f.Type.Id, f => f.IsOn);
+        TypeFilters.Clear();
+        foreach (var type in types)
+        {
+            var toggle = new TypeToggle(type) { IsOn = wasOn.GetValueOrDefault(type.Id, true) };
+            toggle.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(TypeToggle.IsOn) && !_applyingPreset)
+                {
+                    _ = LoadAsync();
+                }
+            };
+            TypeFilters.Add(toggle);
+        }
     }
 
     /// <summary>Centres the graph on a record (from "show in network").</summary>
@@ -375,7 +423,7 @@ public sealed partial class NetworkViewModel : PageViewModel
     };
 
     private static GraphEdgeModel ToEdge(GraphEdge e) =>
-        new(e.Id, e.SourceId, e.TargetId, e.Type.Label, Color.Parse(e.Type.Color), e.Confidence, e.Type.IsDirected, e.Type.IsAutomatic);
+        new(e.Id, e.SourceId, e.TargetId, RecordLabels.Relationship(e.Type), Color.Parse(e.Type.Color), e.Confidence, e.Type.IsDirected, e.Type.IsAutomatic);
 
     private async Task SearchAsync(string query, ObservableCollection<LinkCandidate> target)
     {

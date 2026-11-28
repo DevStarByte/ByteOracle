@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using ByteOracle.Application.Relationships;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Domain.Common;
 using ByteOracle.Domain.Objects;
@@ -55,6 +56,25 @@ public static class RecordLabels
     {
         var label = Loc.Instance[$"EntityType.{key}"];
         return label.StartsWith('[') ? fallback : label;
+    }
+
+    /// <summary>
+    /// How a relationship reads from its source (<paramref name="inverse"/> false) or target. Built-in
+    /// types are translated; custom types show what the user typed.
+    /// </summary>
+    public static string Relationship(RelationshipTypeInfo type, bool inverse = false)
+    {
+        var useInverse = inverse && type.IsDirected;
+        if (type.IsBuiltIn)
+        {
+            var label = Loc.Instance[useInverse ? $"RelType.{type.Key}.Inverse" : $"RelType.{type.Key}"];
+            if (!label.StartsWith('['))
+            {
+                return label;
+            }
+        }
+
+        return useInverse ? type.InverseLabel : type.Label;
     }
 
     /// <summary>"just now", "5 min ago", "yesterday", or a date.</summary>

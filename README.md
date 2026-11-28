@@ -50,11 +50,11 @@ offline, keeps no telemetry, and makes no network connections.
   own icon and color, and **custom fields** on any type: text, long text, number, date, phone, email, web address,
   or a link to another record.
 - **Profile fields** for each type. People have date of birth (partial dates like `1971` or `1971-03` allowed, age
-  calculated), place of birth, nationality, aliases, residence, last seen, phone numbers, email, online handles,
-  occupation, employer, ID numbers and a description. Companies and organisations have registration, founding date,
+  calculated), place of birth, nationality, aliases, spouse, parents, residence, last seen, phone numbers, email,
+  online handles, occupation, employer, ID numbers and a description. Companies and organisations have registration, founding date,
   headquarters and website; locations have an address.
-- Fields can point to other records: choosing an employer or a place of residence links the record and creates the
-  connection ("works for", "lives in") automatically. All field values are searchable.
+- Fields can point to other records: choosing an employer, a spouse, a parent or a place of residence links the record
+  and creates the connection ("works for", "married to", "child of", "lives in") automatically. All field values are searchable.
 - The person header sums the profile up in a sentence ("55, born 2 March 1971 in Gdańsk. Lives in Vellmar.") and shows
   a passport-style identity line generated from the profile.
 - A native rich-text editor: headings, lists, checklists, quotes, dividers, inline code, highlights, links,
@@ -64,9 +64,14 @@ offline, keeps no telemetry, and makes no network connections.
 - Autosave that only writes real changes and always finishes before the vault locks or the app closes.
 
 **Connections and network**
-- Typed links (“works for”, “owns”, “member of”, …) with confidence, validity dates and notes,
-  read naturally from either side (“Hale *employs* Lindqvist”).
-- An interactive network graph: neighbourhood or whole vault, type filters, expand by double-click,
+- Typed links with confidence, validity dates and notes, read naturally from either side (“Hale *employs*
+  Lindqvist”, “Erik *parent of* Viktor”). Built in: personal and family ties (married to, partner, former partner,
+  parent/child, sibling, friend, knows, rival), work (works for, colleague, reports to/manages, mentor, member of,
+  owns) and places (lives in, located at). Labels are translated into German.
+- **Your own relationship types** on the Types & fields page: a name, a name for the other direction (or mutual),
+  and a color. Deleting one moves its links to another type.
+- An interactive network graph: neighbourhood or whole vault, type filters with quick presets (Family, Personal,
+  Work), expand by double-click,
   drag, zoom, and **shortest path** between any two records.
 
 **Documents**
@@ -147,7 +152,7 @@ somewhere safe and offline. It is shown only once.
 
 ### Try it with demo data
 
-A fictional investigation is one command away: 15 entities with filled-in profiles (including a custom “Vehicle”
+A fictional investigation is one command away: 17 entities with filled-in profiles (including a custom “Vehicle”
 type), 6 dossiers, documents (PDF, Word, text), placeholder portraits, camera stills, a CCTV clip, timeline events,
 places on the map, a saved view, and the connections between them:
 

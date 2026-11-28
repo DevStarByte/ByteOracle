@@ -570,4 +570,84 @@
   <data name="Editor.ImageAttached" xml:space="preserve"><value>Images attached to this record</value></data>
   <data name="Editor.ImageNone" xml:space="preserve"><value>No images attached yet.</value></data>
   <data name="Editor.ImageFromFile" xml:space="preserve"><value>Attach an image file…</value></data>
+  <data name="RelType.associated" xml:space="preserve"><value>associated with</value></data>
+  <data name="RelType.associated.Inverse" xml:space="preserve"><value>associated with</value></data>
+  <data name="RelType.member_of" xml:space="preserve"><value>member of</value></data>
+  <data name="RelType.member_of.Inverse" xml:space="preserve"><value>has member</value></data>
+  <data name="RelType.works_for" xml:space="preserve"><value>works for</value></data>
+  <data name="RelType.works_for.Inverse" xml:space="preserve"><value>employs</value></data>
+  <data name="RelType.owns" xml:space="preserve"><value>owns</value></data>
+  <data name="RelType.owns.Inverse" xml:space="preserve"><value>owned by</value></data>
+  <data name="RelType.located_at" xml:space="preserve"><value>located at</value></data>
+  <data name="RelType.located_at.Inverse" xml:space="preserve"><value>location of</value></data>
+  <data name="RelType.lives_in" xml:space="preserve"><value>lives in</value></data>
+  <data name="RelType.lives_in.Inverse" xml:space="preserve"><value>residence of</value></data>
+  <data name="RelType.related_to" xml:space="preserve"><value>related to</value></data>
+  <data name="RelType.related_to.Inverse" xml:space="preserve"><value>related to</value></data>
+  <data name="RelType.mentioned_in" xml:space="preserve"><value>mentioned in</value></data>
+  <data name="RelType.mentioned_in.Inverse" xml:space="preserve"><value>mentions</value></data>
+  <data name="RelType.subject_of" xml:space="preserve"><value>subject of</value></data>
+  <data name="RelType.subject_of.Inverse" xml:space="preserve"><value>concerns</value></data>
+  <data name="RelType.attached_to" xml:space="preserve"><value>attached to</value></data>
+  <data name="RelType.attached_to.Inverse" xml:space="preserve"><value>has attachment</value></data>
+  <data name="RelType.married_to" xml:space="preserve"><value>married to</value></data>
+  <data name="RelType.married_to.Inverse" xml:space="preserve"><value>married to</value></data>
+  <data name="RelType.partner_of" xml:space="preserve"><value>partner of</value></data>
+  <data name="RelType.partner_of.Inverse" xml:space="preserve"><value>partner of</value></data>
+  <data name="RelType.ex_partner_of" xml:space="preserve"><value>former partner of</value></data>
+  <data name="RelType.ex_partner_of.Inverse" xml:space="preserve"><value>former partner of</value></data>
+  <data name="RelType.child_of" xml:space="preserve"><value>child of</value></data>
+  <data name="RelType.child_of.Inverse" xml:space="preserve"><value>parent of</value></data>
+  <data name="RelType.sibling_of" xml:space="preserve"><value>sibling of</value></data>
+  <data name="RelType.sibling_of.Inverse" xml:space="preserve"><value>sibling of</value></data>
+  <data name="RelType.friend_of" xml:space="preserve"><value>friend of</value></data>
+  <data name="RelType.friend_of.Inverse" xml:space="preserve"><value>friend of</value></data>
+  <data name="RelType.knows" xml:space="preserve"><value>knows</value></data>
+  <data name="RelType.knows.Inverse" xml:space="preserve"><value>knows</value></data>
+  <data name="RelType.rival_of" xml:space="preserve"><value>rival of</value></data>
+  <data name="RelType.rival_of.Inverse" xml:space="preserve"><value>rival of</value></data>
+  <data name="RelType.colleague_of" xml:space="preserve"><value>colleague of</value></data>
+  <data name="RelType.colleague_of.Inverse" xml:space="preserve"><value>colleague of</value></data>
+  <data name="RelType.reports_to" xml:space="preserve"><value>reports to</value></data>
+  <data name="RelType.reports_to.Inverse" xml:space="preserve"><value>manages</value></data>
+  <data name="RelType.mentor_of" xml:space="preserve"><value>mentor of</value></data>
+  <data name="RelType.mentor_of.Inverse" xml:space="preserve"><value>mentored by</value></data>
+  <data name="FieldSection.family" xml:space="preserve"><value>Family</value></data>
+  <data name="Field.spouse" xml:space="preserve"><value>Spouse</value></data>
+  <data name="Field.parents" xml:space="preserve"><value>Parents</value></data>
+  <data name="Profile.MarriedTo" xml:space="preserve"><value>Married to {0}.</value></data>
+  <data name="Network.Presets" xml:space="preserve"><value>Quick filters</value></data>
+  <data name="Network.Preset.All" xml:space="preserve"><value>All</value></data>
+  <data name="Network.Preset.Family" xml:space="preserve"><value>Family</value></data>
+  <data name="Network.Preset.Personal" xml:space="preserve"><value>Personal</value></data>
+  <data name="Network.Preset.Work" xml:space="preserve"><value>Work</value></data>
+  <data name="Types.TabEntities" xml:space="preserve"><value>Entity types</value></data>
+  <data name="Types.TabRelationships" xml:space="preserve"><value>Relationship types</value></data>
+  <data name="RelTypes.New" xml:space="preserve"><value>New</value></data>
+  <data name="RelTypes.Intro" xml:space="preserve"><value>The kinds of connections between records. Built-in types can only change color; your own can be renamed, turned around or deleted.</value></data>
+  <data name="RelTypes.NewName" xml:space="preserve"><value>New relationship type</value></data>
+  <data name="RelTypes.Name" xml:space="preserve"><value>Name (from the source)</value></data>
+  <data name="RelTypes.NamePlaceholder" xml:space="preserve"><value>e.g. godparent of</value></data>
+  <data name="RelTypes.Inverse" xml:space="preserve"><value>Name the other way round</value></data>
+  <data name="RelTypes.InversePlaceholder" xml:space="preserve"><value>e.g. godchild of</value></data>
+  <data name="RelTypes.Directed" xml:space="preserve"><value>One-way (reads differently from each side)</value></data>
+  <data name="RelTypes.Mutual" xml:space="preserve"><value>Mutual: reads the same from both sides.</value></data>
+  <data name="RelTypes.Example" xml:space="preserve"><value>A {0} B · B {1} A</value></data>
+  <data name="RelTypes.BuiltInNote" xml:space="preserve"><value>Built-in type · only the color can change</value></data>
+  <data name="RelTypes.Summary" xml:space="preserve"><value>{0} links</value></data>
+  <data name="RelTypes.Created" xml:space="preserve"><value>Relationship type created</value></data>
+  <data name="RelTypes.Saved" xml:space="preserve"><value>Relationship type saved</value></data>
+  <data name="RelTypes.Deleted" xml:space="preserve"><value>Relationship type deleted</value></data>
+  <data name="RelTypes.Delete" xml:space="preserve"><value>Delete type</value></data>
+  <data name="RelTypes.DeleteTitle" xml:space="preserve"><value>Delete relationship type?</value></data>
+  <data name="RelTypes.DeleteMessage" xml:space="preserve"><value>“{0}” will be deleted.</value></data>
+  <data name="RelTypes.DeleteMoveMessage" xml:space="preserve"><value>“{0}” will be deleted and its {1} links become “{2}”.</value></data>
+  <data name="RelTypes.MoveHint" xml:space="preserve"><value>Move its {0} links to</value></data>
+  <data name="RelTypes.ChooseMoveTarget" xml:space="preserve"><value>Choose the type its links move to.</value></data>
+  <data name="RelTypes.Error.label" xml:space="preserve"><value>Give the type a name (at most 100 characters).</value></data>
+  <data name="RelTypes.Error.inverse" xml:space="preserve"><value>A one-way type needs a name for the other direction.</value></data>
+  <data name="RelTypes.Error.color" xml:space="preserve"><value>Colors are written as #RRGGBB.</value></data>
+  <data name="RelTypes.Error.duplicate_label" xml:space="preserve"><value>A relationship type with this name already exists.</value></data>
+  <data name="RelTypes.Error.in_use" xml:space="preserve"><value>This type still has links. Choose a type to move them to.</value></data>
+  <data name="RelTypes.Error.move" xml:space="preserve"><value>The links cannot be moved to that type.</value></data>
 </root>
