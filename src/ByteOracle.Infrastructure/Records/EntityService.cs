@@ -42,7 +42,36 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
             q = q.Where(e => EF.Functions.Like(e.Title, pattern, "\\") || EF.Functions.Like(e.RefCode, pattern, "\\") || EF.Functions.Like(e.Summary, pattern, "\\"));
         }
 
+        if (query.Sensitivities is { Count: > 0 } sensitivities)
+        {
+            q = q.Where(e => sensitivities.Contains(e.Sensitivity));
+        }
+
+        if (query.HasPhoto is { } hasPhoto)
+        {
+            q = hasPhoto ? q.Where(e => e.ProfileImageId != null) : q.Where(e => e.ProfileImageId == null);
+        }
+
+        if (query.Tags is { Count: > 0 } tags)
+        {
+            // Every listed tag must be present.
+            foreach (var name in tags.Select(Domain.Taxonomy.Tag.Normalize))
+            {
+                q = q.Where(e => e.Tags.Any(t => t.NormalizedName == name));
+            }
+        }
+
         var rows = await q.OrderByDescending(e => e.IsPinned).ThenBy(e => e.Title).ToListAsync(cancellationToken);
+        if (query.Conditions is { Count: > 0 } conditions)
+        {
+            rows = rows.Where(e =>
+            {
+                var values = EntityFields.Read(e.FieldsJson).ToDictionary(
+                    f => f.Key, f => (IReadOnlyList<FieldValue>)f.Value.Select(v => new FieldValue(v.T, v.L, v.A, v.Id)).ToList());
+                return conditions.All(c => c.Matches(values.GetValueOrDefault(c.FieldKey)));
+            }).ToList();
+        }
+
         return rows.Select(e => new EntityListItem(
             e.Id, e.RefCode, e.Title, e.Summary, ToInfo(e.EntityType!), e.Sensitivity,
             RecordSupport.TagInfos(e.Tags), e.IsPinned, e.IsArchived, e.UpdatedAtUtc, e.ProfileImageId)).ToList();

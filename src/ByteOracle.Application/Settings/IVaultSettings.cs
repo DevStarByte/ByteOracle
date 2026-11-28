@@ -15,4 +15,7 @@ public static class VaultSettingKeys
 {
     /// <summary>Minutes of inactivity before the vault locks itself. 0 disables auto-lock.</summary>
     public static readonly VaultSettingKey<int> AutoLockMinutes = new("security.autoLockMinutes", 10);
+
+    /// <summary>Named entity filters, shown as saved views on the Entities page.</summary>
+    public static readonly VaultSettingKey<List<Records.SavedEntityView>> SavedEntityViews = new("entities.savedViews", []);
 }

@@ -499,4 +499,26 @@
   <data name="FieldKind.Email" xml:space="preserve"><value>Email</value></data>
   <data name="FieldKind.Url" xml:space="preserve"><value>Web address</value></data>
   <data name="FieldKind.Link" xml:space="preserve"><value>Link to a record</value></data>
+  <data name="Filter.Button" xml:space="preserve"><value>Filters</value></data>
+  <data name="Filter.ButtonCount" xml:space="preserve"><value>Filters ({0})</value></data>
+  <data name="Filter.Tags" xml:space="preserve"><value>Tags (all must match)</value></data>
+  <data name="Filter.AddTag" xml:space="preserve"><value>Add a tag…</value></data>
+  <data name="Filter.Photo" xml:space="preserve"><value>Profile photo</value></data>
+  <data name="Filter.PhotoAny" xml:space="preserve"><value>Any</value></data>
+  <data name="Filter.PhotoWith" xml:space="preserve"><value>With photo</value></data>
+  <data name="Filter.PhotoWithout" xml:space="preserve"><value>Without photo</value></data>
+  <data name="Filter.Fields" xml:space="preserve"><value>Profile fields</value></data>
+  <data name="Filter.ChooseField" xml:space="preserve"><value>Choose a field…</value></data>
+  <data name="Filter.AddCondition" xml:space="preserve"><value>Add condition</value></data>
+  <data name="Filter.ValuePlaceholder" xml:space="preserve"><value>Value</value></data>
+  <data name="Filter.ViewNamePlaceholder" xml:space="preserve"><value>Name this view</value></data>
+  <data name="Filter.SaveView" xml:space="preserve"><value>Save view</value></data>
+  <data name="Filter.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Filter.DeleteView" xml:space="preserve"><value>Delete view</value></data>
+  <data name="Filter.Op.Contains" xml:space="preserve"><value>contains</value></data>
+  <data name="Filter.Op.Is" xml:space="preserve"><value>is</value></data>
+  <data name="Filter.Op.Before" xml:space="preserve"><value>before / less than</value></data>
+  <data name="Filter.Op.After" xml:space="preserve"><value>after / more than</value></data>
+  <data name="Filter.Op.IsEmpty" xml:space="preserve"><value>is empty</value></data>
+  <data name="Filter.Op.IsNotEmpty" xml:space="preserve"><value>is filled in</value></data>
 </root>

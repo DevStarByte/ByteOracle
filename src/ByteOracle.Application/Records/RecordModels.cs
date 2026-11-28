@@ -123,7 +123,11 @@ public sealed record EntityQuery(
     string? Text = null,
     Guid? EntityTypeId = null,
     Guid? TagId = null,
-    bool IncludeArchived = false);
+    bool IncludeArchived = false,
+    IReadOnlyList<string>? Tags = null,
+    IReadOnlyList<Sensitivity>? Sensitivities = null,
+    bool? HasPhoto = null,
+    IReadOnlyList<FieldCondition>? Conditions = null);
 
 /// <summary>A user-correctable input problem, e.g. a missing title.</summary>
 public sealed class RecordValidationException : Exception

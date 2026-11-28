@@ -83,9 +83,15 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     private TypeFilter? _activeFilter;
 
-    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments, MediaCache media, IPlatformServices platform)
+    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments, MediaCache media, IPlatformServices platform, Application.Settings.IVaultSettings vaultSettings)
     {
         _platform = platform;
+        Filter = new EntityFilterViewModel(vaultSettings);
+        Filter.Changed += (_, _) =>
+        {
+            _filterDebounce?.Stop();
+            _filterDebounce?.Start();
+        };
         _media = media;
         _entities = entities;
         _taxonomy = taxonomy;
@@ -103,6 +109,9 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     public ObservableCollection<EntityRow> Rows { get; } = [];
 
     public ObservableCollection<TypeFilter> Filters { get; } = [];
+
+    /// <summary>Advanced filters and saved views.</summary>
+    public EntityFilterViewModel Filter { get; }
 
     public bool IsEmpty => Rows.Count == 0;
 
@@ -123,6 +132,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
 
         ActiveFilter = Filters.FirstOrDefault(f => f.Type?.Id == activeType) ?? Filters[0];
         ActiveFilter.IsSelected = true;
+        await Filter.LoadAsync([.. _types.Select(t => t.Info)], (await _taxonomy.ListTagsAsync()).Select(t => t.Name));
         await ReloadAsync();
     }
 
@@ -252,6 +262,20 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
         await ReloadAsync();
     }
 
+    [RelayCommand]
+    private Task SaveViewAsync() => Filter.SaveViewAsync(Filter.Current(ActiveFilter?.Type?.Id, FilterText, ShowArchived));
+
+    [RelayCommand]
+    private async Task ApplyViewAsync(SavedEntityView view)
+    {
+        var filter = view.Filter;
+        FilterText = filter.Text ?? string.Empty;
+        ShowArchived = filter.IncludeArchived;
+        SelectFilter(Filters.FirstOrDefault(f => f.Type?.Id == filter.TypeId) ?? Filters[0]);
+        Filter.Apply(filter);
+        await ReloadAsync();
+    }
+
     private void SelectFilter(TypeFilter filter)
     {
         if (ActiveFilter is not null)
@@ -270,7 +294,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
             return;
         }
 
-        var all = await _entities.ListAsync(new EntityQuery(FilterText, IncludeArchived: ShowArchived));
+        var all = await _entities.ListAsync(Filter.Current(null, FilterText, ShowArchived).ToQuery());
         foreach (var filter in Filters)
         {
             filter.Count = filter.Type is null ? all.Count : all.Count(e => e.Type.Id == filter.Type.Id);

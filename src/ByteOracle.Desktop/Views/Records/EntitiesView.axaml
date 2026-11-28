@@ -4,6 +4,7 @@
              xmlns:r="using:ByteOracle.Desktop.Views.Records"
              xmlns:c="using:ByteOracle.Desktop.Controls"
              xmlns:l="using:ByteOracle.Desktop.Localization"
+             xmlns:app="using:ByteOracle.Application.Records"
              x:Class="ByteOracle.Desktop.Views.Records.EntitiesView"
              x:DataType="vm:EntitiesViewModel">
   <UserControl.DataTemplates>
@@ -31,6 +32,37 @@
       <Setter Property="FontSize" Value="{StaticResource FontSmall}" />
       <Setter Property="FontWeight" Value="Normal" />
       <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="ToggleButton.typeChip">
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontSize" Value="{StaticResource FontSmall}" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="ToggleButton.typeChip:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AccentMuted}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentDim}" />
+      <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.filterLabel">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+    </Style>
+    <Style Selector="Border.viewChip">
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBlue}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="#141677FF" />
+    </Style>
+    <Style Selector="Button.viewName">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,3,2,3" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
     </Style>
     <Style Selector="Button.typeChip.selected">
       <Setter Property="Background" Value="{StaticResource AccentMuted}" />
@@ -74,7 +106,135 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <CheckBox IsChecked="{Binding ShowArchived}" Content="{l:Tr Record.ShowArchived}" FontSize="12" MinHeight="24" />
+          <Grid ColumnDefinitions="Auto,*">
+            <Button Classes="typeChip" Classes.selected="{Binding Filter.HasActive}" Command="{Binding Filter.ToggleCommand}" Margin="0,2,10,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="sliders-horizontal" Size="12" Foreground="{StaticResource Accent}" />
+                <TextBlock Text="{Binding Filter.ToggleLabel}" />
+              </StackPanel>
+            </Button>
+            <CheckBox Grid.Column="1" IsChecked="{Binding ShowArchived}" Content="{l:Tr Record.ShowArchived}" FontSize="12" MinHeight="24" />
+          </Grid>
+
+          <!-- Saved views -->
+          <ItemsControl ItemsSource="{Binding Filter.Views}" IsVisible="{Binding Filter.HasViews}" Margin="0,4,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="app:SavedEntityView">
+                <Border Classes="viewChip" Margin="0,0,4,4">
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="viewName" Command="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).ApplyViewCommand}" CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Kind="bookmark" Size="11" Foreground="{StaticResource AccentBlue}" />
+                        <TextBlock Text="{Binding Name}" FontSize="12" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="icon ghost" Width="20" Height="20" ToolTip.Tip="{l:Tr Filter.DeleteView}"
+                            Command="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).Filter.DeleteViewCommand}" CommandParameter="{Binding}">
+                      <c:Icon Kind="x" Size="10" Foreground="{StaticResource TextMuted}" />
+                    </Button>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Advanced filters -->
+          <Border IsVisible="{Binding Filter.IsOpen}" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" Margin="0,4,0,0">
+            <ScrollViewer MaxHeight="400">
+              <StackPanel Margin="12,10" Spacing="10">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="filterLabel" Text="{l:Tr Record.Sensitivity}" />
+                  <ItemsControl ItemsSource="{Binding Filter.Sensitivities}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SensitivityToggle">
+                        <ToggleButton Classes="typeChip" IsChecked="{Binding IsOn}" Margin="0,0,4,4">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="7" Height="7" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Label}" />
+                          </StackPanel>
+                        </ToggleButton>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="filterLabel" Text="{l:Tr Filter.Tags}" />
+                  <ItemsControl ItemsSource="{Binding Filter.Tags}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Button Classes="typeChip selected" Command="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).Filter.RemoveTagCommand}" CommandParameter="{Binding}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{Binding}" />
+                            <c:Icon Kind="x" Size="10" Foreground="{StaticResource TextSecondary}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ComboBox ItemsSource="{Binding Filter.TagChoices}" SelectedItem="{Binding Filter.TagToAdd}" PlaceholderText="{l:Tr Filter.AddTag}"
+                            HorizontalAlignment="Stretch" MinHeight="30" FontSize="12" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="filterLabel" Text="{l:Tr Filter.Photo}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding Filter.PhotoChoices}" SelectedItem="{Binding Filter.Photo}" HorizontalAlignment="Stretch" MinHeight="30" FontSize="12" />
+                </Grid>
+
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="filterLabel" Text="{l:Tr Filter.Fields}" />
+                  <ItemsControl ItemsSource="{Binding Filter.Conditions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ConditionRow">
+                        <Border BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="0,0,0,8" Margin="0,0,0,8">
+                          <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <ComboBox ItemsSource="{Binding Fields}" SelectedItem="{Binding Field}" PlaceholderText="{l:Tr Filter.ChooseField}" HorizontalAlignment="Stretch" MinHeight="30" FontSize="12" />
+                              <Button Grid.Column="1" Classes="icon ghost" Width="26" Height="26" Margin="4,0,0,0" ToolTip.Tip="{l:Tr Profile.RemoveValue}"
+                                      Command="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).Filter.RemoveConditionCommand}" CommandParameter="{Binding}">
+                                <c:Icon Kind="x" Size="12" Foreground="{StaticResource TextMuted}" />
+                              </Button>
+                            </Grid>
+                            <Grid ColumnDefinitions="130,*">
+                              <ComboBox ItemsSource="{Binding Operators}" SelectedItem="{Binding Operator}" HorizontalAlignment="Stretch" MinHeight="30" FontSize="12" />
+                              <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="{Binding ValuePlaceholder}" IsVisible="{Binding NeedsValue}" Margin="6,0,0,0" MinHeight="30" FontSize="12" />
+                            </Grid>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Classes="ghost" HorizontalAlignment="Left" Padding="8,3" MinHeight="0" Command="{Binding Filter.AddConditionCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Kind="plus" Size="11" Foreground="{StaticResource Accent}" />
+                      <TextBlock Text="{l:Tr Filter.AddCondition}" FontSize="12" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+
+                <Border Classes="hairline" />
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBox Text="{Binding Filter.ViewName}" PlaceholderText="{l:Tr Filter.ViewNamePlaceholder}" MinHeight="30" FontSize="12" />
+                  <Button Grid.Column="1" Classes="ghost" Margin="6,0,0,0" Padding="10,3" MinHeight="30" Command="{Binding SaveViewCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Kind="bookmark" Size="12" Foreground="{StaticResource Accent}" />
+                      <TextBlock Text="{l:Tr Filter.SaveView}" FontSize="12" />
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="2" Classes="ghost" Margin="6,0,0,0" Padding="10,3" MinHeight="30" Command="{Binding Filter.ClearCommand}" Content="{l:Tr Filter.Clear}" FontSize="12" />
+                </Grid>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
         </StackPanel>
 
         <Panel Grid.Row="3">
