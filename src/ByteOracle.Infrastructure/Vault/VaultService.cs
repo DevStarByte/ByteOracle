@@ -48,6 +48,10 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
 
     public bool IsVault(string folderPath) => File.Exists(VaultLayout.Header(folderPath));
 
+    public bool IsInUse(string folderPath) =>
+        _open is { } open && string.Equals(open.Info.FolderPath, Path.GetFullPath(folderPath), StringComparison.Ordinal)
+        || VaultLockFile.IsHeld(Path.GetFullPath(folderPath));
+
     public VaultInfo Inspect(string folderPath) => VaultHeader.Read(folderPath).ToInfo(folderPath);
 
     public ByteOracleDbContext CreateContext() =>
@@ -197,6 +201,11 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
                     Lock();
                 }
 
+                if (VaultLockFile.IsHeld(folder))
+                {
+                    throw new VaultInUseException("This vault is open in another ByteOracle window. Lock it there before deleting it.");
+                }
+
                 SqliteConnection.ClearAllPools();
                 var removed = DeleteVaultFiles(folder, header.Database.File);
                 LogDeleted(_logger, header.VaultId, removed);
@@ -211,7 +220,7 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
         foreach (var path in new[]
                  {
                      database, database + "-wal", database + "-shm", database + "-journal",
-                     VaultLayout.HeaderBackup(folder), VaultLayout.Header(folder),
+                     VaultLayout.HeaderBackup(folder), VaultLayout.Header(folder), VaultLockFile.PathFor(folder),
                  })
         {
             if (File.Exists(path))
@@ -305,9 +314,20 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
     {
         Lock();
 
+        VaultLockFile inUse;
+        try
+        {
+            inUse = VaultLockFile.Acquire(folder);
+        }
+        catch
+        {
+            dek.Dispose();
+            throw;
+        }
+
         var salt = header.VaultId.ToByteArray();
         var database = new VaultDatabase(folder, header, dek.DeriveSubKey(DatabaseKeyPurpose, salt));
-        var open = new OpenVault(header.ToInfo(folder), dek, dek.DeriveSubKey(FilesKeyPurpose, salt), database);
+        var open = new OpenVault(header.ToInfo(folder), dek, dek.DeriveSubKey(FilesKeyPurpose, salt), database, inUse);
         try
         {
             using (var context = database.CreateContext())
@@ -373,7 +393,7 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not record lock activity")]
     private static partial void LogLockActivityFailed(ILogger logger, Exception exception);
 
-    private sealed class OpenVault(VaultInfo info, SecretKey dataKey, SecretKey filesKey, VaultDatabase database) : IDisposable
+    private sealed class OpenVault(VaultInfo info, SecretKey dataKey, SecretKey filesKey, VaultDatabase database, VaultLockFile inUse) : IDisposable
     {
         public VaultInfo Info { get; } = info;
 
@@ -388,6 +408,7 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
             Database.Dispose();
             FilesKey.Dispose();
             DataKey.Dispose();
+            inUse.Dispose();
         }
     }
 }

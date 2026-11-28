@@ -457,4 +457,6 @@
   <data name="Profile.OpenLinked" xml:space="preserve"><value>Open linked record</value></data>
   <data name="Profile.RemoveValue" xml:space="preserve"><value>Remove</value></data>
   <data name="Profile.IdentityStrip" xml:space="preserve"><value>Identity line generated from this profile (name, nationality, date of birth). Not a real document.</value></data>
+  <data name="Lock.Error.InUse" xml:space="preserve"><value>This vault is open in another ByteOracle window. Lock it there first.</value></data>
+  <data name="Record.StorageError" xml:space="preserve"><value>Could not save: the vault's database could not be written. Your change is kept here; lock and unlock the vault to try again.</value></data>
 </root>

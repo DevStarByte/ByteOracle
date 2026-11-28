@@ -56,6 +56,8 @@ public sealed class TempFilesTests
 
         public bool IsVault(string folderPath) => false;
 
+        public bool IsInUse(string folderPath) => false;
+
         public Task<VaultCreationResult> CreateAsync(string folderPath, string name, string password, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task UnlockAsync(string folderPath, string password, CancellationToken cancellationToken = default) => throw new NotSupportedException();

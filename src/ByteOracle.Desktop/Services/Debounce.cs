@@ -30,6 +30,11 @@ public static class Debounce
 
     public static DispatcherTimer Create(int milliseconds, Func<Task> action) => Create(TimeSpan.FromMilliseconds(milliseconds), action);
 
+    /// <summary>
+    /// Also storage errors (database replaced, removed or unreadable): a background search or refresh
+    /// then simply shows nothing new. Autosave reports these itself, so no edit is lost silently.
+    /// </summary>
     private static bool IsExpected(Exception ex) =>
-        ex is InvalidOperationException or ObjectDisposedException or OperationCanceledException or RecordNotFoundException;
+        ex is InvalidOperationException or ObjectDisposedException or OperationCanceledException or RecordNotFoundException
+            or System.Data.Common.DbException or IOException;
 }

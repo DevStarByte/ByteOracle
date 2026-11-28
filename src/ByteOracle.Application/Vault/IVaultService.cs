@@ -18,6 +18,11 @@ public interface IVaultService
 
     bool IsVault(string folderPath);
 
+
+    /// <summary>True while the vault is unlocked here or in another ByteOracle window.</summary>
+
+    bool IsInUse(string folderPath);
+
     Task<VaultCreationResult> CreateAsync(string folderPath, string name, string password, CancellationToken cancellationToken = default);
 
     Task UnlockAsync(string folderPath, string password, CancellationToken cancellationToken = default);

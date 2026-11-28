@@ -283,6 +283,11 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
             ErrorMessage = ex.Field == "title" ? Loc.Get("Record.TitleRequired") : ex.Message;
             SaveState = SaveState.Failed;
         }
+        catch (Exception ex) when (ex is System.Data.Common.DbException or IOException or Microsoft.EntityFrameworkCore.DbUpdateException)
+        {
+            ErrorMessage = Loc.Get("Record.StorageError");
+            SaveState = SaveState.Failed;
+        }
     }
 
     public void Dispose()

@@ -457,4 +457,6 @@
   <data name="Profile.OpenLinked" xml:space="preserve"><value>Verknüpften Eintrag öffnen</value></data>
   <data name="Profile.RemoveValue" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Profile.IdentityStrip" xml:space="preserve"><value>Aus diesem Profil erzeugte Identitätszeile (Name, Staatsangehörigkeit, Geburtsdatum). Kein echtes Dokument.</value></data>
+  <data name="Lock.Error.InUse" xml:space="preserve"><value>Dieser Tresor ist in einem anderen ByteOracle-Fenster geöffnet. Sperre ihn dort zuerst.</value></data>
+  <data name="Record.StorageError" xml:space="preserve"><value>Speichern nicht möglich: Die Datenbank des Tresors konnte nicht beschrieben werden. Deine Änderung bleibt hier erhalten; sperre und entsperre den Tresor, um es erneut zu versuchen.</value></data>
 </root>

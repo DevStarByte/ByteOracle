@@ -70,3 +70,22 @@ public sealed class VaultFormatException : VaultException
     {
     }
 }
+
+/// <summary>The vault is already unlocked by another ByteOracle window or program, so it cannot be opened or deleted.</summary>
+public sealed class VaultInUseException : VaultException
+{
+    public VaultInUseException()
+        : base("This vault is open in another ByteOracle window. Lock it there first.")
+    {
+    }
+
+    public VaultInUseException(string message)
+        : base(message)
+    {
+    }
+
+    public VaultInUseException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+}

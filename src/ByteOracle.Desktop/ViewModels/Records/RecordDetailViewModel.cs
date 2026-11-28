@@ -291,5 +291,13 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
             ErrorMessage = ex.Message;
             SaveState = SaveState.Failed;
         }
+        catch (Exception ex) when (ex is System.Data.Common.DbException or IOException or Microsoft.EntityFrameworkCore.DbUpdateException)
+        {
+            // The vault's database could not be written (changed on disk, removed, damaged or full).
+            // Keep the edit pending and say so, instead of taking the app down.
+            _dirty = true;
+            ErrorMessage = Loc.Get("Record.StorageError");
+            SaveState = SaveState.Failed;
+        }
     }
 }

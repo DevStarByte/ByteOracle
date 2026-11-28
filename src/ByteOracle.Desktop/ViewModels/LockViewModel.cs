@@ -404,6 +404,10 @@ public sealed partial class LockViewModel : ViewModelBase
         {
             ErrorMessage = Loc.Get("Lock.Error.Missing");
         }
+        catch (VaultInUseException)
+        {
+            ErrorMessage = Loc.Get("Lock.Error.InUse");
+        }
         catch (VaultException ex)
         {
             ErrorMessage = ex.Message;

@@ -35,6 +35,13 @@ var services = new ServiceCollection()
 var vault = services.GetRequiredService<IVaultService>();
 
 // Replace an existing demo vault: same safe deletion as the app (password-verified, vault files only).
+if (vault.IsVault(folder) && vault.IsInUse(folder))
+{
+    // Replacing a vault that ByteOracle has open would pull the database out from under it.
+    Console.Error.WriteLine("The demo vault is open in ByteOracle. Lock it there (Ctrl+L) or close the app, then run this again.");
+    return 1;
+}
+
 if (vault.IsVault(folder))
 {
     Console.WriteLine($"Deleting existing vault at {folder}…");
@@ -402,7 +409,7 @@ static bool ForceDelete(string folder)
     var vaultEntries = new HashSet<string>(StringComparer.Ordinal)
     {
         "vault.header.json", "vault.header.json.bak", "vault.header.json.tmp",
-        "byteoracle.db", "byteoracle.db-wal", "byteoracle.db-shm", "byteoracle.db-journal", "files",
+        "byteoracle.db", "byteoracle.db-wal", "byteoracle.db-shm", "byteoracle.db-journal", "files", "vault.lock",
     };
     if (Directory.EnumerateFileSystemEntries(folder).Any(e => !vaultEntries.Contains(Path.GetFileName(e))))
     {

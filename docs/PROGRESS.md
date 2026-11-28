@@ -65,6 +65,10 @@ Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
   - Found by tests: video frames padded by the decoder are cropped to the visible size; the record
     header no longer fails to look up brushes while detached
 
+- **Vault in use** (done): an unlocked vault holds `vault.lock`; a second window, "delete vault" and
+  the demo seed refuse while it is open. Autosave reports database write errors ("Could not save")
+  instead of crashing. Found when the demo seed replaced a vault the app had open.
+
 ## Next: Phase 4 · Flexibility
 
 - Custom entity types and field schemas (editor in settings; built-in fields exist, see `FieldCatalog`)
