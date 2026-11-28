@@ -34,6 +34,7 @@ public sealed class App : Avalonia.Application
             MotionPreference.Reduced = settings.Data.ReduceMotion;
 
             _ = _services.GetRequiredService<AutoLockService>();
+            _ = _services.GetRequiredService<TempFiles>(); // clears decrypted copies left by a crash
             var window = new MainWindow(settings, _services.GetRequiredService<AutoLockService>(), _services.GetRequiredService<EditSessions>())
             {
                 DataContext = _services.GetRequiredService<MainWindowViewModel>(),
@@ -65,6 +66,9 @@ public sealed class App : Avalonia.Application
         services.AddSingleton<DialogService>();
         services.AddSingleton<RecordNavigator>();
         services.AddSingleton<LockScreenIntent>();
+        services.AddSingleton<FileImporter>();
+        services.AddSingleton<TempFiles>();
+        services.AddSingleton<AttachmentsFactory>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<LockViewModel>();
         services.AddTransient<ShellViewModel>();
@@ -74,6 +78,7 @@ public sealed class App : Avalonia.Application
         services.AddTransient<EntitiesViewModel>();
         services.AddTransient<SearchViewModel>();
         services.AddTransient<NetworkViewModel>();
+        services.AddTransient<DocumentsViewModel>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 }

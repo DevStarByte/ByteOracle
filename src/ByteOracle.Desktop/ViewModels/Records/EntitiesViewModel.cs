@@ -53,6 +53,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     private readonly IRelationshipService _relationships;
     private readonly ISearchService _search;
     private readonly RecordNavigator _navigator;
+    private readonly AttachmentsFactory _attachments;
     private readonly DispatcherTimer _filterDebounce;
     private List<TypeChoice> _types = [];
     private bool _suppressSelection;
@@ -72,7 +73,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     private TypeFilter? _activeFilter;
 
-    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator)
+    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments)
     {
         _entities = entities;
         _taxonomy = taxonomy;
@@ -82,12 +83,8 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
         _relationships = relationships;
         _search = search;
         _navigator = navigator;
-        _filterDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
-        _filterDebounce.Tick += async (_, _) =>
-        {
-            _filterDebounce.Stop();
-            await ReloadAsync();
-        };
+        _attachments = attachments;
+        _filterDebounce = Debounce.Create(220, () => ReloadAsync());
         _sessions.Register(FlushAsync);
     }
 
@@ -297,6 +294,8 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
         vm.Saved += async (_, _) => await ReloadAsync();
         Detail = vm;
         await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships, _search);
+        vm.Attachments = _attachments.Create(vm.Id);
+        await vm.Attachments.LoadAsync();
     }
 
     private void ClearDetail()

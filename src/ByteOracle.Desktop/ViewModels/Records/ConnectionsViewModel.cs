@@ -20,7 +20,12 @@ public sealed record ConnectionRow(RelationshipView View)
 
     public string Verb => View.Outgoing ? View.Type.Label : View.Type.InverseLabel;
 
-    public string Icon => View.Other.Kind == ObjectKind.Dossier ? "folder-open" : View.Other.TypeIcon ?? "user";
+    public string Icon => View.Other.Kind switch
+    {
+        ObjectKind.Dossier => "folder-open",
+        ObjectKind.File => "file-text",
+        _ => View.Other.TypeIcon ?? "user",
+    };
 
     public IBrush IconBrush => View.Other.TypeColor is { } c ? new SolidColorBrush(Color.Parse(c)) : Signal;
 
@@ -55,7 +60,12 @@ public sealed record LinkCandidate(SearchHit Hit)
 {
     private static readonly IBrush Signal = new SolidColorBrush(Color.Parse("#00E5FF"));
 
-    public string Icon => Hit.Kind == ObjectKind.Dossier ? "folder-open" : Hit.TypeIcon ?? "user";
+    public string Icon => Hit.Kind switch
+    {
+        ObjectKind.Dossier => "folder-open",
+        ObjectKind.File => "file-text",
+        _ => Hit.TypeIcon ?? "user",
+    };
 
     public IBrush IconBrush => Hit.TypeColor is { } c ? new SolidColorBrush(Color.Parse(c)) : Signal;
 }
@@ -111,12 +121,7 @@ public sealed partial class ConnectionsViewModel : ViewModelBase
         _search = search;
         _navigator = navigator;
         _notifier = notifier;
-        _searchDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
-        _searchDebounce.Tick += async (_, _) =>
-        {
-            _searchDebounce.Stop();
-            await SearchTargetsAsync();
-        };
+        _searchDebounce = Debounce.Create(160, () => SearchTargetsAsync());
     }
 
     public ObservableCollection<ConnectionGroup> Groups { get; } = [];
@@ -135,7 +140,7 @@ public sealed partial class ConnectionsViewModel : ViewModelBase
     {
         var types = await _relationships.ListTypesAsync();
         Phrases = types
-            .Where(t => !t.IsAutomatic)
+            .Where(t => !t.IsManaged)
             .SelectMany(t => t.IsDirected ? new[] { new LinkPhrase(t, true), new LinkPhrase(t, false) } : [new LinkPhrase(t, true)])
             .OrderBy(p => p.Label, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
@@ -145,7 +150,7 @@ public sealed partial class ConnectionsViewModel : ViewModelBase
 
     public async Task ReloadAsync()
     {
-        var views = await _relationships.ListForAsync(_recordId);
+        var views = (await _relationships.ListForAsync(_recordId)).Where(v => !v.Type.IsAttachment).ToList();
         Groups.Clear();
         foreach (var group in views.Select(v => new ConnectionRow(v))
                      .GroupBy(r => (r.Verb, r.IsAutomatic))

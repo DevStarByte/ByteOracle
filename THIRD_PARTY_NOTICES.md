@@ -25,6 +25,8 @@ those components only.
 | SQLite | Public domain |
 | SQLitePCLRaw | Apache License 2.0 |
 | Konscious.Security.Cryptography.Argon2 | MIT |
+| Docnet.Core (bundles PDFium) | MIT; PDFium: BSD-3-Clause / Apache 2.0 |
+| DocumentFormat.OpenXml | MIT |
 | Serilog.Extensions.Hosting, Serilog.Sinks.File | Apache License 2.0 |
 
 Test-only dependencies (xUnit, Microsoft.NET.Test.Sdk, Avalonia.Headless) are not part of the application.

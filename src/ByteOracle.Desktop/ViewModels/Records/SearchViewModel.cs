@@ -14,13 +14,21 @@ public sealed record SearchRow(SearchHit Hit)
 {
     private static readonly IBrush Signal = new SolidColorBrush(Color.Parse("#00E5FF"));
 
-    public string Icon => Hit.Kind == ObjectKind.Dossier ? "folder-open" : Hit.TypeIcon ?? "user";
+    public string Icon => Hit.Kind switch
+    {
+        ObjectKind.Dossier => "folder-open",
+        ObjectKind.File => "file-text",
+        _ => Hit.TypeIcon ?? "user",
+    };
 
     public IBrush IconBrush => Hit.TypeColor is { } c ? new SolidColorBrush(Color.Parse(c)) : Signal;
 
-    public string KindLabel => Hit.Kind == ObjectKind.Dossier
-        ? Loc.Get("Search.KindDossier")
-        : RecordLabels.EntityType(Hit.TypeKey ?? string.Empty, Loc.Get("Search.KindEntity"));
+    public string KindLabel => Hit.Kind switch
+    {
+        ObjectKind.Dossier => Loc.Get("Search.KindDossier"),
+        ObjectKind.File => Loc.Get("Search.KindFile"),
+        _ => RecordLabels.EntityType(Hit.TypeKey ?? string.Empty, Loc.Get("Search.KindEntity")),
+    };
 
     public string Updated => RecordLabels.Relative(Hit.UpdatedAtUtc);
 }
@@ -51,12 +59,7 @@ public sealed partial class SearchViewModel : PageViewModel
     {
         _search = search;
         _navigator = navigator;
-        _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
-        _debounce.Tick += async (_, _) =>
-        {
-            _debounce.Stop();
-            await RunAsync();
-        };
+        _debounce = Debounce.Create(180, () => RunAsync());
         Scopes = BuildScopes();
         _quiet = true;
         Scope = Scopes[0];
@@ -150,5 +153,6 @@ public sealed partial class SearchViewModel : PageViewModel
         new(SearchScope.All, Loc.Get("Search.ScopeAll")),
         new(SearchScope.Dossiers, Loc.Get("Nav.Dossiers")),
         new(SearchScope.Entities, Loc.Get("Nav.Entities")),
+        new(SearchScope.Files, Loc.Get("Nav.Files")),
     ];
 }

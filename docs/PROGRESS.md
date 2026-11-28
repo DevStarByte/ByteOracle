@@ -1,6 +1,6 @@
 # ByteOracle progress
 
-Last updated: 2026-11-28 (Phase 2 complete)
+Last updated: 2026-11-28 (Phase 3 complete)
 
 ## Done
 
@@ -30,12 +30,21 @@ Last updated: 2026-11-28 (Phase 2 complete)
   - Editor v2: @-mention popup and chips, divider button and `---` shortcut
   - Intelligence Core chords for relationship density between entity types
 
-## Next: Phase 3 · Documents
+- **Phase 3 · Documents** (done):
+  - Encrypted blob store: per-file keys, chunked AES-256-GCM, tamper/truncation/swap detection
+  - File service: content-based type detection, dedup by SHA-256, text extraction (PDF via PDFium,
+    DOCX, text/HTML) into search, attach/detach, export, archive, delete
+  - Documents page (filters, image and PDF previews, metadata, attachments), attachments panel in
+    records, drag and drop, files in search/palette/graph
+  - "Open with system app" via marked private temp folder, wiped on lock/exit/startup
+  - Fixes found by tests: temp cleanup limited to marked folders; type-ahead timers never crash
+    when the vault locks
 
-- Encrypted file storage (per-file keys from the vault's files key, AES-GCM, chunked)
-- Upload/attach to dossiers and entities, file library page, previews (images, PDF pages)
-- Text extraction (PDF, DOCX, plain text) into full-text search
-- Safe "open externally" with temp-file wipe on lock
+## Next: Phase 4 · Flexibility
+
+- Custom entity types and field schemas (editor in settings, typed fields on profiles)
+- Custom metadata fields on dossiers; advanced filters and saved searches
+- Editor v3: tables, inline images from attachments, rich paste
 
 ## Open checks for the user
 

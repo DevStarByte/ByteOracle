@@ -7,6 +7,7 @@ public enum SearchScope
     All,
     Dossiers,
     Entities,
+    Files,
 }
 
 /// <summary>

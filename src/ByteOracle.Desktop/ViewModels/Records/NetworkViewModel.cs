@@ -91,8 +91,8 @@ public sealed partial class NetworkViewModel : PageViewModel
         _relationships = relationships;
         _search = search;
         _navigator = navigator;
-        _centerDebounce = Debounce(() => SearchAsync(CenterQuery, CenterCandidates));
-        _pathDebounce = Debounce(() => SearchAsync(PathQuery, PathCandidates));
+        _centerDebounce = Services.Debounce.Create(170, () => SearchAsync(CenterQuery, CenterCandidates));
+        _pathDebounce = Services.Debounce.Create(170, () => SearchAsync(PathQuery, PathCandidates));
         BuildChoices();
     }
 
@@ -341,9 +341,12 @@ public sealed partial class NetworkViewModel : PageViewModel
         OnPropertyChanged(nameof(SelectedDegreeLabel));
     }
 
-    private static GraphNodeModel ToNode(RecordRef r) => r.Kind == ObjectKind.Dossier
-        ? new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Chamfered, DossierColor, Icon.GlyphFor("folder-open"), r.IsArchived)
-        : new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Circle, Color.Parse(r.TypeColor ?? "#8A9AAB"), Icon.GlyphFor(r.TypeIcon ?? "user"), r.IsArchived);
+    private static GraphNodeModel ToNode(RecordRef r) => r.Kind switch
+    {
+        ObjectKind.Dossier => new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Chamfered, DossierColor, Icon.GlyphFor("folder-open"), r.IsArchived),
+        ObjectKind.File => new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Chamfered, Color.Parse("#8A9AAB"), Icon.GlyphFor("file-text"), r.IsArchived),
+        _ => new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Circle, Color.Parse(r.TypeColor ?? "#8A9AAB"), Icon.GlyphFor(r.TypeIcon ?? "user"), r.IsArchived),
+    };
 
     private static GraphEdgeModel ToEdge(GraphEdge e) =>
         new(e.Id, e.SourceId, e.TargetId, e.Type.Label, Color.Parse(e.Type.Color), e.Confidence, e.Type.IsDirected, e.Type.IsAutomatic);
@@ -360,17 +363,6 @@ public sealed partial class NetworkViewModel : PageViewModel
         {
             target.Add(new LinkCandidate(hit));
         }
-    }
-
-    private static DispatcherTimer Debounce(Func<Task> action)
-    {
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(170) };
-        timer.Tick += async (_, _) =>
-        {
-            timer.Stop();
-            await action();
-        };
-        return timer;
     }
 
     private void BuildChoices()

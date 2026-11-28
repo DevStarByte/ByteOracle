@@ -141,7 +141,10 @@
 
               <Grid Grid.Row="5" ColumnDefinitions="*,14,330">
                 <c:NotesEditor Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" />
-                <r:ConnectionsPanel Grid.Column="2" DataContext="{Binding Connections}" />
+                <Grid Grid.Column="2" RowDefinitions="Auto,14,*">
+                  <r:AttachmentsPanel DataContext="{Binding Attachments}" />
+                  <r:ConnectionsPanel Grid.Row="2" DataContext="{Binding Connections}" />
+                </Grid>
               </Grid>
 
               <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="18" Margin="0,8,0,0">

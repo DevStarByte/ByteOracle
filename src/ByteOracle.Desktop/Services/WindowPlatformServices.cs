@@ -23,6 +23,31 @@ internal sealed class WindowPlatformServices : IPlatformServices
         return result.Count > 0 ? result[0].TryGetLocalPath() : null;
     }
 
+    public async Task<IReadOnlyList<PickedFile>> PickFilesAsync(string title)
+    {
+        if (_topLevel?.StorageProvider is not { CanOpen: true } storage)
+        {
+            return [];
+        }
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = true });
+        return files.Select(f => new PickedFile(f.Name, f.OpenReadAsync)).ToList();
+    }
+
+    public async Task<Stream?> SaveFileAsync(string title, string suggestedName)
+    {
+        if (_topLevel?.StorageProvider is not { CanSave: true } storage)
+        {
+            return null;
+        }
+
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions { Title = title, SuggestedFileName = suggestedName, ShowOverwritePrompt = true });
+        return file is null ? null : await file.OpenWriteAsync();
+    }
+
+    public async Task<bool> OpenWithSystemAsync(string path) =>
+        _topLevel?.Launcher is { } launcher && await launcher.LaunchFileInfoAsync(new FileInfo(path));
+
     public async Task CopySensitiveAsync(string text, TimeSpan clearAfter)
     {
         if (_topLevel?.Clipboard is not { } clipboard)

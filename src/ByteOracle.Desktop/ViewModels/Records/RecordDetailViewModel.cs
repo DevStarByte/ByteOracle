@@ -9,6 +9,8 @@ using ByteOracle.Editor.Model;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using ByteOracle.Desktop.Services;
+
 namespace ByteOracle.Desktop.ViewModels.Records;
 
 public enum SaveState
@@ -73,17 +75,15 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
         CreatedAtUtc = createdAtUtc;
         AllTags = allTags;
         Sensitivities = RecordLabels.Sensitivities();
-        _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
-        _debounce.Tick += async (_, _) =>
-        {
-            _debounce.Stop();
-            await FlushAsync();
-        };
+        _debounce = Debounce.Create(800, () => FlushAsync());
         Tags.CollectionChanged += (_, _) => MarkDirty();
     }
 
     [ObservableProperty]
     private ConnectionsViewModel? _connections;
+
+    [ObservableProperty]
+    private AttachmentsViewModel? _attachments;
 
     /// <summary>Raised after a successful save so lists can refresh the row.</summary>
     public event EventHandler? Saved;

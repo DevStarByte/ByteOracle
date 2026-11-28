@@ -1,0 +1,333 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:r="using:ByteOracle.Desktop.Views.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.DocumentsView"
+             x:DataType="vm:DocumentsViewModel"
+             DragDrop.AllowDrop="True">
+  <UserControl.Styles>
+    <Style Selector="Button.typeChip">
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontSize" Value="{StaticResource FontSmall}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="Button.typeChip.selected">
+      <Setter Property="Background" Value="{StaticResource AccentMuted}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentDim}" />
+    </Style>
+    <Style Selector="Button.candidate">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.key">
+      <Setter Property="FontSize" Value="{StaticResource FontSmall}" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="Margin" Value="0,4,12,4" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <Grid ColumnDefinitions="380,*">
+      <!-- ===== Library ===== -->
+      <Border BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,1,0" Background="{StaticResource BgSidebar}">
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="18,16,14,10">
+            <TextBlock Classes="title" FontSize="22" Text="{l:Tr Nav.Files}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="primary" Padding="12,4" MinHeight="30" Command="{Binding ImportCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="file-up" Size="13" Foreground="{StaticResource AccentForeground}" />
+                <TextBlock Text="{l:Tr Files.Add}" Foreground="{StaticResource AccentForeground}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <TextBox Grid.Row="1" Margin="14,0,14,10" Text="{Binding FilterText}" PlaceholderText="{l:Tr Files.Filter}">
+            <TextBox.InnerLeftContent>
+              <c:Icon Kind="filter" Size="13" Foreground="{StaticResource TextMuted}" Margin="10,0,0,0" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <StackPanel Grid.Row="2" Margin="14,0,14,8" Spacing="4">
+            <ItemsControl ItemsSource="{Binding Filters}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CategoryFilter">
+                  <Button Classes="typeChip" Classes.selected="{Binding IsSelected}"
+                          Command="{Binding $parent[r:DocumentsView].((vm:DocumentsViewModel)DataContext).SelectFilterCommand}" CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Kind="{Binding Icon}" Size="12" Foreground="{Binding Brush, TargetNullValue={StaticResource Accent}}" />
+                      <TextBlock Text="{Binding Label}" />
+                      <TextBlock Classes="meta" Text="{Binding Count}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <CheckBox IsChecked="{Binding ShowArchived}" Content="{l:Tr Record.ShowArchived}" FontSize="12" MinHeight="24" />
+          </StackPanel>
+
+          <Panel Grid.Row="3">
+            <ListBox Classes="records" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FileRow">
+                  <Grid ColumnDefinitions="Auto,*" Margin="14,9,14,10">
+                    <Border Width="34" Height="34" Background="{StaticResource BgRaised}" BorderBrush="{Binding Brush}" BorderThickness="0,0,0,2" Margin="0,0,12,0" VerticalAlignment="Top">
+                      <c:Icon Kind="{Binding Icon}" Size="15" Foreground="{Binding Brush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Item.Title}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Classes="meta" Text="{Binding Added}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                      </Grid>
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Classes="small" Foreground="{Binding Brush}" Text="{Binding CategoryLabel}" />
+                        <TextBlock Classes="meta" Text="{Binding Size}" VerticalAlignment="Center" />
+                        <TextBlock Classes="meta" Text="{Binding Item.RefCode}" VerticalAlignment="Center" />
+                        <c:Icon Kind="paperclip" Size="11" Foreground="{StaticResource TextMuted}" IsVisible="{Binding IsAttached}" />
+                      </StackPanel>
+                      <TextBlock Classes="meta" Text="{Binding Item.OriginalName}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Top" Margin="18,24" Spacing="6">
+              <TextBlock Classes="heading" Text="{l:Tr Files.EmptyTitle}" />
+              <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:Tr Files.EmptyBody}" />
+            </StackPanel>
+            <ProgressBar Classes="scan" IsIndeterminate="True" IsVisible="{Binding IsImporting}" VerticalAlignment="Top" />
+          </Panel>
+        </Grid>
+      </Border>
+
+      <!-- ===== Detail ===== -->
+      <Panel Grid.Column="1">
+        <StackPanel IsVisible="{Binding HasNoSelection}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" MaxWidth="400">
+          <Panel Width="64" Height="64" HorizontalAlignment="Center">
+            <Path Data="M0,10 L10,0 L64,0 L64,54 L54,64 L0,64 Z" Stroke="{StaticResource BorderStrong}" Fill="{StaticResource BgPanel}" />
+            <c:Icon Kind="upload" Size="24" Foreground="{StaticResource Accent}" />
+          </Panel>
+          <TextBlock Classes="heading" HorizontalAlignment="Center" Text="{l:Tr Files.NoSelection}" />
+          <TextBlock Classes="subtitle" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Files.NoSelectionBody}" />
+        </StackPanel>
+
+        <ContentControl Content="{Binding Detail}">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:FileDetailViewModel">
+              <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="28,14,28,14">
+                <!-- Header -->
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                  <Border Classes="chip"><TextBlock Text="{Binding Detail.RefCode}" /></Border>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="12,0" VerticalAlignment="Center">
+                    <c:Icon Kind="{Binding Icon}" Size="13" Foreground="{Binding Brush}" />
+                    <TextBlock Classes="small" Foreground="{Binding Brush}" Text="{Binding CategoryLabel}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Classes="meta" Text="{Binding SaveLabel}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2">
+                    <Button Classes="icon ghost" ToolTip.Tip="{l:Tr Files.OpenExternally}" Command="{Binding $parent[r:DocumentsView].((vm:DocumentsViewModel)DataContext).OpenExternallyCommand}">
+                      <c:Icon Kind="external-link" Size="15" Foreground="{StaticResource TextSecondary}" />
+                    </Button>
+                    <Button Classes="icon ghost" ToolTip.Tip="{l:Tr Files.Export}" Command="{Binding $parent[r:DocumentsView].((vm:DocumentsViewModel)DataContext).ExportCommand}">
+                      <c:Icon Kind="download" Size="15" Foreground="{StaticResource TextSecondary}" />
+                    </Button>
+                    <Button Classes="icon ghost" ToolTip.Tip="{l:Tr Record.Archive}" Command="{Binding $parent[r:DocumentsView].((vm:DocumentsViewModel)DataContext).ToggleArchiveCommand}">
+                      <c:Icon Kind="archive" Size="15" Foreground="{StaticResource TextSecondary}" />
+                    </Button>
+                    <Button Classes="icon ghost danger" ToolTip.Tip="{l:Tr Record.Delete}" Command="{Binding $parent[r:DocumentsView].((vm:DocumentsViewModel)DataContext).DeleteCommand}">
+                      <c:Icon Kind="trash-2" Size="15" Foreground="{StaticResource TextSecondary}" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1" Margin="0,12,0,0" Padding="12,6" Background="#1FF5A524" BorderBrush="{StaticResource Warning}" BorderThickness="2,0,0,0" IsVisible="{Binding Detail.IsArchived}">
+                  <TextBlock Classes="small" Foreground="{StaticResource Warning}" Text="{l:Tr Record.ArchivedBanner}" />
+                </Border>
+
+                <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                  <TextBox Classes="inline titleField" Text="{Binding Title}" PlaceholderText="{l:Tr Files.TitlePlaceholder}" />
+                  <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBox Classes="inline" Text="{Binding Summary}" PlaceholderText="{l:Tr Record.SummaryPlaceholder}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="90" Foreground="{StaticResource TextSecondary}" />
+                </StackPanel>
+
+                <!-- Tags -->
+                <WrapPanel Grid.Row="3" Margin="0,10,0,10">
+                  <ItemsControl ItemsSource="{Binding Tags}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Classes="tag">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="mono" FontSize="11.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center">
+                              <Run Text="#" Foreground="{StaticResource AccentBlue}" /><Run Text="{Binding}" />
+                            </TextBlock>
+                            <Button Classes="icon ghost" Width="18" Height="18" Padding="0"
+                                    Command="{Binding $parent[ContentControl].((vm:FileDetailViewModel)DataContext).RemoveTagCommand}" CommandParameter="{Binding}">
+                              <c:Icon Kind="x" Size="11" Foreground="{StaticResource TextMuted}" />
+                            </Button>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBox Width="170" MinHeight="28" Height="28" FontSize="12" Padding="9,4" Margin="0,0,0,6" Text="{Binding NewTag}" PlaceholderText="{l:Tr Record.AddTag}">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding AddTagCommand}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                </WrapPanel>
+
+                <Grid Grid.Row="4" ColumnDefinitions="*,14,330">
+                  <!-- Preview -->
+                  <c:CyberPanel Cut="12">
+                    <Grid RowDefinitions="Auto,*">
+                      <Border Classes="panelHeader" Padding="14,8">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <c:Icon Kind="scan-eye" Size="14" Foreground="{StaticResource Accent}" Margin="0,0,10,0" />
+                          <TextBlock Grid.Column="1" Classes="heading" Text="{l:Tr Files.Preview}" />
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsPdf}">
+                            <Button Classes="icon ghost" Width="26" Height="26" Command="{Binding PreviousPageCommand}">
+                              <c:Icon Kind="chevron-left" Size="14" Foreground="{StaticResource TextSecondary}" />
+                            </Button>
+                            <TextBlock Classes="meta" Text="{Binding PageLabel}" VerticalAlignment="Center" />
+                            <Button Classes="icon ghost" Width="26" Height="26" Command="{Binding NextPageCommand}">
+                              <c:Icon Kind="chevron-right" Size="14" Foreground="{StaticResource TextSecondary}" />
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                      <Panel Grid.Row="1">
+                        <Border Background="{StaticResource GridPattern}" />
+                        <!-- Images fit the panel; PDF pages are shown on white paper, scrolling vertically. -->
+                        <Image IsVisible="{Binding IsImage}" Source="{Binding PreviewImage}" Stretch="Uniform" StretchDirection="DownOnly" Margin="16" />
+                        <ScrollViewer IsVisible="{Binding IsPdf}" HorizontalScrollBarVisibility="Disabled">
+                          <Border Background="White" Margin="20" HorizontalAlignment="Center" BoxShadow="0 6 24 0 #66000000">
+                            <Image Source="{Binding PreviewImage}" Stretch="Uniform" StretchDirection="DownOnly" />
+                          </Border>
+                        </ScrollViewer>
+                        <ScrollViewer IsVisible="{Binding IsText}">
+                          <SelectableTextBlock Text="{Binding Detail.TextPreview}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextSecondary}" Margin="16" />
+                        </ScrollViewer>
+                        <ProgressBar Classes="scan" IsIndeterminate="True" IsVisible="{Binding IsLoadingPreview}" VerticalAlignment="Top" />
+                        <StackPanel IsVisible="{Binding HasNoPreview}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                          <c:Icon Kind="{Binding Icon}" Size="30" Foreground="{Binding Brush}" />
+                          <TextBlock Classes="subtitle" HorizontalAlignment="Center" Text="{l:Tr Files.NoPreview}" />
+                        </StackPanel>
+                      </Panel>
+                    </Grid>
+                  </c:CyberPanel>
+
+                  <StackPanel Grid.Column="2" Spacing="14">
+                    <!-- Information -->
+                    <c:CyberPanel Cut="10">
+                      <StackPanel>
+                        <Border Classes="panelHeader" Padding="14,8">
+                          <StackPanel Orientation="Horizontal" Spacing="10">
+                            <c:Icon Kind="info" Size="14" Foreground="{StaticResource Accent}" />
+                            <TextBlock Classes="heading" Text="{l:Tr Files.Info}" />
+                          </StackPanel>
+                        </Border>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="14,8,14,12">
+                          <TextBlock Classes="key" Text="{l:Tr Files.OriginalName}" />
+                          <TextBlock Grid.Column="1" Classes="small" Text="{Binding Detail.OriginalName}" TextWrapping="Wrap" Margin="0,4" />
+                          <TextBlock Grid.Row="1" Classes="key" Text="{l:Tr Files.Type}" />
+                          <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding Detail.MediaType}" TextWrapping="Wrap" Margin="0,4" />
+                          <TextBlock Grid.Row="2" Classes="key" Text="{l:Tr Files.Size}" />
+                          <TextBlock Grid.Row="2" Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding Size}" Margin="0,4" />
+                          <TextBlock Grid.Row="3" Classes="key" Text="{l:Tr Files.AddedOn}" />
+                          <TextBlock Grid.Row="3" Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding Added}" Margin="0,4" />
+                          <TextBlock Grid.Row="4" Classes="key" Text="SHA-256" />
+                          <SelectableTextBlock Grid.Row="4" Grid.Column="1" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource TextSecondary}" Text="{Binding Detail.Sha256}" TextWrapping="Wrap" Margin="0,4" />
+                          <TextBlock Grid.Row="5" Classes="key" Text="{l:Tr Files.Search}" />
+                          <TextBlock Grid.Row="5" Grid.Column="1" Classes="small" Text="{Binding TextInfo}" TextWrapping="Wrap" Margin="0,4" />
+                        </Grid>
+                      </StackPanel>
+                    </c:CyberPanel>
+
+                    <!-- Attached to -->
+                    <c:CyberPanel Cut="10">
+                      <StackPanel>
+                        <Border Classes="panelHeader" Padding="14,8">
+                          <StackPanel Orientation="Horizontal" Spacing="10">
+                            <c:Icon Kind="paperclip" Size="14" Foreground="{StaticResource AccentBlue}" />
+                            <TextBlock Classes="heading" Text="{l:Tr Files.AttachedTo}" />
+                          </StackPanel>
+                        </Border>
+                        <StackPanel Margin="14,8,14,12" Spacing="6">
+                          <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:Tr Files.NotAttached}" IsVisible="{Binding IsNotAttached}" />
+                          <ItemsControl ItemsSource="{Binding AttachedTo}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:LinkedRecord">
+                                <Grid ColumnDefinitions="*,Auto">
+                                  <Button Classes="candidate" Command="{Binding $parent[ContentControl].((vm:FileDetailViewModel)DataContext).OpenRecordCommand}" CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                      <c:Icon Kind="{Binding Icon}" Size="12" Foreground="{Binding IconBrush}" />
+                                      <TextBlock Text="{Binding Ref.Title}" FontSize="12.5" Foreground="{StaticResource TextPrimary}" />
+                                      <TextBlock Classes="meta" Text="{Binding Ref.RefCode}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                  </Button>
+                                  <Button Grid.Column="1" Classes="icon ghost" Width="24" Height="24" ToolTip.Tip="{l:Tr Files.Detach}"
+                                          Command="{Binding $parent[ContentControl].((vm:FileDetailViewModel)DataContext).DetachCommand}" CommandParameter="{Binding}">
+                                    <c:Icon Kind="x" Size="12" Foreground="{StaticResource TextSecondary}" />
+                                  </Button>
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBox Text="{Binding AttachQuery}" PlaceholderText="{l:Tr Files.AttachPlaceholder}" FontSize="12.5">
+                            <TextBox.InnerLeftContent>
+                              <c:Icon Kind="plus" Size="12" Foreground="{StaticResource TextMuted}" Margin="10,0,0,0" />
+                            </TextBox.InnerLeftContent>
+                          </TextBox>
+                          <ItemsControl ItemsSource="{Binding AttachCandidates}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:LinkCandidate">
+                                <Button Classes="candidate" Command="{Binding $parent[ContentControl].((vm:FileDetailViewModel)DataContext).AttachCommand}" CommandParameter="{Binding}">
+                                  <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Kind="{Binding Icon}" Size="12" Foreground="{Binding IconBrush}" />
+                                    <TextBlock Text="{Binding Hit.Title}" FontSize="12.5" Foreground="{StaticResource TextPrimary}" />
+                                  </StackPanel>
+                                </Button>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </StackPanel>
+                    </c:CyberPanel>
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+      </Panel>
+    </Grid>
+
+    <!-- Drop overlay -->
+    <Border IsVisible="{Binding IsDropTarget}" Background="#CC080B10" IsHitTestVisible="False">
+      <Border BorderBrush="{StaticResource Accent}" BorderThickness="2" Margin="24" Background="{StaticResource AccentMuted}">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+          <c:Icon Kind="upload" Size="36" Foreground="{StaticResource Accent}" />
+          <TextBlock Classes="title" HorizontalAlignment="Center" Text="{l:Tr Files.DropTitle}" />
+          <TextBlock Classes="subtitle" HorizontalAlignment="Center" Text="{l:Tr Files.DropBody}" />
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>

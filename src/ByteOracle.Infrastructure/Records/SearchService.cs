@@ -135,6 +135,7 @@ internal sealed class SearchService(IVaultDatabase database) : ISearchService
     {
         SearchScope.Dossiers => kind == ObjectKind.Dossier,
         SearchScope.Entities => kind == ObjectKind.Entity,
+        SearchScope.Files => kind == ObjectKind.File,
         _ => true,
     };
 }

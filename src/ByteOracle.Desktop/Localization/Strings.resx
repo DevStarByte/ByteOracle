@@ -319,4 +319,53 @@
   <data name="Network.CenterHere" xml:space="preserve"><value>Centre here</value></data>
   <data name="Network.Hint" xml:space="preserve"><value>Double-click a node to expand it. Drag to move, scroll to zoom.</value></data>
   <data name="Editor.Divider" xml:space="preserve"><value>Divider (type --- and space)</value></data>
+  <data name="Search.KindFile" xml:space="preserve"><value>Document</value></data>
+  <data name="Files.Add" xml:space="preserve"><value>Add files</value></data>
+  <data name="Files.Filter" xml:space="preserve"><value>Filter by name or code</value></data>
+  <data name="Files.Category.Image" xml:space="preserve"><value>Images</value></data>
+  <data name="Files.Category.Pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="Files.Category.Document" xml:space="preserve"><value>Documents</value></data>
+  <data name="Files.Category.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Files.Category.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Files.EmptyTitle" xml:space="preserve"><value>No documents yet</value></data>
+  <data name="Files.EmptyBody" xml:space="preserve"><value>Add files with the button above or drop them anywhere on this page. They are encrypted inside the vault.</value></data>
+  <data name="Files.NoSelection" xml:space="preserve"><value>No document selected</value></data>
+  <data name="Files.NoSelectionBody" xml:space="preserve"><value>Choose a document from the list, or drop files here to add them to the vault.</value></data>
+  <data name="Files.TitlePlaceholder" xml:space="preserve"><value>Document title</value></data>
+  <data name="Files.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Files.NoPreview" xml:space="preserve"><value>No preview for this file type</value></data>
+  <data name="Files.Page" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Files.Info" xml:space="preserve"><value>File</value></data>
+  <data name="Files.OriginalName" xml:space="preserve"><value>Original name</value></data>
+  <data name="Files.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Files.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Files.Added" xml:space="preserve"><value>{0} files added</value></data>
+  <data name="Files.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Files.TextIndexed" xml:space="preserve"><value>{0} characters of text are searchable</value></data>
+  <data name="Files.NoText" xml:space="preserve"><value>No text could be extracted</value></data>
+  <data name="Files.AttachedTo" xml:space="preserve"><value>Attached to</value></data>
+  <data name="Files.NotAttached" xml:space="preserve"><value>Not attached to any record yet.</value></data>
+  <data name="Files.AttachPlaceholder" xml:space="preserve"><value>Attach to a record</value></data>
+  <data name="Files.Detach" xml:space="preserve"><value>Detach</value></data>
+  <data name="Files.OpenExternally" xml:space="preserve"><value>Open with system app</value></data>
+  <data name="Files.OpenedTitle" xml:space="preserve"><value>Opened a decrypted copy</value></data>
+  <data name="Files.OpenedBody" xml:space="preserve"><value>The copy is deleted when the vault locks or ByteOracle closes.</value></data>
+  <data name="Files.OpenFailed" xml:space="preserve"><value>No app could open this file</value></data>
+  <data name="Files.Export" xml:space="preserve"><value>Export decrypted copy</value></data>
+  <data name="Files.Exported" xml:space="preserve"><value>Exported</value></data>
+  <data name="Files.DeleteTitle" xml:space="preserve"><value>Delete document permanently?</value></data>
+  <data name="Files.DeleteMessage" xml:space="preserve"><value>"{0}" ({1}) and its encrypted content will be removed from the vault and from every record it is attached to. This cannot be undone.</value></data>
+  <data name="Files.TooLarge" xml:space="preserve"><value>File too large</value></data>
+  <data name="Files.TooLargeBody" xml:space="preserve"><value>{0} is larger than {1} MB and was not added.</value></data>
+  <data name="Files.ImportFailed" xml:space="preserve"><value>Could not add file</value></data>
+  <data name="Files.AddedOne" xml:space="preserve"><value>1 file added</value></data>
+  <data name="Files.AddedBody" xml:space="preserve"><value>Encrypted and indexed for search.</value></data>
+  <data name="Files.Duplicates" xml:space="preserve"><value>{0} already in the vault</value></data>
+  <data name="Files.DuplicatesBody" xml:space="preserve"><value>Identical files are stored once; the existing copy was used.</value></data>
+  <data name="Files.DropTitle" xml:space="preserve"><value>Drop to add to the vault</value></data>
+  <data name="Files.DropBody" xml:space="preserve"><value>Files are encrypted as they are added.</value></data>
+  <data name="Attachments.Title" xml:space="preserve"><value>Attachments</value></data>
+  <data name="Attachments.Empty" xml:space="preserve"><value>No files attached. Add files or drop them here.</value></data>
+  <data name="Attachments.Add" xml:space="preserve"><value>Attach files</value></data>
+  <data name="Files.AddedOn" xml:space="preserve"><value>Added</value></data>
 </root>

@@ -319,4 +319,53 @@
   <data name="Network.CenterHere" xml:space="preserve"><value>Hier zentrieren</value></data>
   <data name="Network.Hint" xml:space="preserve"><value>Doppelklick erweitert einen Knoten. Ziehen verschiebt, Scrollen zoomt.</value></data>
   <data name="Editor.Divider" xml:space="preserve"><value>Trennlinie (--- und Leertaste)</value></data>
+  <data name="Search.KindFile" xml:space="preserve"><value>Dokument</value></data>
+  <data name="Files.Add" xml:space="preserve"><value>Dateien hinzufügen</value></data>
+  <data name="Files.Filter" xml:space="preserve"><value>Nach Name oder Code filtern</value></data>
+  <data name="Files.Category.Image" xml:space="preserve"><value>Bilder</value></data>
+  <data name="Files.Category.Pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="Files.Category.Document" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Files.Category.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Files.Category.Other" xml:space="preserve"><value>Sonstige</value></data>
+  <data name="Files.EmptyTitle" xml:space="preserve"><value>Noch keine Dokumente</value></data>
+  <data name="Files.EmptyBody" xml:space="preserve"><value>Dateien über die Schaltfläche oben hinzufügen oder auf diese Seite ziehen. Sie werden im Tresor verschlüsselt.</value></data>
+  <data name="Files.NoSelection" xml:space="preserve"><value>Kein Dokument ausgewählt</value></data>
+  <data name="Files.NoSelectionBody" xml:space="preserve"><value>Wählen Sie ein Dokument aus der Liste oder ziehen Sie Dateien hierher.</value></data>
+  <data name="Files.TitlePlaceholder" xml:space="preserve"><value>Titel des Dokuments</value></data>
+  <data name="Files.Preview" xml:space="preserve"><value>Vorschau</value></data>
+  <data name="Files.NoPreview" xml:space="preserve"><value>Keine Vorschau für diesen Dateityp</value></data>
+  <data name="Files.Page" xml:space="preserve"><value>Seite {0} von {1}</value></data>
+  <data name="Files.Info" xml:space="preserve"><value>Datei</value></data>
+  <data name="Files.OriginalName" xml:space="preserve"><value>Originalname</value></data>
+  <data name="Files.Type" xml:space="preserve"><value>Typ</value></data>
+  <data name="Files.Size" xml:space="preserve"><value>Größe</value></data>
+  <data name="Files.Added" xml:space="preserve"><value>{0} Dateien hinzugefügt</value></data>
+  <data name="Files.Search" xml:space="preserve"><value>Suche</value></data>
+  <data name="Files.TextIndexed" xml:space="preserve"><value>{0} Zeichen Text sind durchsuchbar</value></data>
+  <data name="Files.NoText" xml:space="preserve"><value>Kein Text auslesbar</value></data>
+  <data name="Files.AttachedTo" xml:space="preserve"><value>Angehängt an</value></data>
+  <data name="Files.NotAttached" xml:space="preserve"><value>Noch keinem Datensatz angehängt.</value></data>
+  <data name="Files.AttachPlaceholder" xml:space="preserve"><value>An Datensatz anhängen</value></data>
+  <data name="Files.Detach" xml:space="preserve"><value>Lösen</value></data>
+  <data name="Files.OpenExternally" xml:space="preserve"><value>Mit System-App öffnen</value></data>
+  <data name="Files.OpenedTitle" xml:space="preserve"><value>Entschlüsselte Kopie geöffnet</value></data>
+  <data name="Files.OpenedBody" xml:space="preserve"><value>Die Kopie wird gelöscht, wenn der Tresor sperrt oder ByteOracle schließt.</value></data>
+  <data name="Files.OpenFailed" xml:space="preserve"><value>Keine App konnte diese Datei öffnen</value></data>
+  <data name="Files.Export" xml:space="preserve"><value>Entschlüsselte Kopie exportieren</value></data>
+  <data name="Files.Exported" xml:space="preserve"><value>Exportiert</value></data>
+  <data name="Files.DeleteTitle" xml:space="preserve"><value>Dokument endgültig löschen?</value></data>
+  <data name="Files.DeleteMessage" xml:space="preserve"><value>„{0}“ ({1}) und der verschlüsselte Inhalt werden aus dem Tresor und von allen Datensätzen entfernt. Dies kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Files.TooLarge" xml:space="preserve"><value>Datei zu groß</value></data>
+  <data name="Files.TooLargeBody" xml:space="preserve"><value>{0} ist größer als {1} MB und wurde nicht hinzugefügt.</value></data>
+  <data name="Files.ImportFailed" xml:space="preserve"><value>Datei konnte nicht hinzugefügt werden</value></data>
+  <data name="Files.AddedOne" xml:space="preserve"><value>1 Datei hinzugefügt</value></data>
+  <data name="Files.AddedBody" xml:space="preserve"><value>Verschlüsselt und für die Suche indiziert.</value></data>
+  <data name="Files.Duplicates" xml:space="preserve"><value>{0} bereits im Tresor</value></data>
+  <data name="Files.DuplicatesBody" xml:space="preserve"><value>Identische Dateien werden nur einmal gespeichert; die vorhandene Kopie wurde verwendet.</value></data>
+  <data name="Files.DropTitle" xml:space="preserve"><value>Ablegen, um zum Tresor hinzuzufügen</value></data>
+  <data name="Files.DropBody" xml:space="preserve"><value>Dateien werden beim Hinzufügen verschlüsselt.</value></data>
+  <data name="Attachments.Title" xml:space="preserve"><value>Anhänge</value></data>
+  <data name="Attachments.Empty" xml:space="preserve"><value>Keine Dateien angehängt. Dateien hinzufügen oder hierher ziehen.</value></data>
+  <data name="Attachments.Add" xml:space="preserve"><value>Dateien anhängen</value></data>
+  <data name="Files.AddedOn" xml:space="preserve"><value>Hinzugefügt</value></data>
 </root>

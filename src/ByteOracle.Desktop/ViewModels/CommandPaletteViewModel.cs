@@ -36,12 +36,7 @@ public sealed partial class CommandPaletteViewModel : ViewModelBase
         _shell = shell;
         _search = search;
         _navigator = navigator;
-        _searchDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
-        _searchDebounce.Tick += async (_, _) =>
-        {
-            _searchDebounce.Stop();
-            await AppendRecordsAsync();
-        };
+        _searchDebounce = Debounce.Create(140, () => AppendRecordsAsync());
     }
 
     public ObservableCollection<PaletteCommand> Results { get; } = [];
@@ -127,7 +122,12 @@ public sealed partial class CommandPaletteViewModel : ViewModelBase
 
         foreach (var hit in hits)
         {
-            var icon = hit.Kind == ObjectKind.Dossier ? "folder-open" : hit.TypeIcon ?? "user";
+            var icon = hit.Kind switch
+            {
+                ObjectKind.Dossier => "folder-open",
+                ObjectKind.File => "file-text",
+                _ => hit.TypeIcon ?? "user",
+            };
             Results.Add(new PaletteCommand(hit.Title, icon, hit.RefCode, () => _ = _navigator.OpenAsync(hit.Kind, hit.Id)));
         }
 

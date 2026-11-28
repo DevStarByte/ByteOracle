@@ -220,6 +220,16 @@ await using (var db = database.CreateContext())
     await db.SaveChangesAsync();
 }
 
+// ------------------------------------------------------------------ documents (encrypted in the vault)
+var files = services.GetRequiredService<ByteOracle.Application.Files.IFileService>();
+await files.ImportAsync(new MemoryStream(DemoPdf(
+    ["VELLMAR PORT AUTHORITY - NIGHT MANIFEST", "Vessel: MV Aurora   Berth: Pier 41", "Container MSKU 7741 - declared: machine parts",
+     "Weight on arrival: 18,400 kg   Weight at departure: 16,520 kg", "Signed: M. Lindqvist (Helix Logistics)"])),
+    "night-manifest-aurora.pdf", d["harbour"]);
+await files.ImportAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+    "Courier sightings (unverified)\n\n14 Nov 22:41  arrives on foot from tram stop\n14 Nov 22:47  envelope handed to night supervisor\n" +
+    "28 Nov 22:39  same route, grey backpack\n")), "courier-log.txt", e["courier"]);
+
 await services.GetRequiredService<ISearchService>().RebuildAsync();
 vault.Lock();
 RememberVault(configDir, created.Vault.FolderPath, created.Vault.Name);
@@ -286,6 +296,37 @@ static void RememberVault(string configDir, string path, string name)
     recent.Insert(0, new JsonObject { ["path"] = path, ["name"] = name, ["lastOpenedUtc"] = DateTime.UtcNow });
     root["recentVaults"] = recent;
     File.WriteAllText(file, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+}
+
+/// <summary>A one-page PDF with the given lines, built by hand (no PDF library needed).</summary>
+static byte[] DemoPdf(string[] lines)
+{
+    var text = string.Join(" ", lines.Select((l, i) => $"BT /F1 {(i == 0 ? 16 : 12)} Tf 60 {730 - i * 26} Td ({l}) Tj ET"));
+    var objects = new[]
+    {
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+        $"<< /Length {text.Length} >>\nstream\n{text}\nendstream",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    };
+    var b = new System.Text.StringBuilder("%PDF-1.4\n");
+    var offsets = new List<int>();
+    for (var i = 0; i < objects.Length; i++)
+    {
+        offsets.Add(b.Length);
+        b.Append(System.Globalization.CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+    }
+
+    var xref = b.Length;
+    b.Append(System.Globalization.CultureInfo.InvariantCulture, $"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+    foreach (var o in offsets)
+    {
+        b.Append(System.Globalization.CultureInfo.InvariantCulture, $"{o:D10} 00000 n \n");
+    }
+
+    b.Append(System.Globalization.CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+    return System.Text.Encoding.ASCII.GetBytes(b.ToString());
 }
 
 static EditorDocument Doc(params Block[] blocks) => new([.. blocks]);

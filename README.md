@@ -31,7 +31,7 @@ A live network view shows how records relate, and full-text search finds anythin
 It is a native application: the interface is drawn with Avalonia and Skia, not a web view. It works
 offline, keeps no telemetry, and makes no network connections.
 
-> **Status:** early development (phases 0–2 of 6 complete). It is usable, but the security design
+> **Status:** early development (phases 0–3 of 6 complete). It is usable, but the security design
 > has not been independently audited. Keep backups of anything that matters.
 
 ## Features
@@ -57,9 +57,16 @@ offline, keeps no telemetry, and makes no network connections.
 - An interactive network graph: neighbourhood or whole vault, type filters, expand by double-click,
   drag, zoom, and **shortest path** between any two records.
 
+**Documents**
+- Add files by button or drag and drop; each file is encrypted with its own key (AES-256-GCM, chunked,
+  tamper-evident) inside the vault.
+- Native previews for images and PDF pages, text extraction from PDF, Word and text files into search.
+- Attach documents to dossiers and entities; identical files are stored once.
+- "Open with system app" uses a private decrypted copy that is wiped when the vault locks or the app closes.
+
 **Find anything**
-- Full-text search across titles, notes, tags and reference codes, accent-insensitive (“koln” finds “Köln”),
-  with highlighted snippets.
+- Full-text search across titles, notes, tags, reference codes and the text inside documents,
+  accent-insensitive (“koln” finds “Köln”), with highlighted snippets.
 - `Ctrl+K` command palette for navigation, actions and record lookup.
 
 **Interface**
@@ -75,8 +82,10 @@ offline, keeps no telemetry, and makes no network connections.
 | **Lock screen.** Choose, create, unlock or recover a vault. | **Dossiers.** Rich notes, status, sensitivity, categories and tags. |
 | <img src="docs/screenshots/connections.png" alt="Entity profile with connections panel" /> | <img src="docs/screenshots/network-path.png" alt="Network graph highlighting a path" /> |
 | **Connections.** Links read from the record's side; @-mentions link automatically. | **Network.** The shortest path between two records, highlighted. |
-| <img src="docs/screenshots/search.png" alt="Full-text search results" /> | <img src="docs/screenshots/settings-german.png" alt="Settings in German" /> |
-| **Search.** Prefix and accent-insensitive, with highlighted matches. | **Settings.** Language, auto-lock, password, reduce motion. |
+| <img src="docs/screenshots/documents.png" alt="Documents page with a PDF preview" /> | <img src="docs/screenshots/search.png" alt="Full-text search results" /> |
+| **Documents.** Encrypted files with native PDF and image previews. | **Search.** Prefix and accent-insensitive, including text inside files. |
+| <img src="docs/screenshots/settings-german.png" alt="Settings in German" /> | |
+| **Settings.** Language, auto-lock, password, reduce motion. | |
 
 ## Getting started
 
@@ -98,7 +107,7 @@ somewhere safe and offline. It is shown only once.
 
 ### Try it with demo data
 
-A fictional investigation (13 entities, 6 dossiers, 15 connections) is one command away:
+A fictional investigation (13 entities, 6 dossiers, 2 documents, 15 connections) is one command away:
 
 ```bash
 dotnet run --project tools/ByteOracle.DemoSeed
@@ -111,6 +120,7 @@ Running the command again replaces the previous demo vault. All names in it are 
 
 | | Linux | Windows | macOS |
 |---|---|---|---|
+| Decrypted copies (“open with system app”) | system temp, `byteoracle-open-*`, wiped on lock and exit | `%TEMP%`, same | `$TMPDIR`, same |
 | Vaults (default) | `~/.local/share/ByteOracle/vaults` | `%LOCALAPPDATA%\ByteOracle\vaults` | `~/Library/Application Support/ByteOracle/vaults` |
 | App settings | `~/.config/ByteOracle` | `%APPDATA%\ByteOracle` | `~/Library/Application Support/ByteOracle` |
 
@@ -176,7 +186,7 @@ docs/                        architecture, editor format, progress
 - [x] **Phase 0:** foundation, encrypted vault, app shell, English/German
 - [x] **Phase 1:** dossiers, entities, notes editor, tags, categories, full-text search
 - [x] **Phase 2:** connections, network graph, path finding, @-mentions
-- [ ] **Phase 3:** encrypted documents and attachments, previews, search inside files
+- [x] **Phase 3:** encrypted documents and attachments, previews, search inside files
 - [ ] **Phase 4:** custom entity types and fields, advanced filters, tables and images in notes
 - [ ] **Phase 5:** backup and restore, export, vault maintenance
 - [ ] **Phase 6:** polish, packaging for Linux, Windows and macOS

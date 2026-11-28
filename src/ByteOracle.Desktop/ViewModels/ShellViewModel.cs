@@ -109,7 +109,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         var entities = new NavItem("Entities", "users", services.GetRequiredService<EntitiesViewModel>);
         var graph = new NavItem("Graph", "share-2", services.GetRequiredService<NetworkViewModel>);
         var search = new NavItem("Search", "search", services.GetRequiredService<SearchViewModel>);
-        var files = new NavItem("Files", "files", () => new PlaceholderPageViewModel("Files", "files", 3));
+        var files = new NavItem("Files", "files", services.GetRequiredService<DocumentsViewModel>);
         var settings = new NavItem("Settings", "settings", services.GetRequiredService<SettingsViewModel>);
 
         Sections =
@@ -190,7 +190,12 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
     /// <summary>Navigates to the page that owns the record and opens it there.</summary>
     public async Task OpenRecordAsync(ObjectKind kind, Guid id)
     {
-        var key = kind == ObjectKind.Entity ? "Entities" : "Dossiers";
+        var key = kind switch
+        {
+            ObjectKind.Entity => "Entities",
+            ObjectKind.File => "Files",
+            _ => "Dossiers",
+        };
         var item = AllNav.First(n => n.Key == key);
         if (SelectedNav != item)
         {
@@ -204,6 +209,9 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
                 break;
             case EntitiesViewModel entities:
                 await entities.OpenAsync(id);
+                break;
+            case DocumentsViewModel documents:
+                await documents.OpenAsync(id);
                 break;
         }
     }

@@ -45,6 +45,7 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
     private readonly IRelationshipService _relationships;
     private readonly ISearchService _search;
     private readonly RecordNavigator _navigator;
+    private readonly AttachmentsFactory _attachments;
     private readonly DispatcherTimer _filterDebounce;
     private bool _suppressSelection;
     private bool _quiet;
@@ -67,7 +68,7 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     private bool _isLoading;
 
-    public DossiersViewModel(IDossierService dossiers, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator)
+    public DossiersViewModel(IDossierService dossiers, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments)
     {
         _dossiers = dossiers;
         _taxonomy = taxonomy;
@@ -77,12 +78,8 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
         _relationships = relationships;
         _search = search;
         _navigator = navigator;
-        _filterDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
-        _filterDebounce.Tick += async (_, _) =>
-        {
-            _filterDebounce.Stop();
-            await ReloadAsync();
-        };
+        _attachments = attachments;
+        _filterDebounce = Debounce.Create(220, () => ReloadAsync());
         _sessions.Register(FlushAsync);
         BuildStatusFilters();
     }
@@ -268,6 +265,8 @@ public sealed partial class DossiersViewModel : PageViewModel, IDisposable
         vm.Saved += async (_, _) => await RefreshRowAsync(vm.Id);
         Detail = vm;
         await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships, _search);
+        vm.Attachments = _attachments.Create(vm.Id);
+        await vm.Attachments.LoadAsync();
     }
 
     private async Task RefreshRowAsync(Guid id)
