@@ -23,6 +23,22 @@
     <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource BgHover}" />
     </Style>
+    <Style Selector="Button.tile">
+      <Setter Property="Width" Value="72" />
+      <Setter Property="Height" Value="72" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+      <Setter Property="Background" Value="{StaticResource BgRaised}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
   </UserControl.Styles>
 
   <c:CyberPanel Cut="10" BorderBrush="{StaticResource BorderDefault}">
@@ -42,7 +58,50 @@
         </Border>
         <ProgressBar Classes="scan" IsIndeterminate="True" IsVisible="{Binding IsImporting}" />
         <TextBlock Classes="muted small" Margin="14,10" TextWrapping="Wrap" Text="{l:Tr Attachments.Empty}" IsVisible="{Binding IsEmpty}" />
-        <ScrollViewer MaxHeight="200">
+        <!-- Images and videos -->
+        <ScrollViewer MaxHeight="232" IsVisible="{Binding HasMedia}">
+          <ItemsControl x:Name="Gallery" ItemsSource="{Binding Media}" Margin="10,8,6,2">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MediaItem">
+                <Button Classes="tile" ToolTip.Tip="{Binding Title}"
+                        Command="{Binding $parent[r:AttachmentsPanel].((vm:AttachmentsViewModel)DataContext).OpenMediaCommand}" CommandParameter="{Binding}">
+                  <Button.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{l:Tr Media.Open}" Command="{Binding Owner.OpenMediaCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                        <MenuItem.Icon><c:Icon Kind="maximize-2" Size="13" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{l:Tr Media.SetProfile}" Command="{Binding Owner.SetProfileFromTileCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" IsVisible="{Binding CanBeProfile}">
+                        <MenuItem.Icon><c:Icon Kind="square-user" Size="13" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{l:Tr Media.ShowInFiles}" Command="{Binding Owner.ShowInFilesCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                        <MenuItem.Icon><c:Icon Kind="files" Size="13" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{l:Tr Files.Detach}" Command="{Binding Owner.DetachMediaCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                        <MenuItem.Icon><c:Icon Kind="x" Size="13" /></MenuItem.Icon>
+                      </MenuItem>
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                  <Panel>
+                    <Border Background="{StaticResource BgRaised}" />
+                    <c:Icon Kind="{Binding Icon}" Size="18" Foreground="{Binding Brush}" IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                    <Border IsVisible="{Binding IsVideo}" Width="26" Height="26" CornerRadius="13" Background="#B3080B10" BorderBrush="{StaticResource Accent}" BorderThickness="1">
+                      <c:Icon Kind="play" Size="11" Foreground="{StaticResource Accent}" Margin="2,0,0,0" />
+                    </Border>
+                    <Border IsVisible="{Binding IsProfile}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="{StaticResource Accent}" Padding="3,2">
+                      <c:Icon Kind="star" Size="9" Foreground="{StaticResource AccentForeground}" />
+                    </Border>
+                  </Panel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <!-- Other files -->
+        <ScrollViewer MaxHeight="200" IsVisible="{Binding HasFiles}">
           <ItemsControl ItemsSource="{Binding Files}" Margin="0,4,0,6">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FileRow">

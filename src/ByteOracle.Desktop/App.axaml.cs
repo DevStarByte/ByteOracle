@@ -68,6 +68,9 @@ public sealed class App : Avalonia.Application
         services.AddSingleton<LockScreenIntent>();
         services.AddSingleton<FileImporter>();
         services.AddSingleton<TempFiles>();
+        services.AddSingleton<MediaCache>();
+        services.AddSingleton<VideoEngine>();
+        services.AddSingleton<MediaViewerService>();
         services.AddSingleton<AttachmentsFactory>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<LockViewModel>();

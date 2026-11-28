@@ -5,6 +5,8 @@
              xmlns:l="using:ByteOracle.Desktop.Localization"
              xmlns:chrome="using:Avalonia.Controls.Chrome"
              xmlns:svc="using:ByteOracle.Desktop.Services"
+             xmlns:rec="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:recv="using:ByteOracle.Desktop.Views.Records"
              x:Class="ByteOracle.Desktop.Views.ShellView"
              x:DataType="vm:ShellViewModel">
   <UserControl.DataTemplates>
@@ -18,6 +20,16 @@
     </DataTemplate>
   </UserControl.DataTemplates>
   <UserControl.Styles>
+    <Style Selector="Button.film">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="Button.film.current">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
     <Style Selector="Border.vsep">
       <Setter Property="Width" Value="1" />
       <Setter Property="Height" Value="12" />
@@ -196,6 +208,95 @@
         </StackPanel>
       </c:CyberPanel>
     </Panel>
+    <!-- ===== Media viewer ===== -->
+    <ContentControl Content="{Binding MediaViewer.Current}" IsVisible="{Binding MediaViewer.IsOpen}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="rec:MediaViewerViewModel">
+          <Grid RowDefinitions="Auto,*,Auto" Background="#FA050709">
+            <!-- Top bar -->
+            <Border Grid.Row="0" Padding="24,12,16,12" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="chip" VerticalAlignment="Center" Margin="0,0,14,0"><TextBlock Text="{Binding Counter}" /></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Current.Title, FallbackValue=''}" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="meta" Text="{Binding Subtitle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button Command="{Binding SetProfileCommand}" IsVisible="{Binding CanSetProfile}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <c:Icon Kind="square-user" Size="13" Foreground="{StaticResource Accent}" />
+                      <TextBlock Text="{l:Tr Media.SetProfile}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Command="{Binding RemoveProfileCommand}" IsVisible="{Binding CanRemoveProfile}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <c:Icon Kind="star" Size="13" Foreground="{StaticResource Accent}" />
+                      <TextBlock Text="{l:Tr Media.RemoveProfile}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="icon ghost" Width="34" Height="34" Command="{Binding ShowInFilesCommand}" ToolTip.Tip="{l:Tr Media.ShowInFiles}">
+                    <c:Icon Kind="files" Size="15" Foreground="{StaticResource TextSecondary}" />
+                  </Button>
+                  <Button x:Name="ViewerClose" Classes="icon ghost" Width="34" Height="34" Command="{Binding CloseCommand}" ToolTip.Tip="{l:Tr Media.Close}">
+                    <c:Icon Kind="x" Size="17" Foreground="{StaticResource TextPrimary}" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Stage -->
+            <Grid Grid.Row="1" ColumnDefinitions="64,*,64">
+              <Button Classes="icon ghost" Width="44" Height="64" HorizontalAlignment="Center" Command="{Binding PreviousCommand}" IsVisible="{Binding HasMany}" ToolTip.Tip="{l:Tr Media.Previous}">
+                <c:Icon Kind="chevron-left" Size="26" Foreground="{StaticResource TextSecondary}" />
+              </Button>
+              <Panel Grid.Column="1" Margin="0,18">
+                <Image Source="{Binding Image}" Stretch="Uniform" StretchDirection="DownOnly" IsVisible="{Binding ShowImage}" />
+                <Panel IsVisible="{Binding ShowVideo}">
+                  <recv:VideoPlayerView DataContext="{Binding Playback}" />
+                </Panel>
+                <ProgressBar Classes="scan" IsIndeterminate="True" Width="220" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" />
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" IsVisible="{Binding HasError}">
+                  <c:Icon Kind="image-off" Size="30" Foreground="{StaticResource TextMuted}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Media.LoadFailed}" />
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420" IsVisible="{Binding PlayerUnavailable}">
+                  <c:Icon Kind="film" Size="30" Foreground="{StaticResource Warning}" />
+                  <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Media.PlayerUnavailable}" />
+                </StackPanel>
+              </Panel>
+              <Button Grid.Column="2" Classes="icon ghost" Width="44" Height="64" HorizontalAlignment="Center" Command="{Binding NextCommand}" IsVisible="{Binding HasMany}" ToolTip.Tip="{l:Tr Media.Next}">
+                <c:Icon Kind="chevron-right" Size="26" Foreground="{StaticResource TextSecondary}" />
+              </Button>
+            </Grid>
+
+            <!-- Filmstrip -->
+            <Border Grid.Row="2" Padding="16,10" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" IsVisible="{Binding HasMany}">
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="rec:MediaItem">
+                      <Button Classes="film" Classes.current="{Binding IsCurrent}" Width="56" Height="56" Padding="0" CornerRadius="0" ClipToBounds="True"
+                              Background="{StaticResource BgRaised}"
+                              Command="{Binding $parent[ItemsControl].((rec:MediaViewerViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                        <Panel>
+                          <c:Icon Kind="{Binding Icon}" Size="16" Foreground="{Binding Brush}" IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNull}}" />
+                          <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                          <c:Icon Kind="play" Size="12" Foreground="{StaticResource Accent}" IsVisible="{Binding IsVideo}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,3" />
+                        </Panel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+
     <!-- ===== Confirmation dialog ===== -->
     <Panel IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="#B3080B10" />

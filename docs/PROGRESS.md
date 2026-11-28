@@ -1,6 +1,6 @@
 # ByteOracle progress
 
-Last updated: 2026-11-28 (Phase 3 complete)
+Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
 
 ## Done
 
@@ -40,6 +40,19 @@ Last updated: 2026-11-28 (Phase 3 complete)
   - Fixes found by tests: temp cleanup limited to marked folders; type-ahead timers never crash
     when the vault locks
 
+- **Photos and videos on profiles** (done):
+  - Video type detection (MP4/MOV, WebM/MKV, AVI); seekable `DecryptingStream` (random access, one
+    64 KiB chunk at a time, every chunk authenticated)
+  - Profile photo per entity (`ProfileImageId`, auto-attached, cleared on detach/delete), shown in
+    the profile header, entity list and network graph nodes; first attached photo becomes the profile photo
+  - Media gallery in the attachments panel, full-window viewer (filmstrip, ←/→, set/remove profile photo)
+  - In-app video player: LibVLCSharp core with video callbacks into a `WriteableBitmap`, reading
+    through `StreamMediaInput` (no plaintext on disk); in the viewer and on the Documents page;
+    all playback and decoded thumbnails released on lock
+  - Found by tests: VLC on Arch needs `vlc-plugin-ffmpeg` for H.264/HEVC; the player now says so
+    instead of staying black
+  - Demo vault: placeholder portraits and a generated CCTV clip
+
 ## Next: Phase 4 · Flexibility
 
 - Custom entity types and field schemas (editor in settings, typed fields on profiles)
@@ -49,6 +62,8 @@ Last updated: 2026-11-28 (Phase 3 complete)
 ## Open checks for the user
 
 - Dead keys on the physical German keyboard in the notes editor (´ + e → é)
+- Video playback of phone videos (H.264/HEVC) on Linux needs `vlc-plugin-ffmpeg` installed
+- Video tiles have no thumbnail yet (film icon); frame thumbnails could come from VLC later
 
 ## Remaining phases
 

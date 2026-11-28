@@ -12,4 +12,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Fictional CCTV clip (generated, no real footage) -->
+    <EmbeddedResource Include="Assets\pier41-cam03.webm" LogicalName="pier41-cam03.webm" />
+  </ItemGroup>
 </Project>

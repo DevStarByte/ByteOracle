@@ -190,6 +190,11 @@ internal sealed class FileService(IVaultDatabase database, EncryptedBlobStore bl
         var attachType = await AttachTypeIdAsync(context, cancellationToken);
         var links = await context.Relationships.Where(r => r.TypeId == attachType && r.SourceId == fileId && r.TargetId == recordId).ToListAsync(cancellationToken);
         context.Relationships.RemoveRange(links);
+        foreach (var portrait in await context.Entities.Where(e => e.Id == recordId && e.ProfileImageId == fileId).ToListAsync(cancellationToken))
+        {
+            portrait.ProfileImageId = null; // a profile photo must stay attached to its entity
+        }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 

@@ -104,10 +104,11 @@ public sealed class DocumentsTests
         await page.ActivateAsync();
         await page.OpenAsync(hale.Id);
         Pump();
-        Assert.Single(page.Detail!.Attachments!.Files);
+        Assert.Single(page.Detail!.Attachments!.Media); // images appear in the gallery
         Assert.True(page.Detail.Connections!.IsEmpty);
         await page.Detail.Attachments.AttachAsync([Picked("alias-list.txt", Encoding.UTF8.GetBytes("Known aliases: V. Hale, 'the broker'"))]);
-        Assert.Equal(2, page.Detail.Attachments.Files.Count);
+        Assert.Single(page.Detail.Attachments.Files);
+        Assert.Equal(2, page.Detail.Attachments.Count);
         Snap(window, "23-entity-attachments");
 
         // Open the attachment: lands on the documents page.
@@ -147,7 +148,7 @@ public sealed class DocumentsTests
         window.Close();
     }
 
-    private static PickedFile Picked(string name, byte[] data) => new(name, () => Task.FromResult<Stream>(new MemoryStream(data)));
+    internal static PickedFile Picked(string name, byte[] data) => new(name, () => Task.FromResult<Stream>(new MemoryStream(data)));
 
     private static byte[] Pdf(string text)
     {
@@ -180,7 +181,7 @@ public sealed class DocumentsTests
     }
 
     /// <summary>A synthetic "camera still" drawn with Avalonia, encoded as PNG.</summary>
-    private static byte[] RenderPng()
+    internal static byte[] RenderPng()
     {
         using var bitmap = new RenderTargetBitmap(new PixelSize(640, 400));
         using (var ctx = bitmap.CreateDrawingContext())
@@ -204,7 +205,7 @@ public sealed class DocumentsTests
         return stream.ToArray();
     }
 
-    private static void Pump()
+    internal static void Pump()
     {
         for (var i = 0; i < 6; i++)
         {
@@ -212,7 +213,7 @@ public sealed class DocumentsTests
         }
     }
 
-    private static void Snap(MainWindow window, string name)
+    internal static void Snap(MainWindow window, string name)
     {
         Pump();
         Directory.CreateDirectory(ShotDir);
@@ -220,7 +221,7 @@ public sealed class DocumentsTests
         frame?.Save(Path.Combine(ShotDir, name + ".png"), new PngBitmapEncoderOptions());
     }
 
-    private sealed class FilePlatform : IPlatformServices
+    internal sealed class FilePlatform : IPlatformServices
     {
         public MemoryStream Saved { get; } = new();
 

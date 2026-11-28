@@ -499,12 +499,28 @@ public sealed class NetworkGraph : Control
 
                 context.DrawGeometry(fill, stroke, g);
             }
+            else if (node.Image is { } image)
+            {
+                // Photo cropped to a circle (centre square of the image), ring drawn on top.
+                var box = new Rect(p.X - r, p.Y - r, r * 2, r * 2);
+                var size = image.Size;
+                var side = Math.Min(size.Width, size.Height);
+                var source = new Rect((size.Width - side) / 2, (size.Height - side) / 2, side, side);
+                context.DrawEllipse(fill, null, p, r, r);
+                using (context.PushGeometryClip(new EllipseGeometry(box)))
+                using (context.PushOpacity(dimmed ? 0.3 : 1))
+                {
+                    context.DrawImage(image, source, box);
+                }
+
+                context.DrawEllipse(null, stroke, p, r, r);
+            }
             else
             {
                 context.DrawEllipse(fill, stroke, p, r, r);
             }
 
-            if (!string.IsNullOrEmpty(node.Glyph))
+            if (!string.IsNullOrEmpty(node.Glyph) && (node.Image is null || node.Shape != GraphNodeShape.Circle))
             {
                 var glyph = new FormattedText(node.Glyph, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(IconFont), r * 0.95,
                     new SolidColorBrush(Color.FromArgb(dimmed ? (byte)80 : (byte)255, color.R, color.G, color.B)));

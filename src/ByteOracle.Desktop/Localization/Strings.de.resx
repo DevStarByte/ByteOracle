@@ -368,4 +368,24 @@
   <data name="Attachments.Empty" xml:space="preserve"><value>Keine Dateien angehängt. Dateien hinzufügen oder hierher ziehen.</value></data>
   <data name="Attachments.Add" xml:space="preserve"><value>Dateien anhängen</value></data>
   <data name="Files.AddedOn" xml:space="preserve"><value>Hinzugefügt</value></data>
+  <data name="Files.Category.Video" xml:space="preserve"><value>Videos</value></data>
+  <data name="Media.Title" xml:space="preserve"><value>Medien</value></data>
+  <data name="Media.SetProfile" xml:space="preserve"><value>Als Profilfoto festlegen</value></data>
+  <data name="Media.RemoveProfile" xml:space="preserve"><value>Profilfoto entfernen</value></data>
+  <data name="Media.IsProfile" xml:space="preserve"><value>Profilfoto</value></data>
+  <data name="Media.ProfileSet" xml:space="preserve"><value>Profilfoto aktualisiert</value></data>
+  <data name="Media.ProfileRemoved" xml:space="preserve"><value>Profilfoto entfernt</value></data>
+  <data name="Media.ShowInFiles" xml:space="preserve"><value>In Dokumenten zeigen</value></data>
+  <data name="Media.Close" xml:space="preserve"><value>Schließen (Esc)</value></data>
+  <data name="Media.Previous" xml:space="preserve"><value>Zurück (←)</value></data>
+  <data name="Media.Next" xml:space="preserve"><value>Weiter (→)</value></data>
+  <data name="Media.Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Media.LoadFailed" xml:space="preserve"><value>Diese Datei kann nicht angezeigt werden.</value></data>
+  <data name="Media.Play" xml:space="preserve"><value>Abspielen (Leertaste)</value></data>
+  <data name="Media.Pause" xml:space="preserve"><value>Pause (Leertaste)</value></data>
+  <data name="Media.Mute" xml:space="preserve"><value>Stumm (M)</value></data>
+  <data name="Media.Unmute" xml:space="preserve"><value>Ton an (M)</value></data>
+  <data name="Media.PlayerUnavailable" xml:space="preserve"><value>Für die Videowiedergabe wird VLC benötigt. Installiere das Paket „vlc“ (Linux) und starte ByteOracle neu.</value></data>
+  <data name="Media.PlaybackFailed" xml:space="preserve"><value>Dieses Video kann nicht abgespielt werden.</value></data>
+  <data name="Media.NoPicture" xml:space="preserve"><value>Es konnte kein Bild dekodiert werden. Für dieses Videoformat fehlt eine VLC-Komponente (unter Arch Linux: das Paket „vlc-plugin-ffmpeg“).</value></data>
 </root>

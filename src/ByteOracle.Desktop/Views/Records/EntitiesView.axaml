@@ -82,8 +82,11 @@
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:EntityRow">
                 <Grid ColumnDefinitions="Auto,*" Margin="14,9,14,10">
-                  <Border Width="34" Height="34" Background="{StaticResource BgRaised}" BorderBrush="{Binding Type.Brush}" BorderThickness="0,0,0,2" Margin="0,0,12,0" VerticalAlignment="Top">
-                    <c:Icon Kind="{Binding Type.Icon}" Size="15" Foreground="{Binding Type.Brush}" />
+                  <Border Width="34" Height="34" Background="{StaticResource BgRaised}" BorderBrush="{Binding Type.Brush}" BorderThickness="0,0,0,2" Margin="0,0,12,0" VerticalAlignment="Top" ClipToBounds="True">
+                    <Panel>
+                      <c:Icon Kind="{Binding Type.Icon}" Size="15" Foreground="{Binding Type.Brush}" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNull}}" />
+                      <Image Source="{Binding Portrait}" Stretch="UniformToFill" />
+                    </Panel>
                   </Border>
                   <StackPanel Grid.Column="1" Spacing="2">
                     <Grid ColumnDefinitions="*,Auto,Auto">
@@ -142,10 +145,19 @@
               </Border>
 
               <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,14,0,0">
-                <Panel Width="58" Height="58" Margin="0,0,16,0" VerticalAlignment="Top">
+                <Panel Width="58" Height="58" Margin="0,0,16,0" VerticalAlignment="Top" IsVisible="{Binding !HasPortrait}">
                   <Path Data="M0,9 L9,0 L58,0 L58,49 L49,58 L0,58 Z" Fill="{StaticResource BgRaised}" Stroke="{Binding Type.Brush}" StrokeThickness="1.2" />
                   <c:Icon Kind="{Binding Type.Icon}" Size="24" Foreground="{Binding Type.Brush}" />
                 </Panel>
+                <!-- Profile photo: click to view it full size -->
+                <Button x:Name="PortraitButton" Width="88" Height="88" Margin="0,0,16,0" Padding="0" VerticalAlignment="Top" Background="Transparent" BorderThickness="0"
+                        Cursor="Hand" IsVisible="{Binding HasPortrait}" Command="{Binding OpenPortraitCommand}" ToolTip.Tip="{l:Tr Media.IsProfile}">
+                  <Panel>
+                    <Image Source="{Binding Portrait}" Stretch="UniformToFill" Clip="M0,13 L13,0 L88,0 L88,75 L75,88 L0,88 Z" />
+                    <Path Data="M0.6,13 L13,0.6 L87.4,0.6 L87.4,75 L75,87.4 L0.6,87.4 Z" Stroke="{Binding Type.Brush}" StrokeThickness="1.4" />
+                    <Path Data="M0,13 L13,0 L13,4 L4,13 Z" Fill="{Binding Type.Brush}" />
+                  </Panel>
+                </Button>
                 <StackPanel Grid.Column="1">
                   <TextBox x:Name="TitleBox" Classes="inline titleField" Text="{Binding Title}" PlaceholderText="{l:Tr Record.NamePlaceholder}" />
                   <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />

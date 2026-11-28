@@ -68,6 +68,23 @@ folder can still be chosen; the vault folder itself is always `0700`.
 window size and the **paths and names** of recently opened vaults. Nothing else. Logs
 (`~/.local/share/ByteOracle/logs`) never contain record contents, passwords or keys.
 
+## Files, photos and video
+
+- **Blob store:** each file is encrypted with its own key (HKDF of the file key and the blob id),
+  in 64 KiB AES-256-GCM chunks whose additional data binds blob id, chunk index and the final flag,
+  so reordering, swapping or truncating chunks is detected.
+- **Random access:** `DecryptingStream` is a read-only, seekable stream that decrypts and verifies
+  one chunk at a time. VLC reads videos through it (`StreamMediaInput`), so seeking works and no
+  plaintext is written to disk.
+- **Rendering:** VLC runs with video callbacks (`RV32`) and decodes into a native buffer; each frame
+  is copied into a `WriteableBitmap` on the UI thread and drawn by `VideoSurface`. There is no
+  native child window, so the player composes like any other Avalonia control. The buffer is wiped
+  before it is freed.
+- **Lifetime:** `VideoEngine` creates libvlc on first use and tracks every playback; `MediaCache` keeps
+  decoded thumbnails in memory. Both release everything when the vault locks, and the media viewer closes.
+- **Profile photos:** `Entity.ProfileImageId` points at an attached image file. Setting it attaches
+  the file; detaching or deleting the file clears it.
+
 ## Design system
 
 Tokens live in `src/ByteOracle.Desktop/Themes/Tokens.axaml`, control styles in `Controls.axaml`.

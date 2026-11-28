@@ -28,5 +28,17 @@ those components only.
 | Docnet.Core (bundles PDFium) | MIT; PDFium: BSD-3-Clause / Apache 2.0 |
 | DocumentFormat.OpenXml | MIT |
 | Serilog.Extensions.Hosting, Serilog.Sinks.File | Apache License 2.0 |
+| LibVLCSharp | LGPL 2.1 or later |
+| VLC / libvlc (VideoLAN.LibVLC.Windows, VideoLAN.LibVLC.Mac; on Linux the system's VLC) | LGPL 2.1 or later (some plugins GPL 2.0 or later) |
+
+### LGPL components (video playback)
+
+LibVLCSharp and libvlc are used as separate, dynamically loaded libraries and are not modified.
+Their source code is available from VideoLAN (https://code.videolan.org/videolan/LibVLCSharp,
+https://code.videolan.org/videolan/vlc). As the LGPL requires, you may replace these libraries
+with your own modified versions, and the restrictions of ByteOracle's license do not prevent the
+reverse engineering needed to debug such replacements. On Linux, ByteOracle uses the VLC installed
+by your distribution.
 
 Test-only dependencies (xUnit, Microsoft.NET.Test.Sdk, Avalonia.Headless) are not part of the application.
+The demo vault's portraits and CCTV clip are generated placeholders, not real people or footage.

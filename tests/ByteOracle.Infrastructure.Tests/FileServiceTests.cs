@@ -269,4 +269,18 @@ public sealed class MediaTests : IAsyncLifetime
         await _files.DeleteAsync(photo.File.Id);
         Assert.Null((await _entities.GetAsync(hale.Id))!.ProfileImageId);
     }
+
+    [Fact]
+    public async Task Detaching_the_profile_photo_clears_it()
+    {
+        var types = await _entities.ListTypesAsync();
+        var hale = await _entities.CreateAsync(new EntityInput("Viktor Hale", "", types[0].Id, Sensitivity.Internal, [], "", ""));
+        var photo = await _files.ImportAsync(new MemoryStream(Png), "hale.png", hale.Id);
+        await _entities.SetProfileImageAsync(hale.Id, photo.File.Id);
+
+        await _files.DetachAsync(photo.File.Id, hale.Id);
+
+        Assert.Null((await _entities.GetAsync(hale.Id))!.ProfileImageId);
+        Assert.NotNull(await _files.GetAsync(photo.File.Id)); // the file itself stays in the vault
+    }
 }

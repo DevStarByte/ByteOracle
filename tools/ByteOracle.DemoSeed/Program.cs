@@ -230,6 +230,22 @@ await files.ImportAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
     "Courier sightings (unverified)\n\n14 Nov 22:41  arrives on foot from tram stop\n14 Nov 22:47  envelope handed to night supervisor\n" +
     "28 Nov 22:39  same route, grey backpack\n")), "courier-log.txt", e["courier"]);
 
+// ------------------------------------------------------------------ photos and video (placeholder art, no real people)
+async Task Portrait(string key, string fileName, uint tint)
+{
+    var photo = await files.ImportAsync(new MemoryStream(PortraitPng(tint)), fileName, e[key]);
+    await entities.SetProfileImageAsync(e[key], photo.File.Id);
+}
+
+await Portrait("hale", "hale-portrait.png", 0x5A6E8C);
+await Portrait("lindqvist", "lindqvist-badge-photo.png", 0x3E8C7A);
+await Portrait("brandt", "brandt-id-card.png", 0x8C6A3E);
+await Portrait("sokolova", "sokolova-portrait.png", 0x7A4E8C);
+await using (var clip = typeof(Program).Assembly.GetManifestResourceStream("pier41-cam03.webm")!)
+{
+    await files.ImportAsync(clip, "pier41-cam03.webm", e["courier"]);
+}
+
 await services.GetRequiredService<ISearchService>().RebuildAsync();
 vault.Lock();
 RememberVault(configDir, created.Vault.FolderPath, created.Vault.Name);
@@ -327,6 +343,81 @@ static byte[] DemoPdf(string[] lines)
 
     b.Append(System.Globalization.CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
     return System.Text.Encoding.ASCII.GetBytes(b.ToString());
+}
+
+/// <summary>A 256x256 placeholder portrait (head-and-shoulders silhouette on a tinted gradient), encoded as PNG.</summary>
+static byte[] PortraitPng(uint tint)
+{
+    const int size = 256;
+    var (tr, tg, tb) = ((tint >> 16) & 0xFF, (tint >> 8) & 0xFF, tint & 0xFF);
+    var raw = new byte[size * ((size * 3) + 1)];
+    for (var y = 0; y < size; y++)
+    {
+        var row = y * ((size * 3) + 1);
+        raw[row] = 0; // filter: none
+        for (var x = 0; x < size; x++)
+        {
+            var shade = 0.25 + (0.55 * (1 - (y / (double)size)));
+            var head = Math.Pow((x - 128) / 46.0, 2) + Math.Pow((y - 104) / 56.0, 2) <= 1;
+            var shoulders = y > 168 && Math.Pow((x - 128) / 104.0, 2) + Math.Pow((y - 262) / 96.0, 2) <= 1;
+            var figure = head || shoulders;
+            var scan = y % 4 == 0 ? 0.92 : 1.0;
+            double r = tr * shade, g = tg * shade, b = tb * shade;
+            if (figure)
+            {
+                (r, g, b) = (16, 24, 32);
+            }
+
+            var i = row + 1 + (x * 3);
+            raw[i] = (byte)Math.Clamp(r * scan, 0, 255);
+            raw[i + 1] = (byte)Math.Clamp(g * scan, 0, 255);
+            raw[i + 2] = (byte)Math.Clamp(b * scan, 0, 255);
+        }
+    }
+
+    using var png = new MemoryStream();
+    png.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+    var header = new byte[13];
+    System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(header, size);
+    System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), size);
+    header[8] = 8; // bit depth
+    header[9] = 2; // RGB
+    PngChunk(png, "IHDR", header);
+    using (var compressed = new MemoryStream())
+    {
+        using (var z = new System.IO.Compression.ZLibStream(compressed, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+        {
+            z.Write(raw);
+        }
+
+        PngChunk(png, "IDAT", compressed.ToArray());
+    }
+
+    PngChunk(png, "IEND", []);
+    return png.ToArray();
+}
+
+static void PngChunk(Stream output, string type, byte[] data)
+{
+    Span<byte> word = stackalloc byte[4];
+    System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(word, data.Length);
+    output.Write(word);
+    var typed = new byte[4 + data.Length];
+    System.Text.Encoding.ASCII.GetBytes(type, typed);
+    data.CopyTo(typed, 4);
+    output.Write(typed);
+    var crc = 0xFFFFFFFFu;
+    foreach (var value in typed)
+    {
+        crc ^= value;
+        for (var k = 0; k < 8; k++)
+        {
+            crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+        }
+    }
+
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(word, ~crc);
+    output.Write(word);
 }
 
 static EditorDocument Doc(params Block[] blocks) => new([.. blocks]);

@@ -12,8 +12,16 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ByteOracle.Desktop.ViewModels.Records;
 
-public sealed record EntityRow(EntityListItem Item, TypeChoice Type)
+public sealed partial class EntityRow(EntityListItem item, TypeChoice type) : ObservableObject
 {
+    /// <summary>Profile photo thumbnail (owned by the media cache), or null.</summary>
+    [ObservableProperty]
+    private Avalonia.Media.Imaging.Bitmap? _portrait;
+
+    public EntityListItem Item { get; } = item;
+
+    public TypeChoice Type { get; } = type;
+
     public Guid Id => Item.Id;
 
     public IBrush SensitivityBrush => RecordLabels.SensitivityBrush(Item.Sensitivity);
@@ -54,6 +62,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     private readonly ISearchService _search;
     private readonly RecordNavigator _navigator;
     private readonly AttachmentsFactory _attachments;
+    private readonly MediaCache _media;
     private readonly DispatcherTimer _filterDebounce;
     private List<TypeChoice> _types = [];
     private bool _suppressSelection;
@@ -73,8 +82,9 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     private TypeFilter? _activeFilter;
 
-    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments)
+    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments, MediaCache media)
     {
+        _media = media;
         _entities = entities;
         _taxonomy = taxonomy;
         _sessions = sessions;
@@ -276,6 +286,10 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
         SelectedRow = Rows.FirstOrDefault(r => r.Id == selected);
         _suppressSelection = false;
         OnPropertyChanged(nameof(IsEmpty));
+        foreach (var row in Rows.Where(r => r.Item.ProfileImageId is not null).ToList())
+        {
+            row.Portrait = await _media.GetThumbnailAsync(row.Item.ProfileImageId!.Value);
+        }
     }
 
     private async Task LoadDetailAsync(Guid id)
@@ -294,9 +308,20 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
         vm.Saved += async (_, _) => await ReloadAsync();
         Detail = vm;
         await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships, _search);
-        vm.Attachments = _attachments.Create(vm.Id);
-        await vm.Attachments.LoadAsync();
+        var attachments = _attachments.CreateForEntity(vm.Id, detail.ProfileImageId);
+        attachments.ProfileImageChanged += async (_, _) =>
+        {
+            vm.ProfileImageId = attachments.ProfileImageId;
+            await LoadPortraitAsync(vm);
+            await ReloadAsync();
+        };
+        vm.Attachments = attachments;
+        await LoadPortraitAsync(vm);
+        await attachments.LoadAsync();
     }
+
+    private async Task LoadPortraitAsync(EntityDetailViewModel vm) =>
+        vm.Portrait = vm.ProfileImageId is { } id ? await _media.GetThumbnailAsync(id) : null;
 
     private void ClearDetail()
     {

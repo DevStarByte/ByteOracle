@@ -101,6 +101,31 @@ public sealed partial class MainWindow : Window
             shell.LockCommand.Execute(null);
             e.Handled = true;
         }
+        else if (shell.MediaViewer.Current is { } viewer && shell.Dialogs.Current is null)
+        {
+            switch (e.Key)
+            {
+                case Key.Escape:
+                    viewer.CloseCommand.Execute(null);
+                    break;
+                case Key.Left:
+                    viewer.PreviousCommand.Execute(null);
+                    break;
+                case Key.Right:
+                    viewer.NextCommand.Execute(null);
+                    break;
+                case Key.Space:
+                    viewer.TogglePlay();
+                    break;
+                case Key.M:
+                    viewer.ToggleMute();
+                    break;
+                default:
+                    return;
+            }
+
+            e.Handled = true;
+        }
         else if (shell.Palette.IsOpen)
         {
             switch (e.Key)

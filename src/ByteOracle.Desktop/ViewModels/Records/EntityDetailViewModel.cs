@@ -1,6 +1,8 @@
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using ByteOracle.Application.Records;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ByteOracle.Desktop.ViewModels.Records;
 
@@ -22,6 +24,10 @@ public sealed partial class EntityDetailViewModel : RecordDetailViewModel
     [ObservableProperty]
     private TypeChoice? _type;
 
+    /// <summary>Decoded profile photo (owned by the media cache), or null.</summary>
+    [ObservableProperty]
+    private Bitmap? _portrait;
+
     public EntityDetailViewModel(EntityDetail detail, IEntityService entities, IReadOnlyList<TypeChoice> types, IReadOnlyList<string> allTags)
         : base(detail.Id, detail.RefCode, detail.CreatedAtUtc, allTags)
     {
@@ -37,6 +43,7 @@ public sealed partial class EntityDetailViewModel : RecordDetailViewModel
             Tags.Add(tag.Name);
         }
 
+        ProfileImageId = detail.ProfileImageId;
         IsPinned = detail.IsPinned;
         IsArchived = detail.IsArchived;
         UpdatedAtUtc = detail.UpdatedAtUtc;
@@ -44,6 +51,16 @@ public sealed partial class EntityDetailViewModel : RecordDetailViewModel
     }
 
     public IReadOnlyList<TypeChoice> Types { get; }
+
+    public Guid? ProfileImageId { get; set; }
+
+    public bool HasPortrait => Portrait is not null;
+
+    partial void OnPortraitChanged(Bitmap? value) => OnPropertyChanged(nameof(HasPortrait));
+
+    [RelayCommand]
+    private Task OpenPortraitAsync() =>
+        ProfileImageId is { } id && Attachments is { } attachments ? attachments.OpenMediaAsync(id) : Task.CompletedTask;
 
     protected override async Task<DateTime> SaveCoreAsync()
     {

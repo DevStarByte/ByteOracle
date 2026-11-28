@@ -64,6 +64,14 @@ offline, keeps no telemetry, and makes no network connections.
 - Attach documents to dossiers and entities; identical files are stored once.
 - "Open with system app" uses a private decrypted copy that is wiped when the vault locks or the app closes.
 
+**Photos and videos**
+- Images and videos attached to a person or dossier appear as a gallery on the profile.
+- Profile photos on entity profiles, in the entity list and on the person's node in the network graph.
+  The first photo you attach to someone becomes their profile photo; change it any time.
+- Full-window viewer with previous/next (`←` `→`), a filmstrip, and an **in-app video player**
+  (play/pause with `Space`, seek, volume, mute with `M`). Built on VLC: videos are decrypted
+  on the fly in memory, never written to disk, and playback stops when the vault locks.
+
 **Find anything**
 - Full-text search across titles, notes, tags, reference codes and the text inside documents,
   accent-insensitive (“koln” finds “Köln”), with highlighted snippets.
@@ -84,6 +92,8 @@ offline, keeps no telemetry, and makes no network connections.
 | **Connections.** Links read from the record's side; @-mentions link automatically. | **Network.** The shortest path between two records, highlighted. |
 | <img src="docs/screenshots/documents.png" alt="Documents page with a PDF preview" /> | <img src="docs/screenshots/search.png" alt="Full-text search results" /> |
 | **Documents.** Encrypted files with native PDF and image previews. | **Search.** Prefix and accent-insensitive, including text inside files. |
+| <img src="docs/screenshots/media-profile.png" alt="Entity profile with photo and media gallery" /> | <img src="docs/screenshots/media-viewer.png" alt="Media viewer playing a video" /> |
+| **Photos.** Profile photo and a gallery of attached images and videos. | **Viewer.** Full-window photos and in-app video playback, decrypted in memory. |
 | <img src="docs/screenshots/settings-german.png" alt="Settings in German" /> | |
 | **Settings.** Language, auto-lock, password, reduce motion. | |
 
@@ -93,6 +103,9 @@ offline, keeps no telemetry, and makes no network connections.
 
 - [.NET SDK 11](https://dotnet.microsoft.com/download) (the repository's `global.json` selects it)
 - Linux (X11, or Wayland through XWayland), Windows 10 or later, or macOS 12 or later
+- For video playback on Linux: VLC from your distribution (`vlc`; on Arch Linux also `vlc-plugin-ffmpeg`
+  for H.264/HEVC videos, e.g. from phones). Windows and macOS builds include VLC's engine.
+  Everything else works without it.
 
 ### Run
 
@@ -107,7 +120,7 @@ somewhere safe and offline. It is shown only once.
 
 ### Try it with demo data
 
-A fictional investigation (13 entities, 6 dossiers, 2 documents, 15 connections) is one command away:
+A fictional investigation (13 entities, 6 dossiers, documents, placeholder portraits, a CCTV clip, 15 connections) is one command away:
 
 ```bash
 dotnet run --project tools/ByteOracle.DemoSeed
@@ -120,7 +133,7 @@ Running the command again replaces the previous demo vault. All names in it are 
 
 | | Linux | Windows | macOS |
 |---|---|---|---|
-| Decrypted copies (“open with system app”) | system temp, `byteoracle-open-*`, wiped on lock and exit | `%TEMP%`, same | `$TMPDIR`, same |
+| Decrypted copies (“open with system app” only; previews and videos stay in memory) | system temp, `byteoracle-open-*`, wiped on lock and exit | `%TEMP%`, same | `$TMPDIR`, same |
 | Vaults (default) | `~/.local/share/ByteOracle/vaults` | `%LOCALAPPDATA%\ByteOracle\vaults` | `~/Library/Application Support/ByteOracle/vaults` |
 | App settings | `~/.config/ByteOracle` | `%APPDATA%\ByteOracle` | `~/Library/Application Support/ByteOracle` |
 
@@ -142,6 +155,8 @@ recently opened vaults. Set `BYTEORACLE_HOME=/some/folder` to keep all app state
 | `@` | Mention a record |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
 | `Ctrl+Click` | Open a link in notes |
+| `←` / `→` / `Esc` | Media viewer: previous / next / close |
+| `Space` / `M` | Media viewer: play or pause video / mute |
 
 ## Security model
 
@@ -151,6 +166,8 @@ recently opened vaults. Set `BYTEORACLE_HOME=/some/folder` to keep all app state
 - **At rest:** the database file is unreadable without the key; tests check that it carries no plaintext.
 - **In memory:** keys live in pinned buffers that are zeroed on lock (best effort in a managed runtime).
 - **On disk:** vault folders are created with owner-only permissions (`0700`) on Linux and macOS.
+- **Media:** thumbnails, previews and video frames are decrypted into memory only and released on lock;
+  VLC reads videos through a decrypting stream, with network lookups and its media library disabled.
 - **No network:** ByteOracle opens no connections and contains no telemetry or update checks.
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
@@ -186,7 +203,7 @@ docs/                        architecture, editor format, progress
 - [x] **Phase 0:** foundation, encrypted vault, app shell, English/German
 - [x] **Phase 1:** dossiers, entities, notes editor, tags, categories, full-text search
 - [x] **Phase 2:** connections, network graph, path finding, @-mentions
-- [x] **Phase 3:** encrypted documents and attachments, previews, search inside files
+- [x] **Phase 3:** encrypted documents and attachments, previews, search inside files, photos and in-app video
 - [ ] **Phase 4:** custom entity types and fields, advanced filters, tables and images in notes
 - [ ] **Phase 5:** backup and restore, export, vault maintenance
 - [ ] **Phase 6:** polish, packaging for Linux, Windows and macOS

@@ -96,8 +96,10 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         EditSessions sessions,
         RecordNavigator navigator,
         DialogService dialogs,
+        MediaViewerService mediaViewer,
         Application.Search.ISearchService searchService)
     {
+        MediaViewer = mediaViewer;
         _vault = vault;
         _autoLock = autoLock;
         _sessions = sessions;
@@ -140,6 +142,8 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
 
     public DialogService Dialogs { get; }
 
+    public MediaViewerService MediaViewer { get; }
+
     public string VaultName => _vault.Current?.Name ?? string.Empty;
 
     public string VaultPath => _vault.Current?.FolderPath ?? string.Empty;
@@ -179,6 +183,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _clock.Stop();
+        MediaViewer.Close();
         _navigator.Detach();
         Loc.Instance.CultureChanged -= OnCultureChanged;
         foreach (var item in AllNav)

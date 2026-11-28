@@ -22,6 +22,7 @@ public static class FileLabels
     public static string Icon(FileCategory category) => category switch
     {
         FileCategory.Image => "image",
+        FileCategory.Video => "film",
         FileCategory.Pdf => "file-text",
         FileCategory.Document => "file-text",
         FileCategory.Text => "file-text",
@@ -31,6 +32,7 @@ public static class FileLabels
     public static IBrush Brush(FileCategory category) => new SolidColorBrush(Color.Parse(category switch
     {
         FileCategory.Image => "#D55181",
+        FileCategory.Video => "#C98500",
         FileCategory.Pdf => "#FF3B55",
         FileCategory.Document => "#3987E5",
         FileCategory.Text => "#8A9AAB",
@@ -89,6 +91,7 @@ public enum PreviewKind
     Image,
     Pdf,
     Text,
+    Video,
 }
 
 /// <summary>Detail of one file: editable metadata (autosaved), preview, attachments.</summary>
@@ -98,6 +101,7 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
     private readonly IFilePreviewService _preview;
     private readonly ISearchService _search;
     private readonly RecordNavigator _navigator;
+    private readonly VideoEngine? _video;
     private readonly DispatcherTimer _debounce;
     private readonly DispatcherTimer _attachDebounce;
     private string _savedFingerprint;
@@ -125,6 +129,12 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
     private Bitmap? _previewImage;
 
     [ObservableProperty]
+    private VideoPlayback? _playback;
+
+    [ObservableProperty]
+    private bool _playerUnavailable;
+
+    [ObservableProperty]
     private int _pageIndex;
 
     [ObservableProperty]
@@ -133,8 +143,9 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _attachQuery = string.Empty;
 
-    public FileDetailViewModel(FileDetail detail, IFileService files, IFilePreviewService preview, ISearchService search, RecordNavigator navigator, IReadOnlyList<string> allTags)
+    public FileDetailViewModel(FileDetail detail, IFileService files, IFilePreviewService preview, ISearchService search, RecordNavigator navigator, IReadOnlyList<string> allTags, VideoEngine? video = null)
     {
+        _video = video;
         Detail = detail;
         _files = files;
         _preview = preview;
@@ -196,6 +207,8 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
 
     public bool HasNoPreview => PreviewKind == PreviewKind.None;
 
+    public bool IsVideo => PreviewKind == PreviewKind.Video;
+
     public bool HasImage => IsImage || IsPdf;
 
     public bool IsNotAttached => AttachedTo.Count == 0;
@@ -227,6 +240,12 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
                     break;
                 case FileCategory.Pdf:
                     await ShowPageAsync(0);
+                    break;
+                case FileCategory.Video when _video is not null:
+                    // Prepared paused; playback starts when the user presses play.
+                    Playback = _video.Create(await _files.OpenReadAsync(Detail.Id));
+                    PlayerUnavailable = Playback is null;
+                    PreviewKind = Playback is null ? PreviewKind.None : PreviewKind.Video;
                     break;
                 default:
                     PreviewKind = Detail.TextPreview.Length > 0 ? PreviewKind.Text : PreviewKind.None;
@@ -272,6 +291,8 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
         _attachDebounce.Stop();
         PreviewImage?.Dispose();
         PreviewImage = null;
+        Playback?.Dispose();
+        Playback = null;
     }
 
     partial void OnTitleChanged(string value) => MarkDirty();
@@ -288,6 +309,7 @@ public sealed partial class FileDetailViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsLoadingPreview));
         OnPropertyChanged(nameof(HasNoPreview));
         OnPropertyChanged(nameof(HasImage));
+        OnPropertyChanged(nameof(IsVideo));
     }
 
     partial void OnPageIndexChanged(int value) => OnPropertyChanged(nameof(PageLabel));
@@ -450,6 +472,7 @@ public sealed partial class DocumentsViewModel : PageViewModel, IDisposable
     private readonly DialogService _dialogs;
     private readonly INotifier _notifier;
     private readonly EditSessions _sessions;
+    private readonly VideoEngine _video;
     private readonly DispatcherTimer _filterDebounce;
     private bool _suppressSelection;
 
@@ -476,8 +499,9 @@ public sealed partial class DocumentsViewModel : PageViewModel, IDisposable
 
     public DocumentsViewModel(
         IFileService files, IFilePreviewService preview, ISearchService search, ITaxonomyService taxonomy, RecordNavigator navigator,
-        FileImporter importer, TempFiles temp, IPlatformServices platform, DialogService dialogs, INotifier notifier, EditSessions sessions)
+        FileImporter importer, TempFiles temp, IPlatformServices platform, DialogService dialogs, INotifier notifier, EditSessions sessions, VideoEngine video)
     {
+        _video = video;
         _files = files;
         _preview = preview;
         _search = search;
@@ -730,7 +754,7 @@ public sealed partial class DocumentsViewModel : PageViewModel, IDisposable
 
         var tags = (await _taxonomy.ListTagsAsync()).Select(t => t.Name).ToList();
         Detail?.Dispose();
-        var vm = new FileDetailViewModel(detail, _files, _preview, _search, _navigator, tags);
+        var vm = new FileDetailViewModel(detail, _files, _preview, _search, _navigator, tags, _video);
         vm.Saved += async (_, _) => await ReloadAsync();
         Detail = vm;
         await vm.LoadPreviewAsync();

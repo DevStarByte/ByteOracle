@@ -224,10 +224,15 @@
                           <SelectableTextBlock Text="{Binding Detail.TextPreview}" FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap"
                                                Foreground="{StaticResource TextSecondary}" Margin="16" />
                         </ScrollViewer>
+                        <!-- Videos play in the app, decrypted in memory -->
+                        <Panel IsVisible="{Binding IsVideo}">
+                          <r:VideoPlayerView DataContext="{Binding Playback}" />
+                        </Panel>
                         <ProgressBar Classes="scan" IsIndeterminate="True" IsVisible="{Binding IsLoadingPreview}" VerticalAlignment="Top" />
-                        <StackPanel IsVisible="{Binding HasNoPreview}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                        <StackPanel IsVisible="{Binding HasNoPreview}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="380">
                           <c:Icon Kind="{Binding Icon}" Size="30" Foreground="{Binding Brush}" />
                           <TextBlock Classes="subtitle" HorizontalAlignment="Center" Text="{l:Tr Files.NoPreview}" />
+                          <TextBlock Classes="muted small" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Media.PlayerUnavailable}" IsVisible="{Binding PlayerUnavailable}" />
                         </StackPanel>
                       </Panel>
                     </Grid>

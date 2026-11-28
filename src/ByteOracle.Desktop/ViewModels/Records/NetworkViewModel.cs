@@ -42,6 +42,8 @@ public sealed partial class NetworkViewModel : PageViewModel
     private readonly DispatcherTimer _pathDebounce;
     private readonly Dictionary<Guid, RecordRef> _records = [];
     private readonly Dictionary<Guid, GraphEdge> _edges = [];
+    private readonly Dictionary<Guid, Avalonia.Media.Imaging.Bitmap?> _portraits = [];
+    private readonly MediaCache _media;
     private bool _quiet;
 
     [ObservableProperty]
@@ -86,8 +88,9 @@ public sealed partial class NetworkViewModel : PageViewModel
     [ObservableProperty]
     private bool _isLoading;
 
-    public NetworkViewModel(IRelationshipService relationships, ISearchService search, RecordNavigator navigator)
+    public NetworkViewModel(IRelationshipService relationships, ISearchService search, RecordNavigator navigator, MediaCache media)
     {
+        _media = media;
         _relationships = relationships;
         _search = search;
         _navigator = navigator;
@@ -334,6 +337,7 @@ public sealed partial class NetworkViewModel : PageViewModel
         }
 
         Nodes = _records.Values.Select(ToNode).ToList();
+        _ = LoadPortraitsAsync();
         GraphEdges = _edges.Values.Select(ToEdge).ToList();
         OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(IsEmpty));
@@ -341,11 +345,33 @@ public sealed partial class NetworkViewModel : PageViewModel
         OnPropertyChanged(nameof(SelectedDegreeLabel));
     }
 
-    private static GraphNodeModel ToNode(RecordRef r) => r.Kind switch
+    /// <summary>Loads profile photos for entity nodes that have one, then redraws once.</summary>
+    private async Task LoadPortraitsAsync()
+    {
+        var missing = _records.Values
+            .Where(r => r.ProfileImageId is { } id && !_portraits.ContainsKey(id))
+            .Select(r => r.ProfileImageId!.Value)
+            .Distinct()
+            .ToList();
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var id in missing)
+        {
+            _portraits[id] = await _media.GetThumbnailAsync(id);
+        }
+
+        Nodes = _records.Values.Select(ToNode).ToList();
+    }
+
+    private GraphNodeModel ToNode(RecordRef r) => r.Kind switch
     {
         ObjectKind.Dossier => new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Chamfered, DossierColor, Icon.GlyphFor("folder-open"), r.IsArchived),
         ObjectKind.File => new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Chamfered, Color.Parse("#8A9AAB"), Icon.GlyphFor("file-text"), r.IsArchived),
-        _ => new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Circle, Color.Parse(r.TypeColor ?? "#8A9AAB"), Icon.GlyphFor(r.TypeIcon ?? "user"), r.IsArchived),
+        _ => new GraphNodeModel(r.Id, r.Title, r.RefCode, GraphNodeShape.Circle, Color.Parse(r.TypeColor ?? "#8A9AAB"), Icon.GlyphFor(r.TypeIcon ?? "user"), r.IsArchived,
+            r.ProfileImageId is { } photo ? _portraits.GetValueOrDefault(photo) : null),
     };
 
     private static GraphEdgeModel ToEdge(GraphEdge e) =>

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using ByteOracle.Application.Files;
+using ByteOracle.Application.Records;
 using ByteOracle.Desktop.Localization;
 using ByteOracle.Desktop.Services;
 using ByteOracle.Domain.Objects;
@@ -8,31 +9,72 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ByteOracle.Desktop.ViewModels.Records;
 
-/// <summary>Files attached to one dossier or entity.</summary>
-public sealed partial class AttachmentsViewModel(Guid recordId, IFileService files, FileImporter importer, IPlatformServices platform, RecordNavigator navigator) : ViewModelBase
+/// <summary>
+/// Files attached to one dossier or entity: images and videos as a gallery, other files as a list.
+/// For entities, one attached image can be the profile photo.
+/// </summary>
+public sealed partial class AttachmentsViewModel : ViewModelBase, IMediaOwner
 {
+    private readonly Guid _recordId;
+    private readonly AttachmentsServices _services;
+
     [ObservableProperty]
     private bool _isImporting;
 
     [ObservableProperty]
     private bool _isDropTarget;
 
+    internal AttachmentsViewModel(Guid recordId, bool isEntity, Guid? profileImageId, AttachmentsServices services)
+    {
+        _recordId = recordId;
+        _services = services;
+        CanSetProfile = isEntity;
+        ProfileImageId = profileImageId;
+    }
+
+    /// <summary>Raised after the profile photo changed (set, replaced or removed).</summary>
+    public event EventHandler? ProfileImageChanged;
+
+    public ObservableCollection<MediaItem> Media { get; } = [];
+
     public ObservableCollection<FileRow> Files { get; } = [];
 
-    public bool IsEmpty => Files.Count == 0;
+    public bool CanSetProfile { get; }
 
-    public int Count => Files.Count;
+    public Guid? ProfileImageId { get; private set; }
+
+    public bool HasMedia => Media.Count > 0;
+
+    public bool HasFiles => Files.Count > 0;
+
+    public bool IsEmpty => Media.Count == 0 && Files.Count == 0;
+
+    public int Count => Media.Count + Files.Count;
 
     public async Task LoadAsync()
     {
+        Media.Clear();
         Files.Clear();
-        foreach (var item in await files.ListAsync(new FileQuery(AttachedTo: recordId, IncludeArchived: true)))
+        foreach (var item in await _services.Files.ListAsync(new FileQuery(AttachedTo: _recordId, IncludeArchived: true)))
         {
-            Files.Add(new FileRow(item));
+            if (MediaItem.IsMedia(item))
+            {
+                Media.Add(new MediaItem(item) { IsProfile = item.Id == ProfileImageId, Owner = this });
+            }
+            else
+            {
+                Files.Add(new FileRow(item));
+            }
         }
 
+        OnPropertyChanged(nameof(HasMedia));
+        OnPropertyChanged(nameof(HasFiles));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(Count));
+        foreach (var item in Media.Where(m => m.IsImage).ToList())
+        {
+            item.Thumbnail = await _services.Cache.GetThumbnailAsync(item.Id);
+        }
     }
 
     public async Task AttachAsync(IReadOnlyList<PickedFile> picked)
@@ -45,7 +87,14 @@ public sealed partial class AttachmentsViewModel(Guid recordId, IFileService fil
         IsImporting = true;
         try
         {
-            await importer.ImportAsync(picked, recordId);
+            var imported = await _services.Importer.ImportAsync(picked, _recordId);
+
+            // The first photo attached to a person without one becomes their profile photo.
+            if (CanSetProfile && ProfileImageId is null && imported.FirstOrDefault(f => f.Category == FileCategory.Image) is { } first)
+            {
+                await SetProfileImageAsync(first.Id);
+            }
+
             await LoadAsync();
         }
         finally
@@ -54,22 +103,80 @@ public sealed partial class AttachmentsViewModel(Guid recordId, IFileService fil
         }
     }
 
-    [RelayCommand]
-    private async Task AddAsync() => await AttachAsync(await platform.PickFilesAsync(Loc.Get("Attachments.Add")));
-
-    [RelayCommand]
-    private Task OpenAsync(FileRow row) => navigator.OpenAsync(ObjectKind.File, row.Id);
-
-    [RelayCommand]
-    private async Task DetachAsync(FileRow row)
+    public async Task SetProfileImageAsync(Guid? fileId)
     {
-        await files.DetachAsync(row.Id, recordId);
+        if (!CanSetProfile)
+        {
+            return;
+        }
+
+        await _services.Entities.SetProfileImageAsync(_recordId, fileId);
+        ProfileImageId = fileId;
+        foreach (var item in Media)
+        {
+            item.IsProfile = item.Id == fileId;
+        }
+
+        _services.Notifier.Success(Loc.Get(fileId is null ? "Media.ProfileRemoved" : "Media.ProfileSet"), string.Empty);
+        ProfileImageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Opens the viewer at a file attached to this record (e.g. the profile photo).</summary>
+    public Task OpenMediaAsync(Guid fileId) =>
+        Media.FirstOrDefault(m => m.Id == fileId) is { } item ? OpenMediaAsync(item) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task OpenMediaAsync(MediaItem item) => _services.Viewer.OpenAsync([.. Media], item, this);
+
+    [RelayCommand]
+    private async Task AddAsync() => await AttachAsync(await _services.Platform.PickFilesAsync(Loc.Get("Attachments.Add")));
+
+    [RelayCommand]
+    private Task OpenAsync(FileRow row) => _services.Navigator.OpenAsync(ObjectKind.File, row.Id);
+
+    [RelayCommand]
+    private Task ShowInFilesAsync(MediaItem item) => _services.Navigator.OpenAsync(ObjectKind.File, item.Id);
+
+    [RelayCommand]
+    private Task SetProfileFromTileAsync(MediaItem item) => item.IsImage ? SetProfileImageAsync(item.Id) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task DetachAsync(FileRow row) => DetachCoreAsync(row.Id);
+
+    [RelayCommand]
+    private Task DetachMediaAsync(MediaItem item) => DetachCoreAsync(item.Id);
+
+    private async Task DetachCoreAsync(Guid fileId)
+    {
+        await _services.Files.DetachAsync(fileId, _recordId);
+        if (ProfileImageId == fileId)
+        {
+            // The service cleared it together with the attachment.
+            ProfileImageId = null;
+            ProfileImageChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         await LoadAsync();
     }
 }
 
+/// <summary>Services shared by all attachment panels.</summary>
+public sealed record AttachmentsServices(
+    IFileService Files,
+    IEntityService Entities,
+    FileImporter Importer,
+    IPlatformServices Platform,
+    RecordNavigator Navigator,
+    MediaCache Cache,
+    MediaViewerService Viewer,
+    INotifier Notifier);
+
 /// <summary>Builds attachment panels for record detail views.</summary>
-public sealed class AttachmentsFactory(IFileService files, FileImporter importer, IPlatformServices platform, RecordNavigator navigator)
+public sealed class AttachmentsFactory(IFileService files, IEntityService entities, FileImporter importer, IPlatformServices platform, RecordNavigator navigator, MediaCache cache, MediaViewerService viewer, INotifier notifier)
 {
-    public AttachmentsViewModel Create(Guid recordId) => new(recordId, files, importer, platform, navigator);
+    private readonly AttachmentsServices _services = new(files, entities, importer, platform, navigator, cache, viewer, notifier);
+
+    public AttachmentsViewModel Create(Guid recordId) => new(recordId, isEntity: false, profileImageId: null, _services);
+
+    public AttachmentsViewModel CreateForEntity(Guid entityId, Guid? profileImageId) => new(entityId, isEntity: true, profileImageId, _services);
 }
