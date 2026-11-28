@@ -111,6 +111,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         var entities = new NavItem("Entities", "users", services.GetRequiredService<EntitiesViewModel>);
         var graph = new NavItem("Graph", "share-2", services.GetRequiredService<NetworkViewModel>);
         var search = new NavItem("Search", "search", services.GetRequiredService<SearchViewModel>);
+        var timeline = new NavItem("Timeline", "history", services.GetRequiredService<TimelineViewModel>);
         var files = new NavItem("Files", "files", services.GetRequiredService<DocumentsViewModel>);
         var settings = new NavItem("Settings", "settings", services.GetRequiredService<SettingsViewModel>);
         var types = new NavItem("Types", "boxes", services.GetRequiredService<EntityTypesViewModel>);
@@ -118,13 +119,13 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         Sections =
         [
             new NavSection(this, "Nav.Section.Intelligence", [dashboard, dossiers, entities]),
-            new NavSection(this, "Nav.Section.Analysis", [graph, search]),
+            new NavSection(this, "Nav.Section.Analysis", [graph, timeline, search]),
             new NavSection(this, "Nav.Section.Archive", [files]),
         ];
         SystemSection = new NavSection(this, "Nav.Section.System", [types, settings]);
 
         Palette = new CommandPaletteViewModel(this, searchService, navigator);
-        _navigator.Attach(OpenRecordAsync, ShowInNetworkAsync);
+        _navigator.Attach(OpenRecordAsync, ShowInNetworkAsync, ShowInTimelineAsync);
         Loc.Instance.CultureChanged += OnCultureChanged;
 
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -219,6 +220,17 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
             case DocumentsViewModel documents:
                 await documents.OpenAsync(id);
                 break;
+        }
+    }
+
+    /// <summary>Opens the timeline filtered to a record.</summary>
+    public async Task ShowInTimelineAsync(Guid id)
+    {
+        var item = AllNav.First(n => n.Key == "Timeline");
+        SelectedNav = item;
+        if (item.Page is TimelineViewModel timeline)
+        {
+            await timeline.ShowForRecordAsync(id);
         }
     }
 

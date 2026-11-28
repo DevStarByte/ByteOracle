@@ -40,6 +40,9 @@
             <TextBlock Classes="meta" Text="{Binding Count}" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" IsVisible="{Binding !IsEditing}">
+            <Button Classes="icon ghost" Width="26" Height="26" Command="{Binding ShowInTimelineCommand}" ToolTip.Tip="{l:Tr Timeline.ShowRecord}">
+              <c:Icon Kind="history" Size="13" Foreground="{StaticResource TextSecondary}" />
+            </Button>
             <Button Classes="icon ghost" Width="26" Height="26" Command="{Binding ShowInNetworkCommand}" ToolTip.Tip="{l:Tr Links.ShowInNetwork}">
               <c:Icon Kind="radar" Size="14" Foreground="{StaticResource TextSecondary}" />
             </Button>

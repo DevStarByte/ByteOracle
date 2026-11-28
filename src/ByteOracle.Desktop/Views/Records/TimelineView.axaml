@@ -1,0 +1,297 @@
+<!-- Timeline: events and profile dates in order, grouped by year and month, with an event editor on the right. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:r="using:ByteOracle.Desktop.Views.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.TimelineView"
+             x:DataType="vm:TimelineViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.entry">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="Button.entry:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BgHover}" />
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="Padding" Value="7,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="Background" Value="{StaticResource BgRaised}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.suggestion">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="Button.suggestion:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BgHover}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:LinkCandidate">
+      <StackPanel Orientation="Horizontal" Spacing="9">
+        <c:Icon Kind="{Binding Icon}" Size="12" Foreground="{Binding IconBrush}" />
+        <TextBlock Text="{Binding Hit.Title}" FontSize="12.5" />
+        <TextBlock Classes="meta" Text="{Binding Hit.RefCode}" VerticalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Grid ColumnDefinitions="*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*">
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto" Margin="28,16,28,10">
+        <StackPanel>
+          <TextBlock Classes="title" FontSize="26" Text="{l:Tr Nav.Timeline}" />
+          <TextBlock Classes="meta" Text="{Binding Summary}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="primary" Padding="12,4" MinHeight="30" VerticalAlignment="Center" Command="{Binding NewEventCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="plus" Size="13" Foreground="{StaticResource AccentForeground}" />
+            <TextBlock Text="{l:Tr Timeline.New}" Foreground="{StaticResource AccentForeground}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <!-- Filters -->
+      <Grid Grid.Row="1" ColumnDefinitions="280,12,300,12,Auto" Margin="28,0,28,8">
+        <TextBox Text="{Binding FilterText}" PlaceholderText="{l:Tr Timeline.Filter}">
+          <TextBox.InnerLeftContent>
+            <c:Icon Kind="filter" Size="13" Foreground="{StaticResource TextMuted}" Margin="10,0,0,0" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <Panel Grid.Column="2">
+          <TextBox Text="{Binding RecordQuery}" PlaceholderText="{l:Tr Timeline.ForRecord}" IsVisible="{Binding !HasRecordFilter}">
+            <TextBox.InnerLeftContent>
+              <c:Icon Kind="user" Size="13" Foreground="{StaticResource TextMuted}" Margin="10,0,0,0" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <Border IsVisible="{Binding HasRecordFilter}" BorderBrush="{StaticResource AccentDim}" BorderThickness="1" Background="{StaticResource AccentMuted}" Padding="10,0,4,0" MinHeight="32">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <c:Icon Kind="{Binding RecordFilter.Icon, FallbackValue=user}" Size="13" Foreground="{Binding RecordFilter.IconBrush, FallbackValue={StaticResource Accent}}" Margin="0,0,8,0" />
+              <TextBlock Grid.Column="1" Text="{Binding RecordFilter.Ref.Title, FallbackValue=''}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="2" Classes="icon ghost" Width="24" Height="24" Command="{Binding ClearRecordFilterCommand}" ToolTip.Tip="{l:Tr Filter.Clear}">
+                <c:Icon Kind="x" Size="12" Foreground="{StaticResource TextSecondary}" />
+              </Button>
+            </Grid>
+          </Border>
+        </Panel>
+        <CheckBox Grid.Column="4" IsChecked="{Binding IncludeProfileDates}" Content="{l:Tr Timeline.ProfileDates}" FontSize="12" />
+      </Grid>
+
+      <Panel Grid.Row="2">
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Items}" Margin="28,0,28,28">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TimelineItem">
+                <StackPanel>
+                  <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding ShowYear}" Margin="0,22,0,4">
+                    <TextBlock Text="{Binding YearLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                    <Border Grid.Column="1" Classes="hairline" Margin="16,4,0,0" VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Text="{Binding MonthLabel}" IsVisible="{Binding ShowMonth}" Margin="92,10,0,4"
+                             FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource AccentBlue}" />
+                  <Grid ColumnDefinitions="64,28,*">
+                    <!-- Date -->
+                    <StackPanel HorizontalAlignment="Right" Margin="0,8,0,0">
+                      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="~" IsVisible="{Binding IsApproximate}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,2,0" />
+                        <TextBlock Text="{Binding DayLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" />
+                      </StackPanel>
+                      <TextBlock Classes="meta" Text="{Binding WeekdayLabel}" HorizontalAlignment="Right" />
+                      <TextBlock Classes="mono" FontSize="11" Foreground="{StaticResource Accent}" Text="{Binding TimeLabel}" IsVisible="{Binding HasTime}" HorizontalAlignment="Right" />
+                    </StackPanel>
+                    <!-- Rail -->
+                    <Panel Grid.Column="1">
+                      <Border Width="1" Background="{StaticResource BorderStrong}" HorizontalAlignment="Center" />
+                      <Ellipse Width="11" Height="11" Fill="{StaticResource Accent}" VerticalAlignment="Top" Margin="0,16,0,0" IsVisible="{Binding IsEvent}" />
+                      <Ellipse Width="11" Height="11" Fill="{StaticResource BgPanel}" Stroke="{StaticResource TextMuted}" StrokeThickness="1.5" VerticalAlignment="Top" Margin="0,16,0,0" IsVisible="{Binding IsProfileDate}" />
+                    </Panel>
+                    <!-- Entry -->
+                    <Button Grid.Column="2" Classes="entry" Command="{Binding $parent[r:TimelineView].((vm:TimelineViewModel)DataContext).OpenItemCommand}" CommandParameter="{Binding}">
+                      <StackPanel Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                          <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Subtitle}" IsVisible="{Binding IsProfileDate}" Foreground="{StaticResource TextMuted}" FontSize="13" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Entry.Notes}" IsVisible="{Binding HasNotes}" Foreground="{StaticResource TextSecondary}" FontSize="13" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPlace}">
+                          <c:Icon Kind="map-pin" Size="12" Foreground="{StaticResource Warning}" />
+                          <TextBlock Text="{Binding Entry.Place}" FontSize="12.5" Foreground="{StaticResource TextSecondary}" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Records}" IsVisible="{Binding HasRecords}" Margin="0,4,0,0">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LinkedRecord">
+                              <Button Classes="chip" Command="{Binding $parent[r:TimelineView].((vm:TimelineViewModel)DataContext).OpenRecordCommand}" CommandParameter="{Binding}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                  <c:Icon Kind="{Binding Icon}" Size="11" Foreground="{Binding IconBrush}" />
+                                  <TextBlock Text="{Binding Ref.Title}" />
+                                </StackPanel>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Record suggestions for the record filter -->
+        <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="320,0,0,0" Width="300" IsVisible="{Binding HasRecordCandidates}"
+                Background="{StaticResource BgRaised}" BorderBrush="{StaticResource BorderStrong}" BorderThickness="1">
+          <ItemsControl ItemsSource="{Binding RecordCandidates}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LinkCandidate">
+                <Button Classes="suggestion" Content="{Binding}" Command="{Binding $parent[r:TimelineView].((vm:TimelineViewModel)DataContext).PickRecordFilterCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+
+        <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="400">
+          <c:Icon Kind="history" Size="30" Foreground="{StaticResource Accent}" />
+          <TextBlock Classes="heading" HorizontalAlignment="Center" Text="{l:Tr Timeline.EmptyTitle}" />
+          <TextBlock Classes="subtitle" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Timeline.EmptyBody}" />
+        </StackPanel>
+      </Panel>
+    </Grid>
+
+    <!-- ===== Event editor ===== -->
+    <Border Grid.Column="1" Width="380" IsVisible="{Binding IsEditorOpen}" Background="{StaticResource BgSidebar}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1,0,0,0">
+      <ScrollViewer>
+        <StackPanel Margin="20,18" Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="heading" FontSize="18" Text="{l:Tr Timeline.EditorNew}" IsVisible="{Binding !IsEditingExisting}" />
+            <TextBlock Classes="heading" FontSize="18" Text="{l:Tr Timeline.EditorEdit}" IsVisible="{Binding IsEditingExisting}" />
+            <Button Grid.Column="1" Classes="icon ghost" Width="26" Height="26" Command="{Binding CloseEditorCommand}" ToolTip.Tip="{l:Tr Media.Close}">
+              <c:Icon Kind="x" Size="13" Foreground="{StaticResource TextSecondary}" />
+            </Button>
+          </Grid>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Timeline.What}" />
+            <TextBox x:Name="EventTitle" Text="{Binding EditTitle}" PlaceholderText="{l:Tr Timeline.WhatPlaceholder}" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,8,90">
+            <StackPanel>
+              <TextBlock Classes="label" Text="{l:Tr Timeline.When}" />
+              <TextBox Text="{Binding EditDate}" PlaceholderText="{l:Tr FieldHint.Date}" FontFamily="{StaticResource MonoFont}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="{l:Tr Timeline.Time}" />
+              <TextBox Text="{Binding EditTime}" PlaceholderText="22:41" FontFamily="{StaticResource MonoFont}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,-6,0,0">
+            <TextBlock Classes="meta" Text="{Binding DateHint}" VerticalAlignment="Center" />
+            <CheckBox Grid.Column="1" IsChecked="{Binding EditApproximate}" Content="{l:Tr Profile.Approx}" FontSize="12" MinHeight="24" />
+          </Grid>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Timeline.Where}" />
+            <TextBox Text="{Binding EditPlace}" PlaceholderText="{l:Tr FieldHint.Link}">
+              <TextBox.InnerRightContent>
+                <c:Icon Kind="map-pin" Size="13" Foreground="{StaticResource Warning}" Margin="0,0,10,0" IsVisible="{Binding IsPlaceLinked}" />
+              </TextBox.InnerRightContent>
+            </TextBox>
+            <Border Background="{StaticResource BgRaised}" BorderBrush="{StaticResource BorderStrong}" BorderThickness="1" IsVisible="{Binding HasPlaceCandidates}">
+              <ItemsControl ItemsSource="{Binding PlaceCandidates}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LinkCandidate">
+                    <Button Classes="suggestion" Content="{Binding}" Command="{Binding $parent[r:TimelineView].((vm:TimelineViewModel)DataContext).PickPlaceCommand}" CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Timeline.Who}" />
+            <ItemsControl ItemsSource="{Binding EditRecords}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LinkedRecord">
+                  <Button Classes="chip" Command="{Binding $parent[r:TimelineView].((vm:TimelineViewModel)DataContext).RemoveInvolvedCommand}" CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Kind="{Binding Icon}" Size="11" Foreground="{Binding IconBrush}" />
+                      <TextBlock Text="{Binding Ref.Title}" />
+                      <c:Icon Kind="x" Size="10" Foreground="{StaticResource TextMuted}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox Text="{Binding InvolvedQuery}" PlaceholderText="{l:Tr Timeline.AddWho}" />
+            <Border Background="{StaticResource BgRaised}" BorderBrush="{StaticResource BorderStrong}" BorderThickness="1" IsVisible="{Binding HasInvolvedCandidates}">
+              <ItemsControl ItemsSource="{Binding InvolvedCandidates}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LinkCandidate">
+                    <Button Classes="suggestion" Content="{Binding}" Command="{Binding $parent[r:TimelineView].((vm:TimelineViewModel)DataContext).AddInvolvedCommand}" CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="{l:Tr Timeline.Notes}" />
+            <TextBox Text="{Binding EditNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" />
+          </StackPanel>
+
+          <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Button Classes="primary" Command="{Binding SaveCommand}" Padding="16,5">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Kind="save" Size="13" Foreground="{StaticResource AccentForeground}" />
+                <TextBlock Text="{l:Tr Common.Save}" Foreground="{StaticResource AccentForeground}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="icon ghost danger" Width="32" Height="32" IsVisible="{Binding IsEditingExisting}" Command="{Binding DeleteCommand}" ToolTip.Tip="{l:Tr Record.Delete}">
+              <c:Icon Kind="trash-2" Size="14" Foreground="{StaticResource TextSecondary}" />
+            </Button>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

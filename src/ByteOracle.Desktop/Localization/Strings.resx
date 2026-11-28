@@ -521,4 +521,31 @@
   <data name="Filter.Op.After" xml:space="preserve"><value>after / more than</value></data>
   <data name="Filter.Op.IsEmpty" xml:space="preserve"><value>is empty</value></data>
   <data name="Filter.Op.IsNotEmpty" xml:space="preserve"><value>is filled in</value></data>
+  <data name="Nav.Timeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="Timeline.New" xml:space="preserve"><value>New event</value></data>
+  <data name="Timeline.Filter" xml:space="preserve"><value>Search the timeline</value></data>
+  <data name="Timeline.ForRecord" xml:space="preserve"><value>Only for a person or record…</value></data>
+  <data name="Timeline.ProfileDates" xml:space="preserve"><value>Dates from profiles</value></data>
+  <data name="Timeline.Summary" xml:space="preserve"><value>{0} events, {1} dates from profiles</value></data>
+  <data name="Timeline.SometimeInYear" xml:space="preserve"><value>Sometime this year</value></data>
+  <data name="Timeline.EmptyTitle" xml:space="preserve"><value>Nothing on the timeline yet</value></data>
+  <data name="Timeline.EmptyBody" xml:space="preserve"><value>Add an event, or fill in dates on profiles (born, last seen, founded). They appear here in order.</value></data>
+  <data name="Timeline.EditorNew" xml:space="preserve"><value>New event</value></data>
+  <data name="Timeline.EditorEdit" xml:space="preserve"><value>Edit event</value></data>
+  <data name="Timeline.What" xml:space="preserve"><value>What happened</value></data>
+  <data name="Timeline.WhatPlaceholder" xml:space="preserve"><value>e.g. Courier hands over an envelope</value></data>
+  <data name="Timeline.When" xml:space="preserve"><value>Date</value></data>
+  <data name="Timeline.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Timeline.Where" xml:space="preserve"><value>Where</value></data>
+  <data name="Timeline.Who" xml:space="preserve"><value>Who and what was involved</value></data>
+  <data name="Timeline.AddWho" xml:space="preserve"><value>Add a person, organisation or dossier…</value></data>
+  <data name="Timeline.Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Timeline.Added" xml:space="preserve"><value>Event added</value></data>
+  <data name="Timeline.Saved" xml:space="preserve"><value>Event saved</value></data>
+  <data name="Timeline.DeleteTitle" xml:space="preserve"><value>Delete event</value></data>
+  <data name="Timeline.DeleteMessage" xml:space="preserve"><value>Delete the event “{0}”?</value></data>
+  <data name="Timeline.Error.Title" xml:space="preserve"><value>Describe what happened.</value></data>
+  <data name="Timeline.Error.Date" xml:space="preserve"><value>Enter a date such as 2026, 2026-11 or 14.11.2026.</value></data>
+  <data name="Timeline.Error.Time" xml:space="preserve"><value>Enter the time as HH:mm, e.g. 22:41.</value></data>
+  <data name="Timeline.ShowRecord" xml:space="preserve"><value>Show on the timeline</value></data>
 </root>

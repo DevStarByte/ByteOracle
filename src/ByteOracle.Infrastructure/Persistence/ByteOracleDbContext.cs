@@ -39,6 +39,10 @@ public sealed class ByteOracleDbContext : DbContext
 
     public DbSet<RefCounter> RefCounters => Set<RefCounter>();
 
+    public DbSet<Domain.Timeline.TimelineEvent> TimelineEvents => Set<Domain.Timeline.TimelineEvent>();
+
+    public DbSet<Domain.Timeline.TimelineEventRecord> TimelineEventRecords => Set<Domain.Timeline.TimelineEventRecord>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ByteOracleDbContext).Assembly);
 

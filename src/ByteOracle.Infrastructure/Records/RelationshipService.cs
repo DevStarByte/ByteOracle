@@ -262,7 +262,7 @@ internal sealed class RelationshipService(IVaultDatabase database) : IRelationsh
         return adjacency;
     }
 
-    private static async Task<Dictionary<Guid, RecordRef>> LoadRefsAsync(ByteOracleDbContext context, IEnumerable<Guid> ids, CancellationToken cancellationToken)
+    internal static async Task<Dictionary<Guid, RecordRef>> LoadRefsAsync(ByteOracleDbContext context, IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         var set = ids.Distinct().ToList();
         var objects = await context.Objects.AsNoTracking().Where(o => set.Contains(o.Id)).ToListAsync(cancellationToken);

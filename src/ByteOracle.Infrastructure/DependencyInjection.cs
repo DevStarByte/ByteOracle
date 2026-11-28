@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddSingleton<IDashboardQueries, DashboardQueries>();
         services.AddSingleton<IDossierService, DossierService>();
         services.AddSingleton<IEntityService, EntityService>();
+        services.AddSingleton<Application.Timeline.ITimelineService, TimelineService>();
         services.AddSingleton<ITaxonomyService, TaxonomyService>();
         services.AddSingleton<ISearchService, SearchService>();
         services.AddSingleton<IRelationshipService, RelationshipService>();

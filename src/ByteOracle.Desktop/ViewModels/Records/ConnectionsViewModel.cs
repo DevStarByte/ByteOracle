@@ -297,6 +297,9 @@ public sealed partial class ConnectionsViewModel : ViewModelBase
     [RelayCommand]
     private Task ShowInNetworkAsync() => _navigator.ShowInNetworkAsync(_recordId);
 
+    [RelayCommand]
+    private Task ShowInTimelineAsync() => _navigator.ShowInTimelineAsync(_recordId);
+
     private RelationshipInput Input(Guid source, Guid target) => new(
         source, target, Phrase!.Type.Id, Note, (int)Math.Round(Confidence),
         ValidFrom is { } from ? DateOnly.FromDateTime(from) : null,

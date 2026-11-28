@@ -93,3 +93,31 @@ internal sealed class RefCounterConfiguration : IEntityTypeConfiguration<RefCoun
         builder.Property(c => c.Prefix).HasMaxLength(8);
     }
 }
+
+internal sealed class TimelineEventConfiguration : IEntityTypeConfiguration<Domain.Timeline.TimelineEvent>
+{
+    public void Configure(EntityTypeBuilder<Domain.Timeline.TimelineEvent> builder)
+    {
+        builder.ToTable("timeline_events");
+        builder.HasKey(e => e.Id);
+        builder.Property(e => e.Title).HasMaxLength(300);
+        builder.Property(e => e.Notes).HasMaxLength(20000);
+        builder.Property(e => e.Date).HasMaxLength(10);
+        builder.Property(e => e.Time).HasMaxLength(5);
+        builder.Property(e => e.Place).HasMaxLength(300);
+        builder.HasIndex(e => e.Date);
+        builder.HasOne<Domain.Objects.IntelObject>().WithMany().HasForeignKey(e => e.PlaceId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasMany(e => e.Records).WithOne().HasForeignKey(r => r.EventId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class TimelineEventRecordConfiguration : IEntityTypeConfiguration<Domain.Timeline.TimelineEventRecord>
+{
+    public void Configure(EntityTypeBuilder<Domain.Timeline.TimelineEventRecord> builder)
+    {
+        builder.ToTable("timeline_event_records");
+        builder.HasKey(r => new { r.EventId, r.RecordId });
+        builder.HasOne(r => r.Record).WithMany().HasForeignKey(r => r.RecordId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(r => r.RecordId);
+    }
+}

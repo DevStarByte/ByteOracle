@@ -15,7 +15,7 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128012253_ProfileImage";
+    public override string LastMigrationId => "20261128090634_Timeline";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -315,6 +315,72 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("tags");
             });
 
+        modelBuilder.Entity("ByteOracle.Domain.Timeline.TimelineEvent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Date")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("IsApproximate")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Notes")
+                    .IsRequired()
+                    .HasMaxLength(20000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Place")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid?>("PlaceId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Time")
+                    .HasMaxLength(5)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("UpdatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Date");
+
+                b.HasIndex("PlaceId");
+
+                b.ToTable("timeline_events");
+            });
+
+        modelBuilder.Entity("ByteOracle.Domain.Timeline.TimelineEventRecord", b =>
+            {
+                b.Property<Guid>("EventId")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("RecordId")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("EventId", "RecordId");
+
+                b.HasIndex("RecordId");
+
+                b.ToTable("timeline_event_records");
+            });
+
         modelBuilder.Entity("object_tags", b =>
             {
                 b.Property<Guid>("object_id")
@@ -462,6 +528,31 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Parent");
             });
 
+        modelBuilder.Entity("ByteOracle.Domain.Timeline.TimelineEvent", b =>
+            {
+                b.HasOne("ByteOracle.Domain.Objects.IntelObject", null)
+                    .WithMany()
+                    .HasForeignKey("PlaceId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("ByteOracle.Domain.Timeline.TimelineEventRecord", b =>
+            {
+                b.HasOne("ByteOracle.Domain.Timeline.TimelineEvent", null)
+                    .WithMany("Records")
+                    .HasForeignKey("EventId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("ByteOracle.Domain.Objects.IntelObject", "Record")
+                    .WithMany()
+                    .HasForeignKey("RecordId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Record");
+            });
+
         modelBuilder.Entity("object_tags", b =>
             {
                 b.HasOne("ByteOracle.Domain.Objects.IntelObject", null)
@@ -517,6 +608,11 @@ partial class ByteOracleDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ByteOracle.Domain.Objects.StoredFile", "Id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("ByteOracle.Domain.Timeline.TimelineEvent", b =>
+            {
+                b.Navigation("Records");
             });
 #pragma warning restore 612, 618
     }
