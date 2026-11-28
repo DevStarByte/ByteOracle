@@ -41,5 +41,6 @@ public sealed class RelationshipType
         new("related_to", "related to", "related to", false, "#5FA8D3", true),
         new("mentioned_in", "mentioned in", "mentions", true, "#6B7A90", true),
         new("subject_of", "subject of", "concerns", true, "#3FB8D4", true),
+        new("attached_to", "attached to", "has attachment", true, "#5F6F82", true),
     ];
 }

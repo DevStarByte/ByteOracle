@@ -282,7 +282,7 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
             }
 
             header.Write(folder);
-            Open(folder, header, dek, ActivityAction.VaultCreated, seed: true);
+            Open(folder, header, dek, ActivityAction.VaultCreated);
             LogCreated(_logger, header.VaultId, kdf.MemoryKiB, kdf.Iterations);
             return new VaultCreationResult(header.ToInfo(folder), display);
         }
@@ -301,7 +301,7 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
     }
 
     /// <summary>Takes ownership of <paramref name="dek"/>.</summary>
-    private void Open(string folder, VaultHeader header, SecretKey dek, ActivityAction action, bool seed = false)
+    private void Open(string folder, VaultHeader header, SecretKey dek, ActivityAction action)
     {
         Lock();
 
@@ -313,12 +313,12 @@ internal sealed partial class VaultService : IVaultService, IVaultDatabase, IDis
             using (var context = database.CreateContext())
             {
                 context.Database.Migrate();
-                if (seed)
-                {
-                    context.EntityTypes.AddRange(EntityType.CreateBuiltIns());
-                    context.RelationshipTypes.AddRange(RelationshipType.CreateBuiltIns());
-                    context.SaveChanges();
-                }
+                // New vaults get every built-in type; older vaults get the ones added since they were created.
+                var entityKeys = context.EntityTypes.Select(t => t.Key).ToHashSet();
+                context.EntityTypes.AddRange(EntityType.CreateBuiltIns().Where(t => !entityKeys.Contains(t.Key)));
+                var relationshipKeys = context.RelationshipTypes.Select(t => t.Key).ToHashSet();
+                context.RelationshipTypes.AddRange(RelationshipType.CreateBuiltIns().Where(t => !relationshipKeys.Contains(t.Key)));
+                context.SaveChanges();
             }
 
             RecordActivity(database, new ActivityEntry(action));

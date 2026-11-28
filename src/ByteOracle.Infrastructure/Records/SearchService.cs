@@ -89,6 +89,11 @@ internal sealed class SearchService(IVaultDatabase database) : ISearchService
             await RecordSupport.IndexAsync(context, entity, entity.ContentText, cancellationToken);
         }
 
+        foreach (var file in await context.Files.Include(f => f.Tags).ToListAsync(cancellationToken))
+        {
+            await RecordSupport.IndexAsync(context, file, Files.FileService.IndexBody(file), cancellationToken);
+        }
+
         await tx.CommitAsync(cancellationToken);
     }
 

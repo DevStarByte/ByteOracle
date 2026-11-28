@@ -1,11 +1,14 @@
 using ByteOracle.Application.Abstractions;
 using ByteOracle.Application.Dashboard;
+using ByteOracle.Application.Files;
 using ByteOracle.Application.Records;
 using ByteOracle.Application.Relationships;
 using ByteOracle.Application.Search;
 using ByteOracle.Application.Settings;
 using ByteOracle.Application.Vault;
+using ByteOracle.Infrastructure.Files;
 using ByteOracle.Infrastructure.Persistence;
+using ByteOracle.Infrastructure.Storage;
 using ByteOracle.Infrastructure.Queries;
 using ByteOracle.Infrastructure.Records;
 using ByteOracle.Infrastructure.Vault;
@@ -30,6 +33,9 @@ public static class DependencyInjection
         services.AddSingleton<ITaxonomyService, TaxonomyService>();
         services.AddSingleton<ISearchService, SearchService>();
         services.AddSingleton<IRelationshipService, RelationshipService>();
+        services.AddSingleton<EncryptedBlobStore>();
+        services.AddSingleton<IFileService, FileService>();
+        services.AddSingleton<IFilePreviewService, FilePreviewService>();
         return services;
     }
 }

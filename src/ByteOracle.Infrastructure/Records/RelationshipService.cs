@@ -42,6 +42,11 @@ internal sealed class RelationshipService(IVaultDatabase database) : IRelationsh
             throw new RecordValidationException("type", "\"Mentioned in\" links are created automatically from @-mentions.");
         }
 
+        if (type.Key == RelationshipKeys.AttachedTo)
+        {
+            throw new RecordValidationException("type", "Attach files from the attachments panel.");
+        }
+
         if (await context.Relationships.AnyAsync(r => r.SourceId == input.SourceId && r.TargetId == input.TargetId && r.TypeId == input.TypeId, cancellationToken))
         {
             throw new RecordValidationException("duplicate", "These records are already linked this way.");

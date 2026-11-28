@@ -6,11 +6,18 @@ public sealed record RelationshipTypeInfo(Guid Id, string Key, string Label, str
 {
     /// <summary>Managed automatically from @-mentions; never created or edited by hand.</summary>
     public bool IsAutomatic => Key == RelationshipKeys.MentionedIn;
+
+    /// <summary>File attachments; managed through the attachments panel, not the connections panel.</summary>
+    public bool IsAttachment => Key == RelationshipKeys.AttachedTo;
+
+    /// <summary>Links the user cannot create or edit as ordinary connections.</summary>
+    public bool IsManaged => IsAutomatic || IsAttachment;
 }
 
 public static class RelationshipKeys
 {
     public const string MentionedIn = "mentioned_in";
+    public const string AttachedTo = "attached_to";
 }
 
 /// <summary>A record as it appears at the end of a link or as a graph node.</summary>
