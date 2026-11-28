@@ -26,6 +26,18 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _vault.StateChanged += OnVaultStateChangedAnyThread;
     }
 
+    /// <summary>
+    /// Locks the vault as the app goes away: keys are wiped, decrypted copies deleted, playback stopped.
+    /// Safe to call more than once and from any exit path.
+    /// </summary>
+    public void LockForExit()
+    {
+        if (_vault.State == VaultState.Unlocked)
+        {
+            _vault.Lock();
+        }
+    }
+
     /// <summary>Called by the container on shutdown; state changes queued after this are ignored.</summary>
     public void Dispose()
     {

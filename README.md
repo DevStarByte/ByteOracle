@@ -41,6 +41,7 @@ offline, keeps no telemetry, and makes no network connections.
 - Your master password unlocks a random data key via Argon2id, calibrated to about a second on your machine.
 - A one-time recovery key restores access if the password is forgotten.
 - Auto-lock after inactivity, `Ctrl+L` to lock instantly; keys are wiped from memory on lock.
+- Closing the app always locks the vault (pending edits are saved first), also on Ctrl+C, `kill`, or logout.
 - Multiple vaults; remove them from the list or delete them permanently (password required).
 
 **Dossiers and entities**

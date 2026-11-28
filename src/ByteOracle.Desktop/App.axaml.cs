@@ -42,16 +42,24 @@ public sealed class App : Avalonia.Application
             platform.Attach(window);
             notifier.Attach(window);
             desktop.MainWindow = window;
-            desktop.ShutdownRequested += (_, _) =>
+            // Every way out locks the vault first (wipes keys and decrypted copies, writes the final activity entry).
+            // The window locks when it closes; these cover the app exiting by other routes.
+            var vault = _services.GetRequiredService<IVaultService>();
+            desktop.ShutdownRequested += (_, _) => vault.Lock();
+            desktop.Exit += (_, _) =>
             {
-                // Lock first: clears keys and writes the final activity entry.
-                _services.GetRequiredService<IVaultService>().Lock();
+                vault.Lock();
+                _signals?.Dispose();
                 _services.Dispose();
             };
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => vault.Lock();
+            _signals = ExitSignals.Register(window, vault);
         }
 
         base.OnFrameworkInitializationCompleted();
     }
+
+    private ExitSignals? _signals;
 
     internal static ServiceProvider ConfigureServices(IPlatformServices platform, INotifier notifier, Action<VaultCryptoOptions>? crypto = null)
     {

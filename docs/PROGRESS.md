@@ -69,6 +69,11 @@ Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
   the demo seed refuse while it is open. Autosave reports database write errors ("Could not save")
   instead of crashing. Found when the demo seed replaced a vault the app had open.
 
+- **Lock on exit** (done): closing the window saves pending edits, then locks (keys wiped, decrypted
+  copies deleted, playback stopped). App exit, process exit and SIGINT/SIGTERM/SIGHUP/SIGQUIT lock too.
+  Before, locking on exit depended on Avalonia's ShutdownRequested event, which a normal window
+  close does not raise.
+
 ## Next: Phase 4 · Flexibility
 
 - Custom entity types and field schemas (editor in settings; built-in fields exist, see `FieldCatalog`)

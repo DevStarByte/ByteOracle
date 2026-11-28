@@ -49,6 +49,13 @@ public sealed partial class MainWindow : Window
 
     private void ApplyMotion() => Root.Classes.Set("motion", !MotionPreference.Reduced);
 
+    /// <summary>Closing the window always locks the vault (after the autosaves above were written).</summary>
+    protected override void OnClosed(EventArgs e)
+    {
+        (DataContext as MainWindowViewModel)?.LockForExit();
+        base.OnClosed(e);
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         // Write pending autosaves once, then close for real.
