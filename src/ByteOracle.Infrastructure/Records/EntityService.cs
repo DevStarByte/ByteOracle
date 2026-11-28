@@ -219,6 +219,28 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
 
     internal static EntityTypeInfo ToInfo(EntityType t) => new(t.Id, t.Key, t.Label, t.Icon, t.Color, t.IsBuiltIn, EntityFields.ReadSchema(t.FieldSchemaJson));
 
+    public async Task SetFieldAsync(Guid id, string fieldKey, IReadOnlyList<FieldValue> values, CancellationToken cancellationToken = default)
+    {
+        await using var context = database.CreateContext();
+        await using var tx = await context.Database.BeginTransactionAsync(cancellationToken);
+        var entity = await context.Entities.Include(e => e.Tags).Include(e => e.EntityType).FirstOrDefaultAsync(e => e.Id == id, cancellationToken)
+                     ?? throw new RecordNotFoundException(id);
+        var sections = EntityFields.SectionsOf(entity.EntityType!);
+        var current = await EntityFields.ToModelAsync(context, entity.FieldsJson, cancellationToken);
+        var input = sections.SelectMany(s => s.Fields).ToDictionary(f => f.Key, f => current.GetValueOrDefault(f.Key) ?? []);
+        if (!input.ContainsKey(fieldKey))
+        {
+            throw new RecordValidationException(fieldKey, $"Unknown field \"{fieldKey}\".");
+        }
+
+        input[fieldKey] = values;
+        await EntityFields.ApplyAsync(context, entity, sections, input, cancellationToken);
+        entity.Touch(clock.UtcNow);
+        await context.SaveChangesAsync(cancellationToken);
+        await RecordSupport.IndexAsync(context, entity, IndexBody(entity), cancellationToken);
+        await tx.CommitAsync(cancellationToken);
+    }
+
     // ---------------------------------------------------------------- types
 
     public async Task<EntityTypeInfo> CreateTypeAsync(EntityTypeInput input, CancellationToken cancellationToken = default)

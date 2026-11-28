@@ -2,4 +2,8 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Natural Earth 1:50m countries, lakes and places (public domain), packed by tools/convert-world-map.py -->
+    <EmbeddedResource Include="Assets\world.bin.gz" LogicalName="world.bin.gz" />
+  </ItemGroup>
 </Project>

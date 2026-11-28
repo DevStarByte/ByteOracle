@@ -130,4 +130,15 @@ public sealed class EntityFieldTests : IAsyncLifetime
         Assert.Equal("Gdańsk", asCompany.FieldValues[FieldCatalog.BirthPlace].Single().Text);
         Assert.Equal("1998", asCompany.FieldValues[FieldCatalog.Founded].Single().Text);
     }
+
+    [Fact]
+    public async Task One_field_can_be_set_without_touching_the_others()
+    {
+        var place = await Create("Pier 41", "location", new() { [FieldCatalog.Address] = [new("Kai 41, Vellmar")] });
+        await _entities.SetFieldAsync(place.Id, FieldCatalog.Coordinates, [new("54.3100 N, 13.0900 E")]);
+        var fresh = (await _entities.GetAsync(place.Id))!.FieldValues;
+        Assert.Equal("Kai 41, Vellmar", fresh[FieldCatalog.Address].Single().Text);
+        Assert.Equal("54.3100 N, 13.0900 E", fresh[FieldCatalog.Coordinates].Single().Text);
+        await Assert.ThrowsAsync<RecordValidationException>(() => _entities.SetFieldAsync(place.Id, FieldCatalog.BirthDate, [new("1971")]));
+    }
 }

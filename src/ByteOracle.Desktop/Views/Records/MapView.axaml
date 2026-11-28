@@ -1,0 +1,133 @@
+<!-- Map: location records on an offline world map, with details and placing on the right. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:r="using:ByteOracle.Desktop.Views.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:g="using:ByteOracle.Graph"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.MapView"
+             x:DataType="vm:MapViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.chip">
+      <Setter Property="Padding" Value="7,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+      <Setter Property="Background" Value="{StaticResource BgRaised}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="*,340">
+    <Panel>
+      <g:WorldMap x:Name="Map" Markers="{Binding Markers}" Links="{Binding Links}" SelectedId="{Binding SelectedId}" IsPlacing="{Binding IsPlacing}"
+                  LabelFont="{StaticResource UiFont}" MonoFont="{StaticResource MonoFont}"
+                  TextBrush="{StaticResource TextPrimary}" MutedBrush="{StaticResource TextSecondary}" />
+      <!-- Placing banner -->
+      <Border IsVisible="{Binding IsPlacing}" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,16,0,0" Padding="14,8"
+              Background="#E6080B10" BorderBrush="{StaticResource Accent}" BorderThickness="1">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <c:Icon Kind="crosshair" Size="14" Foreground="{StaticResource Accent}" />
+          <TextBlock Text="{Binding PlacingLabel}" VerticalAlignment="Center" />
+          <Button Classes="ghost" Padding="10,2" MinHeight="0" Command="{Binding CancelPlacingCommand}" Content="{l:Tr Common.Cancel}" />
+        </StackPanel>
+      </Border>
+      <!-- Zoom controls -->
+      <StackPanel VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,16,16,0" Spacing="4">
+        <Button Classes="icon" Width="32" Height="32" Click="OnZoomIn" ToolTip.Tip="{l:Tr Map.ZoomIn}"><c:Icon Kind="plus" Size="14" Foreground="{StaticResource TextSecondary}" /></Button>
+        <Button Classes="icon" Width="32" Height="32" Click="OnZoomOut" ToolTip.Tip="{l:Tr Map.ZoomOut}"><c:Icon Kind="minus" Size="14" Foreground="{StaticResource TextSecondary}" /></Button>
+        <Button Classes="icon" Width="32" Height="32" Click="OnFit" ToolTip.Tip="{l:Tr Map.Fit}"><c:Icon Kind="locate" Size="14" Foreground="{StaticResource TextSecondary}" /></Button>
+      </StackPanel>
+    </Panel>
+
+    <!-- ===== Side panel ===== -->
+    <Border Grid.Column="1" Background="{StaticResource BgSidebar}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1,0,0,0">
+      <ScrollViewer>
+        <StackPanel Margin="18,16" Spacing="16">
+          <StackPanel>
+            <TextBlock Classes="title" FontSize="24" Text="{l:Tr Nav.Map}" />
+            <TextBlock Classes="meta" Text="{Binding Summary}" />
+          </StackPanel>
+
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:Tr Map.Intro}" IsVisible="{Binding !HasSelection}" />
+
+          <!-- Selected place -->
+          <c:CyberPanel Cut="10" IsVisible="{Binding HasSelection}">
+            <StackPanel Margin="14,12" Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Kind="map-pin" Size="15" Foreground="{Binding Selected.Brush, FallbackValue={StaticResource Warning}}" />
+                <TextBlock Text="{Binding Selected.Title, FallbackValue=''}" FontFamily="{StaticResource DisplayFont}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </StackPanel>
+              <SelectableTextBlock Text="{Binding Selected.PositionLabel, FallbackValue=''}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{StaticResource TextSecondary}" />
+              <TextBlock Classes="small muted" Text="{Binding Selected.ConnectedLabel, FallbackValue=''}" />
+              <ItemsControl ItemsSource="{Binding Selected.Connected, FallbackValue={x:Null}}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LinkedRecord">
+                    <Button Classes="chip" Command="{Binding $parent[r:MapView].((vm:MapViewModel)DataContext).OpenRecordCommand}" CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Kind="{Binding Icon}" Size="11" Foreground="{Binding IconBrush}" />
+                        <TextBlock Text="{Binding Ref.Title}" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Padding="12,4" MinHeight="30" Command="{Binding OpenSelectedCommand}">
+                  <TextBlock Text="{l:Tr Media.Open}" Foreground="{StaticResource AccentForeground}" />
+                </Button>
+                <Button Classes="ghost" Padding="12,4" MinHeight="30" Command="{Binding MoveSelectedCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="crosshair" Size="12" Foreground="{StaticResource Accent}" />
+                    <TextBlock Text="{l:Tr Map.Move}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </c:CyberPanel>
+
+          <!-- Locations not on the map yet -->
+          <StackPanel Spacing="6" IsVisible="{Binding HasUnplaced}">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="{l:Tr Map.Unplaced}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" />
+              <Border Grid.Column="1" Classes="hairline" Margin="10,2,0,0" VerticalAlignment="Center" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Unplaced}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MapPlace">
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,3">
+                    <c:Icon Kind="map-pin" Size="13" Foreground="{Binding Brush}" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="2" Classes="ghost" Padding="8,2" MinHeight="0" Command="{Binding $parent[r:MapView].((vm:MapViewModel)DataContext).StartPlacingCommand}" CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <c:Icon Kind="crosshair" Size="11" Foreground="{StaticResource Accent}" />
+                        <TextBlock Text="{l:Tr Map.Place}" FontSize="12" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:Tr Map.UnplacedHint}" />
+          </StackPanel>
+
+          <StackPanel IsVisible="{Binding IsEmpty}" Spacing="6">
+            <TextBlock Classes="heading" Text="{l:Tr Map.EmptyTitle}" />
+            <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:Tr Map.EmptyBody}" />
+          </StackPanel>
+
+          <TextBlock Classes="meta" Text="{l:Tr Map.Attribution}" TextWrapping="Wrap" Opacity="0.7" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

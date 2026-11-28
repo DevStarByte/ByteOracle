@@ -548,4 +548,21 @@
   <data name="Timeline.Error.Date" xml:space="preserve"><value>Gib ein Datum ein, z. B. 2026, 11.2026 oder 14.11.2026.</value></data>
   <data name="Timeline.Error.Time" xml:space="preserve"><value>Gib die Uhrzeit als HH:mm ein, z. B. 22:41.</value></data>
   <data name="Timeline.ShowRecord" xml:space="preserve"><value>Auf der Zeitleiste zeigen</value></data>
+  <data name="Nav.Map" xml:space="preserve"><value>Karte</value></data>
+  <data name="Map.Summary" xml:space="preserve"><value>{0} Orte auf der Karte, {1} ohne Position</value></data>
+  <data name="Map.Intro" xml:space="preserve"><value>Orte mit Koordinaten erscheinen hier; die Zahl im Marker zählt die damit verbundenen Einträge. Wähle einen aus, um sie zu sehen und wo sie sonst noch verbunden sind. Ziehen zum Verschieben, Mausrad zum Zoomen.</value></data>
+  <data name="Map.NoPosition" xml:space="preserve"><value>Keine Position</value></data>
+  <data name="Map.Connected" xml:space="preserve"><value>{0} verbundene Einträge</value></data>
+  <data name="Map.Move" xml:space="preserve"><value>Auf der Karte verschieben</value></data>
+  <data name="Map.Place" xml:space="preserve"><value>Platzieren</value></data>
+  <data name="Map.Unplaced" xml:space="preserve"><value>Noch nicht auf der Karte</value></data>
+  <data name="Map.UnplacedHint" xml:space="preserve"><value>Wähle Platzieren und klicke dann auf die Stelle in der Karte. Du kannst Koordinaten auch im Profil eines Ortes eintragen.</value></data>
+  <data name="Map.PlacingHint" xml:space="preserve"><value>Klicke auf die Karte, um {0} zu platzieren</value></data>
+  <data name="Map.Placed" xml:space="preserve"><value>Auf der Karte platziert</value></data>
+  <data name="Map.ZoomIn" xml:space="preserve"><value>Vergrößern (+)</value></data>
+  <data name="Map.ZoomOut" xml:space="preserve"><value>Verkleinern (−)</value></data>
+  <data name="Map.Fit" xml:space="preserve"><value>Alle Orte zeigen (0)</value></data>
+  <data name="Map.EmptyTitle" xml:space="preserve"><value>Noch keine Orte</value></data>
+  <data name="Map.EmptyBody" xml:space="preserve"><value>Lege Orte an (Entitäten, Typ Ort) und gib ihnen Koordinaten, um sie hier zu sehen.</value></data>
+  <data name="Map.Attribution" xml:space="preserve"><value>Kartendaten: Natural Earth (gemeinfrei). Offline, ohne Netzwerk.</value></data>
 </root>

@@ -548,4 +548,21 @@
   <data name="Timeline.Error.Date" xml:space="preserve"><value>Enter a date such as 2026, 2026-11 or 14.11.2026.</value></data>
   <data name="Timeline.Error.Time" xml:space="preserve"><value>Enter the time as HH:mm, e.g. 22:41.</value></data>
   <data name="Timeline.ShowRecord" xml:space="preserve"><value>Show on the timeline</value></data>
+  <data name="Nav.Map" xml:space="preserve"><value>Map</value></data>
+  <data name="Map.Summary" xml:space="preserve"><value>{0} places on the map, {1} without a position</value></data>
+  <data name="Map.Intro" xml:space="preserve"><value>Locations with coordinates appear here; a marker's number counts the records connected to it. Select one to see them and where else they connect. Drag to move, scroll to zoom.</value></data>
+  <data name="Map.NoPosition" xml:space="preserve"><value>No position</value></data>
+  <data name="Map.Connected" xml:space="preserve"><value>{0} connected records</value></data>
+  <data name="Map.Move" xml:space="preserve"><value>Move on map</value></data>
+  <data name="Map.Place" xml:space="preserve"><value>Place</value></data>
+  <data name="Map.Unplaced" xml:space="preserve"><value>Not on the map yet</value></data>
+  <data name="Map.UnplacedHint" xml:space="preserve"><value>Choose Place, then click the spot on the map. You can also type coordinates into a location's profile.</value></data>
+  <data name="Map.PlacingHint" xml:space="preserve"><value>Click on the map to place {0}</value></data>
+  <data name="Map.Placed" xml:space="preserve"><value>Placed on the map</value></data>
+  <data name="Map.ZoomIn" xml:space="preserve"><value>Zoom in (+)</value></data>
+  <data name="Map.ZoomOut" xml:space="preserve"><value>Zoom out (−)</value></data>
+  <data name="Map.Fit" xml:space="preserve"><value>Show all places (0)</value></data>
+  <data name="Map.EmptyTitle" xml:space="preserve"><value>No locations yet</value></data>
+  <data name="Map.EmptyBody" xml:space="preserve"><value>Create location records (Entities, type Location) and give them coordinates to see them here.</value></data>
+  <data name="Map.Attribution" xml:space="preserve"><value>Map data: Natural Earth (public domain). Offline, no network.</value></data>
 </root>

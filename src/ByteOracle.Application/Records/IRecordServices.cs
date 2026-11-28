@@ -39,6 +39,9 @@ public interface IEntityService
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 
+    /// <summary>Replaces the values of one profile field, leaving everything else as it is.</summary>
+    Task SetFieldAsync(Guid id, string fieldKey, IReadOnlyList<FieldValue> values, CancellationToken cancellationToken = default);
+
     Task<EntityTypeInfo> CreateTypeAsync(EntityTypeInput input, CancellationToken cancellationToken = default);
 
     /// <summary>Changes icon, color and custom fields (and the name of custom types). Values of removed fields stay stored but are no longer shown.</summary>

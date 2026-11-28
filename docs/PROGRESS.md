@@ -77,7 +77,7 @@ Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
 - **Requested batch (2026-11-28)**: user asked for Timeline, Filters, Map, video thumbnails, editor v3
   (images and tables in notes), custom entity types and fields; then push. Not wanted: backup,
   export/reports. Done so far: video thumbnails, custom types and fields (Types & fields page),
-  entity filters and saved views. Still to do: Timeline, Map, editor v3. Push after all.
+  entity filters and saved views, timeline, map. Still to do: editor v3 (images and tables in notes), demo seed, docs. Push after all.
 
 ## Next: Phase 4 · Flexibility
 

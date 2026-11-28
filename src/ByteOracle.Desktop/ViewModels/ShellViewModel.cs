@@ -112,6 +112,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         var graph = new NavItem("Graph", "share-2", services.GetRequiredService<NetworkViewModel>);
         var search = new NavItem("Search", "search", services.GetRequiredService<SearchViewModel>);
         var timeline = new NavItem("Timeline", "history", services.GetRequiredService<TimelineViewModel>);
+        var map = new NavItem("Map", "map", services.GetRequiredService<MapViewModel>);
         var files = new NavItem("Files", "files", services.GetRequiredService<DocumentsViewModel>);
         var settings = new NavItem("Settings", "settings", services.GetRequiredService<SettingsViewModel>);
         var types = new NavItem("Types", "boxes", services.GetRequiredService<EntityTypesViewModel>);
@@ -119,7 +120,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         Sections =
         [
             new NavSection(this, "Nav.Section.Intelligence", [dashboard, dossiers, entities]),
-            new NavSection(this, "Nav.Section.Analysis", [graph, timeline, search]),
+            new NavSection(this, "Nav.Section.Analysis", [graph, timeline, map, search]),
             new NavSection(this, "Nav.Section.Archive", [files]),
         ];
         SystemSection = new NavSection(this, "Nav.Section.System", [types, settings]);

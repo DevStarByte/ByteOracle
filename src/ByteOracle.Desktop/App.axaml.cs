@@ -91,6 +91,7 @@ public sealed class App : Avalonia.Application
         services.AddTransient<SearchViewModel>();
         services.AddTransient<NetworkViewModel>();
         services.AddTransient<TimelineViewModel>();
+        services.AddTransient<MapViewModel>();
         services.AddTransient<DocumentsViewModel>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
