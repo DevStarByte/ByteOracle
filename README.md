@@ -130,7 +130,8 @@ somewhere safe and offline. It is shown only once.
 
 ### Try it with demo data
 
-A fictional investigation (13 entities, 6 dossiers, documents, placeholder portraits, a CCTV clip, 15 connections) is one command away:
+A fictional investigation is one command away: 14 entities with filled-in profiles, 6 dossiers, documents
+(PDF, Word, text), placeholder portraits, camera stills, a CCTV clip, and the connections between them:
 
 ```bash
 dotnet run --project tools/ByteOracle.DemoSeed

@@ -104,6 +104,7 @@ await Entity("northgate", "Northgate Holdings Ltd.", "company", "Holding company
 await Entity("aurora", "Aurora Maritime", "company", "Operator of the vessel MV Aurora, regular caller at Vellmar harbour.", Sensitivity.Internal, ["maritime"]);
 await Entity("portauthority", "Vellmar Port Authority", "organization", "Public body managing berths, customs liaison and security at Vellmar harbour.", Sensitivity.Unrestricted, ["harbour"]);
 await Entity("pier41", "Pier 41 warehouse", "location", "Bonded warehouse in the Vellmar harbour district, leased to Helix Logistics.", Sensitivity.Internal, ["harbour"]);
+await Entity("vellmar", "Vellmar", "location", "Harbour town on the north coast. Most of the people in this case live here.", Sensitivity.Unrestricted, ["harbour"]);
 await Entity("cafe", "Café Brücke", "location", "Café opposite the harbour gate. Used for meetings.", Sensitivity.Internal, ["meeting-point"]);
 await Entity("lantern", "Blue Lantern", "group", "Loose network of dock workers and drivers moving goods off the books.", Sensitivity.Restricted, ["smuggling", "suspect"]);
 await Entity("nightfall", "Operation Nightfall", "project", "Umbrella investigation into undeclared cargo at Vellmar harbour.", Sensitivity.Confidential, ["smuggling"]);
@@ -239,7 +240,7 @@ await Fields("hale",
     (FieldCatalog.BirthPlace, [V("Gdańsk")]),
     (FieldCatalog.Nationality, [V("Polish"), V("German")]),
     (FieldCatalog.Gender, [V("male")]),
-    (FieldCatalog.Residence, [V("Hafenstraße 12, Vellmar")]),
+    (FieldCatalog.Residence, [Ln("vellmar")]),
     (FieldCatalog.LastSeen, [Ln("cafe")]),
     (FieldCatalog.LastSeenDate, [V("2026-11-24")]),
     (FieldCatalog.Phone, [V("+49 151 5550 1971", "mobile"), V("+49 40 5550 7700", "office")]),
@@ -253,9 +254,13 @@ await Fields("lindqvist",
     (FieldCatalog.Gender, [V("female")]),
     (FieldCatalog.Occupation, [V("Logistics manager")]),
     (FieldCatalog.Employer, [Ln("helix")]),
-    (FieldCatalog.Email, [V("m.lindqvist@helix-logistics.example", "work")]));
+    (FieldCatalog.Residence, [Ln("vellmar")]),
+    (FieldCatalog.Email, [V("m.lindqvist@helix-logistics.example", "work")]),
+    (FieldCatalog.Handle, [V("@mara.moves", "instagram")]));
 await Fields("brandt",
     (FieldCatalog.BirthDate, [V("1979", approx: true)]),
+    (FieldCatalog.BirthPlace, [Ln("vellmar")]),
+    (FieldCatalog.Residence, [Ln("vellmar")]),
     (FieldCatalog.Nationality, [V("German")]),
     (FieldCatalog.Occupation, [V("Customs officer, night shift")]),
     (FieldCatalog.Employer, [Ln("portauthority")]),
@@ -268,6 +273,7 @@ await Fields("sokolova",
     (FieldCatalog.Nationality, [V("Latvian")]),
     (FieldCatalog.Gender, [V("female")]),
     (FieldCatalog.Occupation, [V("Accountant")]),
+    (FieldCatalog.Residence, [V("Ostring 4, 18055 Vellmar")]),
     (FieldCatalog.Employer, [Ln("northgate")]),
     (FieldCatalog.Email, [V("sokolova@ledger-partners.example", "work")]));
 await Fields("courier",
@@ -283,6 +289,21 @@ await Fields("northgate",
     (FieldCatalog.Registration, [V("12 345 678", "company number")]),
     (FieldCatalog.Founded, [V("2014-05")]),
     (FieldCatalog.Website, [V("northgate.example")]));
+await Fields("aurora",
+    (FieldCatalog.Registration, [V("IMO 9341152", "vessel"), V("HRB 30219", "trade register")]),
+    (FieldCatalog.Founded, [V("2003")]),
+    (FieldCatalog.Website, [V("aurora-maritime.example")]));
+await Fields("portauthority",
+    (FieldCatalog.Founded, [V("1898")]),
+    (FieldCatalog.Headquarters, [Ln("vellmar")]),
+    (FieldCatalog.Website, [V("port-vellmar.example")]),
+    (FieldCatalog.Email, [V("security@port-vellmar.example", "security desk")]));
+await Fields("lantern",
+    (FieldCatalog.Founded, [V("2019", approx: true)]));
+await Fields("nightfall",
+    (FieldCatalog.StartDate, [V("2026-09-01")]));
+await Fields("vellmar",
+    (FieldCatalog.Coordinates, [V("54.31 N, 13.09 E")]));
 await Fields("pier41",
     (FieldCatalog.Address, [V("Kai 41, 18055 Vellmar")]));
 await Fields("cafe",
@@ -309,17 +330,45 @@ await Portrait("hale", "hale-portrait.png", 0x5A6E8C);
 await Portrait("lindqvist", "lindqvist-badge-photo.png", 0x3E8C7A);
 await Portrait("brandt", "brandt-id-card.png", 0x8C6A3E);
 await Portrait("sokolova", "sokolova-portrait.png", 0x7A4E8C);
-await using (var clip = typeof(Program).Assembly.GetManifestResourceStream("pier41-cam03.webm")!)
+// Camera stills and the clip, attached to several records so profiles and dossiers show galleries.
+async Task<Guid> Embedded(string name, Guid attachTo, params Guid[] alsoAttachTo)
 {
-    await files.ImportAsync(clip, "pier41-cam03.webm", e["courier"]);
+    await using var stream = typeof(Program).Assembly.GetManifestResourceStream(name)!;
+    var file = (await files.ImportAsync(stream, name, attachTo)).File.Id;
+    foreach (var record in alsoAttachTo)
+    {
+        await files.AttachAsync(file, record);
+    }
+
+    return file;
 }
 
+await Embedded("pier41-cam03.webm", e["courier"], e["pier41"], d["harbour"]);
+await Embedded("pier41-cam03-still.png", e["courier"], e["pier41"], d["debrief"]);
+await Embedded("cafe-cam01-still.png", e["hale"], e["cafe"], d["debrief"]);
+
+// A Word document, so text extraction from .docx shows up in search ("consultancy fee").
+await files.ImportAsync(new MemoryStream(DemoDocx(
+    "Northgate Holdings Ltd. - minutes of the board meeting, 12 June 2026",
+    "Present: directors A. Feld and R. Monk; E. Sokolova (accounts).",
+    "Item 4: the board approves the monthly consultancy fee to V. Hale for 'harbour relations'.",
+    "Item 5: Helix Logistics to remain the sole tenant of warehouse 41.")),
+    "northgate-board-minutes.docx", d["northgate"]);
+
 await services.GetRequiredService<ISearchService>().RebuildAsync();
+string summary;
+await using (var db = database.CreateContext())
+{
+    summary = $"{await db.Entities.CountAsync()} entities, {await db.Dossiers.CountAsync()} dossiers, {await db.Files.CountAsync()} files, " +
+              $"{await db.Relationships.CountAsync()} links (incl. attachments and mentions)";
+}
+
 vault.Lock();
 RememberVault(configDir, created.Vault.FolderPath, created.Vault.Name);
 
 Console.WriteLine();
 Console.WriteLine("Demo vault ready.");
+Console.WriteLine($"  Contents      {summary}");
 Console.WriteLine($"  Folder        {created.Vault.FolderPath}");
 Console.WriteLine($"  Password      {password}");
 Console.WriteLine($"  Recovery key  {created.RecoveryKey}");
@@ -486,6 +535,21 @@ static void PngChunk(Stream output, string type, byte[] data)
 
     System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(word, ~crc);
     output.Write(word);
+}
+
+/// <summary>A minimal Word document with one paragraph per line.</summary>
+static byte[] DemoDocx(params string[] paragraphs)
+{
+    using var stream = new MemoryStream();
+    using (var doc = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+    {
+        var main = doc.AddMainDocumentPart();
+        main.Document = new DocumentFormat.OpenXml.Wordprocessing.Document(new DocumentFormat.OpenXml.Wordprocessing.Body(
+            paragraphs.Select(text => new DocumentFormat.OpenXml.Wordprocessing.Paragraph(
+                new DocumentFormat.OpenXml.Wordprocessing.Run(new DocumentFormat.OpenXml.Wordprocessing.Text(text))))));
+    }
+
+    return stream.ToArray();
 }
 
 static EditorDocument Doc(params Block[] blocks) => new([.. blocks]);

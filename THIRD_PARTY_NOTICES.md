@@ -41,4 +41,4 @@ reverse engineering needed to debug such replacements. On Linux, ByteOracle uses
 by your distribution.
 
 Test-only dependencies (xUnit, Microsoft.NET.Test.Sdk, Avalonia.Headless) are not part of the application.
-The demo vault's portraits and CCTV clip are generated placeholders, not real people or footage.
+The demo vault's portraits, camera stills and CCTV clip are generated placeholders, not real people or footage.

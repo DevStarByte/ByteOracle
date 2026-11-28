@@ -15,5 +15,7 @@
   <ItemGroup>
     <!-- Fictional CCTV clip (generated, no real footage) -->
     <EmbeddedResource Include="Assets\pier41-cam03.webm" LogicalName="pier41-cam03.webm" />
+    <EmbeddedResource Include="Assets\pier41-cam03-still.png" LogicalName="pier41-cam03-still.png" />
+    <EmbeddedResource Include="Assets\cafe-cam01-still.png" LogicalName="cafe-cam01-still.png" />
   </ItemGroup>
 </Project>
