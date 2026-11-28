@@ -38,6 +38,14 @@ public interface IEntityService
     Task SetProfileImageAsync(Guid entityId, Guid? fileId, CancellationToken cancellationToken = default);
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<EntityTypeInfo> CreateTypeAsync(EntityTypeInput input, CancellationToken cancellationToken = default);
+
+    /// <summary>Changes icon, color and custom fields (and the name of custom types). Values of removed fields stay stored but are no longer shown.</summary>
+    Task<EntityTypeInfo> UpdateTypeAsync(Guid id, EntityTypeInput input, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a custom type. Its entities move to <paramref name="moveEntitiesTo"/>, which is required when it has any.</summary>
+    Task DeleteTypeAsync(Guid id, Guid? moveEntitiesTo, CancellationToken cancellationToken = default);
 }
 
 public interface ITaxonomyService

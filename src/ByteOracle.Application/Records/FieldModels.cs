@@ -22,6 +22,9 @@ public enum FieldKind
 
     /// <summary>Free text that can point to another record (e.g. an employer).</summary>
     Link,
+
+    /// <summary>A number, stored in invariant form (<c>1.85</c>).</summary>
+    Number,
 }
 
 /// <summary>
@@ -34,9 +37,31 @@ public sealed record FieldDefinition(
     bool Multiple = false,
     bool HasLabel = false,
     IReadOnlyList<string>? LinkTypes = null,
-    string? Relationship = null)
+    string? Relationship = null,
+    string? Label = null)
 {
+    /// <summary>In <see cref="LinkTypes"/>: a value may point to an entity of any type.</summary>
+    public const string AnyType = "*";
+
     public bool CanLink => LinkTypes is { Count: > 0 };
+
+    /// <summary>Defined by the user (shown with <see cref="Label"/> as typed, not translated).</summary>
+    public bool IsCustom => Label is not null;
+
+    public bool AcceptsLinkTo(string typeKey) => LinkTypes is { } types && (types.Contains(AnyType) || types.Contains(typeKey));
+}
+
+/// <summary>A user-defined field as stored in an entity type's schema.</summary>
+public sealed record CustomField(string Key, string Label, FieldKind Kind, bool Multiple = false)
+{
+    /// <summary>Kinds offered for custom fields.</summary>
+    public static IReadOnlyList<FieldKind> Kinds { get; } =
+        [FieldKind.Text, FieldKind.MultilineText, FieldKind.Number, FieldKind.Date, FieldKind.Phone, FieldKind.Email, FieldKind.Url, FieldKind.Link];
+
+    public FieldDefinition ToDefinition() => new(
+        Key, Kind, Multiple, HasLabel: false,
+        LinkTypes: Kind == FieldKind.Link ? [FieldDefinition.AnyType] : null,
+        Label: Label);
 }
 
 /// <summary>A titled group of fields. <see cref="Column"/> (0 or 1) places it in the two-column fact sheet.</summary>
@@ -177,6 +202,25 @@ public static class FieldCatalog
             new(EndDate, FieldKind.Date),
         ]),
     ];
+
+    /// <summary>Section key holding a type's custom fields.</summary>
+    public const string CustomSection = "custom";
+
+    /// <summary>Built-in sections of the type plus a section with its custom fields (if any).</summary>
+    public static IReadOnlyList<FieldSection> Sections(string? typeKey, IReadOnlyList<CustomField>? custom)
+    {
+        var builtIn = For(typeKey);
+        if (custom is not { Count: > 0 })
+        {
+            return builtIn;
+        }
+
+        var column = builtIn.Count(s => s.Column == 0) <= builtIn.Count(s => s.Column == 1) ? 0 : 1;
+        return [.. builtIn, new FieldSection(CustomSection, column, [.. custom.Select(c => c.ToDefinition())])];
+    }
+
+    public static FieldDefinition? Find(IReadOnlyList<FieldSection> sections, string fieldKey) =>
+        sections.SelectMany(s => s.Fields).FirstOrDefault(f => f.Key == fieldKey);
 
     /// <summary>The field sections for an entity type key; empty for types without built-in fields.</summary>
     public static IReadOnlyList<FieldSection> For(string? typeKey) => typeKey switch

@@ -459,4 +459,44 @@
   <data name="Profile.IdentityStrip" xml:space="preserve"><value>Identity line generated from this profile (name, nationality, date of birth). Not a real document.</value></data>
   <data name="Lock.Error.InUse" xml:space="preserve"><value>This vault is open in another ByteOracle window. Lock it there first.</value></data>
   <data name="Record.StorageError" xml:space="preserve"><value>Could not save: the vault's database could not be written. Your change is kept here; lock and unlock the vault to try again.</value></data>
+  <data name="FieldHint.Number" xml:space="preserve"><value>42 or 1.85</value></data>
+  <data name="FieldHint.InvalidNumber" xml:space="preserve"><value>Not a number yet, so not saved.</value></data>
+  <data name="FieldSection.custom" xml:space="preserve"><value>More</value></data>
+  <data name="Nav.Types" xml:space="preserve"><value>Types &amp; fields</value></data>
+  <data name="Types.New" xml:space="preserve"><value>New type</value></data>
+  <data name="Types.Intro" xml:space="preserve"><value>Choose how each kind of record looks and which fields its profile has. Built-in types keep their fields; you can add your own to any type.</value></data>
+  <data name="Types.Summary" xml:space="preserve"><value>{0} records, {1} custom fields</value></data>
+  <data name="Types.BuiltInNote" xml:space="preserve"><value>Built-in type: its name and standard fields stay; add your own fields below.</value></data>
+  <data name="Types.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Types.NamePlaceholder" xml:space="preserve"><value>e.g. Vehicle, Bank account, Phone</value></data>
+  <data name="Types.NewName" xml:space="preserve"><value>New type</value></data>
+  <data name="Types.Icon" xml:space="preserve"><value>Icon</value></data>
+  <data name="Types.Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Types.Fields" xml:space="preserve"><value>Custom fields</value></data>
+  <data name="Types.AddField" xml:space="preserve"><value>Add field</value></data>
+  <data name="Types.NoFields" xml:space="preserve"><value>No custom fields yet.</value></data>
+  <data name="Types.FieldName" xml:space="preserve"><value>Field</value></data>
+  <data name="Types.FieldKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Types.FieldMultiple" xml:space="preserve"><value>Several</value></data>
+  <data name="Types.FieldNamePlaceholder" xml:space="preserve"><value>e.g. Licence plate</value></data>
+  <data name="Types.MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Types.MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Types.FieldsNote" xml:space="preserve"><value>Removing a field hides it; values already entered stay stored in the vault and come back if you add the field again.</value></data>
+  <data name="Types.Delete" xml:space="preserve"><value>Delete type</value></data>
+  <data name="Types.MoveHint" xml:space="preserve"><value>Move its {0} records to</value></data>
+  <data name="Types.ChooseMoveTarget" xml:space="preserve"><value>Choose the type its records should move to.</value></data>
+  <data name="Types.DeleteTitle" xml:space="preserve"><value>Delete type</value></data>
+  <data name="Types.DeleteMessage" xml:space="preserve"><value>Delete the type “{0}”?</value></data>
+  <data name="Types.DeleteMoveMessage" xml:space="preserve"><value>Delete the type “{0}” and move its {1} records to “{2}”? Their field values stay stored.</value></data>
+  <data name="Types.Deleted" xml:space="preserve"><value>Type deleted</value></data>
+  <data name="Types.Created" xml:space="preserve"><value>Type created</value></data>
+  <data name="Types.Saved" xml:space="preserve"><value>Type saved</value></data>
+  <data name="FieldKind.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="FieldKind.MultilineText" xml:space="preserve"><value>Long text</value></data>
+  <data name="FieldKind.Number" xml:space="preserve"><value>Number</value></data>
+  <data name="FieldKind.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="FieldKind.Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="FieldKind.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="FieldKind.Url" xml:space="preserve"><value>Web address</value></data>
+  <data name="FieldKind.Link" xml:space="preserve"><value>Link to a record</value></data>
 </root>

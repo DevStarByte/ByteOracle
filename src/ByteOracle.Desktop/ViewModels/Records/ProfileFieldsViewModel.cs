@@ -23,18 +23,21 @@ public sealed class ProfileFieldsViewModel
     private readonly ProfileFieldServices _services;
     private readonly Guid _ownerId;
 
-    public ProfileFieldsViewModel(Guid ownerId, string typeKey, IReadOnlyDictionary<string, IReadOnlyList<FieldValue>> values, ProfileFieldServices services)
+    public ProfileFieldsViewModel(Guid ownerId, EntityTypeInfo type, IReadOnlyDictionary<string, IReadOnlyList<FieldValue>> values, ProfileFieldServices services)
     {
         _ownerId = ownerId;
         _services = services;
         _all = values.ToDictionary(v => v.Key, v => v.Value.ToList());
-        Build(typeKey);
+        Type = type;
+        Build(type);
     }
 
     /// <summary>Raised on every edit (text, label, approximate flag, link, added or removed value).</summary>
     public event EventHandler? Changed;
 
-    public string TypeKey { get; private set; } = string.Empty;
+    public EntityTypeInfo Type { get; private set; }
+
+    public string TypeKey => Type.Key;
 
     public ObservableCollection<FieldSectionViewModel> LeftSections { get; } = [];
 
@@ -44,11 +47,12 @@ public sealed class ProfileFieldsViewModel
 
     public IEnumerable<FieldViewModel> Fields => LeftSections.Concat(RightSections).SelectMany(s => s.Fields);
 
-    /// <summary>Switches to another type's fields, carrying over values for keys both types share.</summary>
-    public void Rebuild(string typeKey)
+    /// <summary>Switches to another type's fields (or the same type after a language or schema change), keeping values.</summary>
+    public void Rebuild(EntityTypeInfo type)
     {
         Capture();
-        Build(typeKey);
+        Type = type;
+        Build(type);
     }
 
     /// <summary>Non-empty values of one field of the current type.</summary>
@@ -75,9 +79,8 @@ public sealed class ProfileFieldsViewModel
         }
     }
 
-    private void Build(string typeKey)
+    private void Build(EntityTypeInfo type)
     {
-        TypeKey = typeKey;
         foreach (var field in Fields)
         {
             field.Dispose();
@@ -85,7 +88,7 @@ public sealed class ProfileFieldsViewModel
 
         LeftSections.Clear();
         RightSections.Clear();
-        foreach (var section in FieldCatalog.For(typeKey))
+        foreach (var section in type.Sections)
         {
             var vm = new FieldSectionViewModel(section.Key,
                 [.. section.Fields.Select(f => new FieldViewModel(f, _all.GetValueOrDefault(f.Key) ?? [], this, _services, _ownerId))]);
@@ -131,7 +134,7 @@ public sealed partial class FieldViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<FieldValueViewModel> Values { get; } = [];
 
-    public string Label => Loc.Get($"Field.{Definition.Key}");
+    public string Label => Definition.Label ?? Loc.Get($"Field.{Definition.Key}");
 
     public string Placeholder => Loc.Get(Definition.Kind switch
     {
@@ -140,6 +143,7 @@ public sealed partial class FieldViewModel : ObservableObject, IDisposable
         FieldKind.Email => "FieldHint.Email",
         FieldKind.Handle => "FieldHint.Handle",
         FieldKind.Url => "FieldHint.Url",
+        FieldKind.Number => "FieldHint.Number",
         _ when Definition.CanLink => "FieldHint.Link",
         _ => "FieldHint.Text",
     });
@@ -262,13 +266,20 @@ public sealed partial class FieldValueViewModel : ObservableObject, IDisposable
     });
 
     /// <summary>The date could not be read; it is not saved until corrected.</summary>
-    public bool IsInvalid => IsDate && !IsEmpty && !PartialDate.TryParse(Text, out _);
+    public bool IsInvalid => !IsEmpty && ((IsDate && !PartialDate.TryParse(Text, out _)) || (IsNumber && !IsReadableNumber(Text)));
+
+    public bool IsNumber => Definition.Kind == FieldKind.Number;
 
     /// <summary>Line under a date: readable form and age, or how to fix it.</summary>
     public string? Hint
     {
         get
         {
+            if (IsNumber && IsInvalid)
+            {
+                return Loc.Get("FieldHint.InvalidNumber");
+            }
+
             if (!IsDate || IsEmpty)
             {
                 return null;
@@ -297,6 +308,9 @@ public sealed partial class FieldValueViewModel : ObservableObject, IDisposable
     }
 
     public bool HasHint => Hint is not null;
+
+    private static bool IsReadableNumber(string text) =>
+        decimal.TryParse(text.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out _);
 
     public FieldValue ToModel() => new(Text.Trim(), HasLabel && Label.Trim().Length > 0 ? Label.Trim() : null, IsDate && Approximate, LinkedId);
 
@@ -401,7 +415,7 @@ public sealed partial class FieldValueViewModel : ObservableObject, IDisposable
 
         var hits = await _services.Search.SearchAsync(query, SearchScope.Entities, 12);
         Suggestions.Clear();
-        foreach (var hit in hits.Where(h => h.Id != _recordId && h.TypeKey is { } t && Definition.LinkTypes!.Contains(t)).Take(6))
+        foreach (var hit in hits.Where(h => h.Id != _recordId && h.TypeKey is { } t && Definition.AcceptsLinkTo(t)).Take(6))
         {
             Suggestions.Add(new FieldSuggestion(new LinkCandidate(hit), this));
         }

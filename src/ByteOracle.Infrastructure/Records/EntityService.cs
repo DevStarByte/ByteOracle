@@ -12,8 +12,9 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
     public async Task<IReadOnlyList<EntityTypeInfo>> ListTypesAsync(CancellationToken cancellationToken = default)
     {
         await using var context = database.CreateContext();
+        var counts = await context.Entities.GroupBy(e => e.EntityTypeId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
         return (await context.EntityTypes.AsNoTracking().OrderBy(t => t.SortOrder).ThenBy(t => t.Label).ToListAsync(cancellationToken))
-            .Select(ToInfo).ToList();
+            .Select(t => ToInfo(t) with { EntityCount = counts.GetValueOrDefault(t.Id) }).ToList();
     }
 
     public async Task<IReadOnlyList<EntityListItem>> ListAsync(EntityQuery query, CancellationToken cancellationToken = default)
@@ -70,7 +71,7 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
         context.Entities.Add(entity);
         if (input.Fields is { } fields)
         {
-            await EntityFields.ApplyAsync(context, entity, type.Key, fields, cancellationToken);
+            await EntityFields.ApplyAsync(context, entity, EntityFields.SectionsOf(type), fields, cancellationToken);
         }
 
         await RecordSupport.LogAsync(context, ActivityAction.Created, entity, now, cancellationToken);
@@ -96,7 +97,7 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
         RecordSupport.ReplaceTags(entity, await RecordSupport.ResolveTagsAsync(context, input.Tags, cancellationToken));
         if (input.Fields is { } fields)
         {
-            await EntityFields.ApplyAsync(context, entity, type.Key, fields, cancellationToken);
+            await EntityFields.ApplyAsync(context, entity, EntityFields.SectionsOf(type), fields, cancellationToken);
         }
 
         entity.Touch(now);
@@ -187,7 +188,130 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
         await context.EntityTypes.FirstOrDefaultAsync(t => t.Id == typeId, cancellationToken)
         ?? throw new RecordValidationException("type", "Choose an entity type.");
 
-    internal static EntityTypeInfo ToInfo(EntityType t) => new(t.Id, t.Key, t.Label, t.Icon, t.Color);
+    internal static EntityTypeInfo ToInfo(EntityType t) => new(t.Id, t.Key, t.Label, t.Icon, t.Color, t.IsBuiltIn, EntityFields.ReadSchema(t.FieldSchemaJson));
+
+    // ---------------------------------------------------------------- types
+
+    public async Task<EntityTypeInfo> CreateTypeAsync(EntityTypeInput input, CancellationToken cancellationToken = default)
+    {
+        var label = ValidateType(input);
+        await using var context = database.CreateContext();
+        if ((await context.EntityTypes.Select(t => t.Label).ToListAsync(cancellationToken)).Contains(label, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new RecordValidationException("label", $"A type named \"{label}\" already exists.");
+        }
+
+        var type = new EntityType("custom_" + Guid.NewGuid().ToString("N")[..10], label, input.Icon, input.Color)
+        {
+            SortOrder = (await context.EntityTypes.MaxAsync(t => (int?)t.SortOrder, cancellationToken) ?? 0) + 1,
+            FieldSchemaJson = EntityFields.WriteSchema(ToSchema(input.Fields, [])),
+        };
+        context.EntityTypes.Add(type);
+        await context.SaveChangesAsync(cancellationToken);
+        return ToInfo(type);
+    }
+
+    public async Task<EntityTypeInfo> UpdateTypeAsync(Guid id, EntityTypeInput input, CancellationToken cancellationToken = default)
+    {
+        var label = ValidateType(input);
+        await using var context = database.CreateContext();
+        var type = await context.EntityTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new RecordNotFoundException(id);
+        if (!type.IsBuiltIn)
+        {
+            if ((await context.EntityTypes.Where(t => t.Id != id).Select(t => t.Label).ToListAsync(cancellationToken)).Contains(label, StringComparer.OrdinalIgnoreCase))
+            {
+                throw new RecordValidationException("label", $"A type named \"{label}\" already exists.");
+            }
+
+            type.Label = label;
+        }
+
+        type.Icon = input.Icon;
+        type.Color = input.Color;
+        type.FieldSchemaJson = EntityFields.WriteSchema(ToSchema(input.Fields, EntityFields.ReadSchema(type.FieldSchemaJson)));
+        await context.SaveChangesAsync(cancellationToken);
+        return ToInfo(type);
+    }
+
+    public async Task DeleteTypeAsync(Guid id, Guid? moveEntitiesTo, CancellationToken cancellationToken = default)
+    {
+        await using var context = database.CreateContext();
+        await using var tx = await context.Database.BeginTransactionAsync(cancellationToken);
+        var type = await context.EntityTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new RecordNotFoundException(id);
+        if (type.IsBuiltIn)
+        {
+            throw new RecordValidationException("type", "Built-in types cannot be deleted.");
+        }
+
+        var members = await context.Entities.Where(e => e.EntityTypeId == id).ToListAsync(cancellationToken);
+        if (members.Count > 0)
+        {
+            if (moveEntitiesTo is not { } target || target == id || !await context.EntityTypes.AnyAsync(t => t.Id == target, cancellationToken))
+            {
+                throw new RecordValidationException("move", "Choose a type for the entities of this type.");
+            }
+
+            foreach (var entity in members)
+            {
+                entity.EntityTypeId = target; // their field values stay stored
+            }
+        }
+
+        context.EntityTypes.Remove(type);
+        await context.SaveChangesAsync(cancellationToken);
+        await tx.CommitAsync(cancellationToken);
+    }
+
+    private static string ValidateType(EntityTypeInput input)
+    {
+        var label = input.Label.Trim();
+        if (label.Length is 0 or > 60)
+        {
+            throw new RecordValidationException("label", "Give the type a name (up to 60 characters).");
+        }
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(input.Color, "^#[0-9A-Fa-f]{6}$"))
+        {
+            throw new RecordValidationException("color", "Colors are written as #RRGGBB.");
+        }
+
+        if (string.IsNullOrWhiteSpace(input.Icon))
+        {
+            throw new RecordValidationException("icon", "Choose an icon.");
+        }
+
+        return label;
+    }
+
+    /// <summary>Validates edited custom fields; existing keys are kept so stored values stay attached to their field.</summary>
+    private static List<CustomField> ToSchema(IReadOnlyList<CustomFieldInput> fields, IReadOnlyList<CustomField> existing)
+    {
+        var known = existing.Select(f => f.Key).ToHashSet();
+        var result = new List<CustomField>();
+        foreach (var field in fields)
+        {
+            var label = field.Label.Trim();
+            if (label.Length is 0 or > 60)
+            {
+                throw new RecordValidationException("field", "Every field needs a name (up to 60 characters).");
+            }
+
+            if (!CustomField.Kinds.Contains(field.Kind))
+            {
+                throw new RecordValidationException("field", $"\"{field.Kind}\" cannot be used for custom fields.");
+            }
+
+            if (result.Any(f => string.Equals(f.Label, label, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new RecordValidationException("field", $"There are two fields named \"{label}\".");
+            }
+
+            var key = field.Key is { } k && known.Contains(k) ? k : "c_" + Guid.NewGuid().ToString("N")[..10];
+            result.Add(new CustomField(key, label, field.Kind, field.Multiple));
+        }
+
+        return result;
+    }
 
     /// <summary>Search text: notes plus profile field values.</summary>
     internal static string IndexBody(Entity e) => e.ContentText + "\n" + EntityFields.SearchText(e.FieldsJson);

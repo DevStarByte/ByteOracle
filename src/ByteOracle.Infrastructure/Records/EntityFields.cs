@@ -76,10 +76,10 @@ internal static class EntityFields
     /// Validates and stores <paramref name="input"/> for the entity's type, then creates or removes the
     /// connections of linked fields. Values for fields of other types are kept (so switching type and back loses nothing).
     /// </summary>
-    public static async Task ApplyAsync(ByteOracleDbContext context, Entity entity, string typeKey, IReadOnlyDictionary<string, IReadOnlyList<FieldValue>> input, CancellationToken cancellationToken)
+    public static async Task ApplyAsync(ByteOracleDbContext context, Entity entity, IReadOnlyList<FieldSection> sections, IReadOnlyDictionary<string, IReadOnlyList<FieldValue>> input, CancellationToken cancellationToken)
     {
         var previous = Read(entity.FieldsJson);
-        var next = new Dictionary<string, List<Stored>>(previous.Where(f => FieldCatalog.Find(typeKey, f.Key) is null));
+        var next = new Dictionary<string, List<Stored>>(previous.Where(f => FieldCatalog.Find(sections, f.Key) is null));
 
         var linkIds = input.Values.SelectMany(v => v).Where(v => v.LinkedId is not null).Select(v => v.LinkedId!.Value).Distinct().ToList();
         var targets = linkIds.Count == 0
@@ -89,7 +89,7 @@ internal static class EntityFields
 
         foreach (var (key, values) in input)
         {
-            var definition = FieldCatalog.Find(typeKey, key) ?? throw new RecordValidationException(key, $"Unknown field \"{key}\".");
+            var definition = FieldCatalog.Find(sections, key) ?? throw new RecordValidationException(key, $"Unknown field \"{key}\".");
             var cleaned = new List<Stored>();
             foreach (var value in values.Take(definition.Multiple ? MaxValuesPerField : 1))
             {
@@ -101,7 +101,7 @@ internal static class EntityFields
 
                 Guid? link = null;
                 if (value.LinkedId is { } id && definition.CanLink && id != entity.Id
-                    && targets.TryGetValue(id, out var target) && definition.LinkTypes!.Contains(target.Type))
+                    && targets.TryGetValue(id, out var target) && definition.AcceptsLinkTo(target.Type))
                 {
                     link = id;
                     text = target.Title;
@@ -110,6 +110,13 @@ internal static class EntityFields
                 if (text.Length == 0)
                 {
                     continue;
+                }
+
+                if (definition.Kind == FieldKind.Number)
+                {
+                    text = decimal.TryParse(text.Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var number)
+                        ? number.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                        : throw new RecordValidationException(key, $"\"{text}\" is not a number.");
                 }
 
                 if (definition.Kind == FieldKind.Date)
@@ -135,7 +142,7 @@ internal static class EntityFields
             }
         }
 
-        await SyncLinksAsync(context, entity, typeKey, previous, next, cancellationToken);
+        await SyncLinksAsync(context, entity, sections, previous, next, cancellationToken);
         entity.FieldsJson = Write(next);
     }
 
@@ -143,10 +150,10 @@ internal static class EntityFields
     /// A linked field that names a relationship type (employer → "works for") creates that connection.
     /// Only connections the field created itself are removed again; links made by hand stay.
     /// </summary>
-    private static async Task SyncLinksAsync(ByteOracleDbContext context, Entity entity, string typeKey,
+    private static async Task SyncLinksAsync(ByteOracleDbContext context, Entity entity, IReadOnlyList<FieldSection> sections,
         Dictionary<string, List<Stored>> previous, Dictionary<string, List<Stored>> next, CancellationToken cancellationToken)
     {
-        var relationshipKeys = FieldCatalog.For(typeKey).SelectMany(s => s.Fields).Where(f => f.Relationship is not null)
+        var relationshipKeys = sections.SelectMany(s => s.Fields).Where(f => f.Relationship is not null)
             .ToDictionary(f => f.Key, f => f.Relationship!);
         if (relationshipKeys.Count == 0)
         {
@@ -212,4 +219,32 @@ internal static class EntityFields
         /// <summary>Relationship this value created.</summary>
         public Guid? Rel { get; set; }
     }
+
+    /// <summary>Custom fields stored in <see cref="EntityType.FieldSchemaJson"/>.</summary>
+    public static IReadOnlyList<CustomField> ReadSchema(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<List<CustomField>>(json, SchemaJson) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    public static string WriteSchema(IReadOnlyList<CustomField> fields) => JsonSerializer.Serialize(fields, SchemaJson);
+
+    public static IReadOnlyList<FieldSection> SectionsOf(EntityType type) => FieldCatalog.Sections(type.Key, ReadSchema(type.FieldSchemaJson));
+
+    private static readonly JsonSerializerOptions SchemaJson = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter() },
+    };
 }

@@ -85,6 +85,7 @@ public sealed class App : Avalonia.Application
         services.AddTransient<ShellViewModel>();
         services.AddTransient<DashboardViewModel>();
         services.AddTransient<SettingsViewModel>();
+        services.AddTransient<EntityTypesViewModel>();
         services.AddTransient<DossiersViewModel>();
         services.AddTransient<EntitiesViewModel>();
         services.AddTransient<SearchViewModel>();

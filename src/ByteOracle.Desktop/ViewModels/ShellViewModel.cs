@@ -113,6 +113,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
         var search = new NavItem("Search", "search", services.GetRequiredService<SearchViewModel>);
         var files = new NavItem("Files", "files", services.GetRequiredService<DocumentsViewModel>);
         var settings = new NavItem("Settings", "settings", services.GetRequiredService<SettingsViewModel>);
+        var types = new NavItem("Types", "boxes", services.GetRequiredService<EntityTypesViewModel>);
 
         Sections =
         [
@@ -120,7 +121,7 @@ public sealed partial class ShellViewModel : ViewModelBase, IDisposable
             new NavSection(this, "Nav.Section.Analysis", [graph, search]),
             new NavSection(this, "Nav.Section.Archive", [files]),
         ];
-        SystemSection = new NavSection(this, "Nav.Section.System", [settings]);
+        SystemSection = new NavSection(this, "Nav.Section.System", [types, settings]);
 
         Palette = new CommandPaletteViewModel(this, searchService, navigator);
         _navigator.Attach(OpenRecordAsync, ShowInNetworkAsync);

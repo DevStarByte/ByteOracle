@@ -9,7 +9,19 @@ public sealed record TagUsage(Guid Id, string Name, string Color, int Count);
 
 public sealed record CategoryInfo(Guid Id, string Name, Guid? ParentId);
 
-public sealed record EntityTypeInfo(Guid Id, string Key, string Label, string Icon, string Color);
+public sealed record EntityTypeInfo(Guid Id, string Key, string Label, string Icon, string Color, bool IsBuiltIn = true, IReadOnlyList<CustomField>? CustomFields = null, int EntityCount = 0)
+{
+    public IReadOnlyList<CustomField> Fields => CustomFields ?? [];
+
+    /// <summary>Built-in and custom field sections of this type.</summary>
+    public IReadOnlyList<FieldSection> Sections => FieldCatalog.Sections(Key, Fields);
+}
+
+/// <summary>Values for creating or editing an entity type. Built-in types keep their name; their icon, color and custom fields can change.</summary>
+public sealed record EntityTypeInput(string Label, string Icon, string Color, IReadOnlyList<CustomFieldInput> Fields);
+
+/// <summary>A custom field as edited; <c>Key</c> is null for a new field.</summary>
+public sealed record CustomFieldInput(string? Key, string Label, FieldKind Kind, bool Multiple = false);
 
 // ---------------------------------------------------------------- dossiers
 

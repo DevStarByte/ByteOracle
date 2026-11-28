@@ -53,6 +53,7 @@
     <DataTemplate DataType="vm:ShellViewModel"><v:ShellView /></DataTemplate>
     <DataTemplate DataType="vm:DashboardViewModel"><v:DashboardView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+    <DataTemplate DataType="vm:EntityTypesViewModel"><v:EntityTypesView /></DataTemplate>
     <DataTemplate DataType="vm:PlaceholderPageViewModel"><v:PlaceholderView /></DataTemplate>
     <DataTemplate DataType="rvm:DossiersViewModel"><rv:DossiersView /></DataTemplate>
     <DataTemplate DataType="rvm:EntitiesViewModel"><rv:EntitiesView /></DataTemplate>

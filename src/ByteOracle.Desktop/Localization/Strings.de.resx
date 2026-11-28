@@ -459,4 +459,44 @@
   <data name="Profile.IdentityStrip" xml:space="preserve"><value>Aus diesem Profil erzeugte Identitätszeile (Name, Staatsangehörigkeit, Geburtsdatum). Kein echtes Dokument.</value></data>
   <data name="Lock.Error.InUse" xml:space="preserve"><value>Dieser Tresor ist in einem anderen ByteOracle-Fenster geöffnet. Sperre ihn dort zuerst.</value></data>
   <data name="Record.StorageError" xml:space="preserve"><value>Speichern nicht möglich: Die Datenbank des Tresors konnte nicht beschrieben werden. Deine Änderung bleibt hier erhalten; sperre und entsperre den Tresor, um es erneut zu versuchen.</value></data>
+  <data name="FieldHint.Number" xml:space="preserve"><value>42 oder 1,85</value></data>
+  <data name="FieldHint.InvalidNumber" xml:space="preserve"><value>Noch keine Zahl, daher nicht gespeichert.</value></data>
+  <data name="FieldSection.custom" xml:space="preserve"><value>Weitere</value></data>
+  <data name="Nav.Types" xml:space="preserve"><value>Typen &amp; Felder</value></data>
+  <data name="Types.New" xml:space="preserve"><value>Neuer Typ</value></data>
+  <data name="Types.Intro" xml:space="preserve"><value>Lege fest, wie jede Art von Eintrag aussieht und welche Felder ihr Profil hat. Eingebaute Typen behalten ihre Felder; eigene kannst du jedem Typ hinzufügen.</value></data>
+  <data name="Types.Summary" xml:space="preserve"><value>{0} Einträge, {1} eigene Felder</value></data>
+  <data name="Types.BuiltInNote" xml:space="preserve"><value>Eingebauter Typ: Name und Standardfelder bleiben; eigene Felder kannst du unten ergänzen.</value></data>
+  <data name="Types.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Types.NamePlaceholder" xml:space="preserve"><value>z. B. Fahrzeug, Bankkonto, Telefon</value></data>
+  <data name="Types.NewName" xml:space="preserve"><value>Neuer Typ</value></data>
+  <data name="Types.Icon" xml:space="preserve"><value>Symbol</value></data>
+  <data name="Types.Color" xml:space="preserve"><value>Farbe</value></data>
+  <data name="Types.Fields" xml:space="preserve"><value>Eigene Felder</value></data>
+  <data name="Types.AddField" xml:space="preserve"><value>Feld hinzufügen</value></data>
+  <data name="Types.NoFields" xml:space="preserve"><value>Noch keine eigenen Felder.</value></data>
+  <data name="Types.FieldName" xml:space="preserve"><value>Feld</value></data>
+  <data name="Types.FieldKind" xml:space="preserve"><value>Art</value></data>
+  <data name="Types.FieldMultiple" xml:space="preserve"><value>Mehrere</value></data>
+  <data name="Types.FieldNamePlaceholder" xml:space="preserve"><value>z. B. Kennzeichen</value></data>
+  <data name="Types.MoveUp" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="Types.MoveDown" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="Types.FieldsNote" xml:space="preserve"><value>Ein entferntes Feld wird ausgeblendet; bereits eingegebene Werte bleiben im Tresor gespeichert und erscheinen wieder, wenn du das Feld erneut hinzufügst.</value></data>
+  <data name="Types.Delete" xml:space="preserve"><value>Typ löschen</value></data>
+  <data name="Types.MoveHint" xml:space="preserve"><value>Seine {0} Einträge verschieben nach</value></data>
+  <data name="Types.ChooseMoveTarget" xml:space="preserve"><value>Wähle den Typ, zu dem seine Einträge verschoben werden.</value></data>
+  <data name="Types.DeleteTitle" xml:space="preserve"><value>Typ löschen</value></data>
+  <data name="Types.DeleteMessage" xml:space="preserve"><value>Den Typ „{0}“ löschen?</value></data>
+  <data name="Types.DeleteMoveMessage" xml:space="preserve"><value>Den Typ „{0}“ löschen und seine {1} Einträge nach „{2}“ verschieben? Ihre Feldwerte bleiben gespeichert.</value></data>
+  <data name="Types.Deleted" xml:space="preserve"><value>Typ gelöscht</value></data>
+  <data name="Types.Created" xml:space="preserve"><value>Typ angelegt</value></data>
+  <data name="Types.Saved" xml:space="preserve"><value>Typ gespeichert</value></data>
+  <data name="FieldKind.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="FieldKind.MultilineText" xml:space="preserve"><value>Langer Text</value></data>
+  <data name="FieldKind.Number" xml:space="preserve"><value>Zahl</value></data>
+  <data name="FieldKind.Date" xml:space="preserve"><value>Datum</value></data>
+  <data name="FieldKind.Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="FieldKind.Email" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="FieldKind.Url" xml:space="preserve"><value>Webadresse</value></data>
+  <data name="FieldKind.Link" xml:space="preserve"><value>Verknüpfung zu einem Eintrag</value></data>
 </root>

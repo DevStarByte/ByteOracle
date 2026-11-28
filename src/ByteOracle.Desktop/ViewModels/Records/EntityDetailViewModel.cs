@@ -37,7 +37,7 @@ public sealed partial class EntityDetailViewModel : RecordDetailViewModel
         Title = detail.Title;
         Summary = detail.Summary;
         Type = types.FirstOrDefault(t => t.Id == detail.Type.Id) ?? types[0];
-        Fields = new ProfileFieldsViewModel(detail.Id, Type.Info.Key, detail.FieldValues, fieldServices);
+        Fields = new ProfileFieldsViewModel(detail.Id, Type.Info, detail.FieldValues, fieldServices);
         Fields.Changed += (_, _) =>
         {
             RaiseProfile();
@@ -117,7 +117,7 @@ public sealed partial class EntityDetailViewModel : RecordDetailViewModel
     /// <summary>Field labels, hints and the summary sentence follow the UI language.</summary>
     private void OnCultureChanged(object? sender, EventArgs e)
     {
-        Fields.Rebuild(Fields.TypeKey);
+        Fields.Rebuild(Fields.Type);
         RaiseProfile();
     }
 
@@ -166,9 +166,9 @@ public sealed partial class EntityDetailViewModel : RecordDetailViewModel
             return;
         }
 
-        if (newValue is not null && Fields is not null && Fields.TypeKey != newValue.Info.Key)
+        if (newValue is not null && Fields is not null && Fields.Type.Id != newValue.Info.Id)
         {
-            Fields.Rebuild(newValue.Info.Key);
+            Fields.Rebuild(newValue.Info);
             OnPropertyChanged(nameof(Fields));
             RaiseProfile();
         }
