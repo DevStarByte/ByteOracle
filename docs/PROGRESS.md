@@ -53,9 +53,21 @@ Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
     instead of staying black
   - Demo vault: placeholder portraits and a generated CCTV clip
 
+- **Person profile and profile fields** (done, first part of Phase 4):
+  - `FieldCatalog`: built-in typed fields per entity type (person, company, organization, location,
+    group, project); kinds: text, multiline, partial date, phone, email, handle, URL, address, record link
+  - Values stored in `Entity.FieldsJson` (inside the encrypted database), validated, indexed for search;
+    values of other types are kept when the type changes
+  - Linked fields create their connection (employer → works for, residence → lives in, headquarters →
+    located at) and remove only connections they created
+  - Redesigned profile: ID-photo portrait, summary sentence (EN/DE), passport-style identity line,
+    two-column fact sheet (one column when narrow), notes below
+  - Found by tests: video frames padded by the decoder are cropped to the visible size; the record
+    header no longer fails to look up brushes while detached
+
 ## Next: Phase 4 · Flexibility
 
-- Custom entity types and field schemas (editor in settings, typed fields on profiles)
+- Custom entity types and field schemas (editor in settings; built-in fields exist, see `FieldCatalog`)
 - Custom metadata fields on dossiers; advanced filters and saved searches
 - Editor v3: tables, inline images from attachments, rich paste
 

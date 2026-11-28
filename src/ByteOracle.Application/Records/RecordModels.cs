@@ -87,8 +87,16 @@ public sealed record EntityDetail(
     bool IsArchived,
     DateTime CreatedAtUtc,
     DateTime UpdatedAtUtc,
-    Guid? ProfileImageId = null);
+    Guid? ProfileImageId = null,
+    IReadOnlyDictionary<string, IReadOnlyList<FieldValue>>? Fields = null)
+{
+    /// <summary>Profile field values by field key (see <see cref="FieldCatalog"/>); linked titles are current.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<FieldValue>> FieldValues => Fields ?? EmptyFields;
 
+    private static readonly Dictionary<string, IReadOnlyList<FieldValue>> EmptyFields = [];
+}
+
+/// <summary>Values for creating or updating an entity. <c>Fields</c> holds profile field values by key; null leaves the stored fields unchanged.</summary>
 public sealed record EntityInput(
     string Title,
     string Summary,
@@ -96,7 +104,8 @@ public sealed record EntityInput(
     Sensitivity Sensitivity,
     IReadOnlyList<string> Tags,
     string ContentJson,
-    string ContentText);
+    string ContentText,
+    IReadOnlyDictionary<string, IReadOnlyList<FieldValue>>? Fields = null);
 
 public sealed record EntityQuery(
     string? Text = null,

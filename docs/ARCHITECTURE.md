@@ -85,6 +85,17 @@ window size and the **paths and names** of recently opened vaults. Nothing else.
 - **Profile photos:** `Entity.ProfileImageId` points at an attached image file. Setting it attaches
   the file; detaching or deleting the file clears it.
 
+## Profile fields
+
+- `FieldCatalog` (Application) defines the built-in fields per entity type: key, kind, whether several
+  values or a label are allowed, which record types a value may link to, and which relationship a link creates.
+- Values live in `Entity.FieldsJson` inside the encrypted database: `{ "birth_date": [{ "T": "1971-03-02" }],
+  "employer": [{ "T": "…", "Id": "<record>", "Rel": "<relationship it created>" }] }`. Dates are stored in a
+  canonical partial ISO form (`1971`, `1971-03`, `1971-03-02`) with an "approximate" flag.
+- Remembering the relationship id a field created means that removing or changing the field removes
+  exactly that connection, never one the user made by hand.
+- Field text (and labels) is added to the full-text index together with the notes.
+
 ## Design system
 
 Tokens live in `src/ByteOracle.Desktop/Themes/Tokens.axaml`, control styles in `Controls.axaml`.

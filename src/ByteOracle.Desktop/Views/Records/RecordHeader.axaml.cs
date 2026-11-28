@@ -81,11 +81,17 @@ public sealed partial class RecordHeader : UserControl
         SaveText.Text = r.SaveLabel;
         var failed = r.SaveState == SaveState.Failed;
         SaveIcon.Kind = failed ? "triangle-alert" : r.SaveState == SaveState.Saved ? "check" : "clock";
-        SaveIcon.Foreground = (IBrush)this.FindResource(failed ? "Danger" : "TextMuted")!;
+        SaveIcon.Foreground = Brush(failed ? "Danger" : "TextMuted");
         PinIcon.Kind = r.IsPinned ? "pin-off" : "pin";
-        PinIcon.Foreground = (IBrush)this.FindResource(r.IsPinned ? "Accent" : "TextSecondary")!;
+        PinIcon.Foreground = Brush(r.IsPinned ? "Accent" : "TextSecondary");
         ToolTip.SetTip(PinButton, Loc.Get(r.IsPinned ? "Record.Unpin" : "Record.Pin"));
         ArchiveIcon.Kind = r.IsArchived ? "archive-restore" : "archive";
         ToolTip.SetTip(ArchiveButton, Loc.Get(r.IsArchived ? "Record.Restore" : "Record.Archive"));
     }
+
+    /// <summary>Theme brush; also works while the header is detached from the window (resources then come from the app).</summary>
+    private IBrush? Brush(string key) =>
+        this.TryFindResource(key, out var local) && local is IBrush brush
+            ? brush
+            : Avalonia.Application.Current?.TryFindResource(key, out var global) == true ? global as IBrush : null;
 }

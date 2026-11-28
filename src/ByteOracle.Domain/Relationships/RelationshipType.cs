@@ -38,6 +38,7 @@ public sealed class RelationshipType
         new("works_for", "works for", "employs", true, "#4FB8A8", true),
         new("owns", "owns", "owned by", true, "#D4A35F", true),
         new("located_at", "located at", "location of", true, "#D4A35F", true),
+        new("lives_in", "lives in", "residence of", true, "#C98500", true),
         new("related_to", "related to", "related to", false, "#5FA8D3", true),
         new("mentioned_in", "mentioned in", "mentions", true, "#6B7A90", true),
         new("subject_of", "subject of", "concerns", true, "#3FB8D4", true),

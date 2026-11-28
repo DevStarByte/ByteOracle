@@ -63,6 +63,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     private readonly RecordNavigator _navigator;
     private readonly AttachmentsFactory _attachments;
     private readonly MediaCache _media;
+    private readonly IPlatformServices _platform;
     private readonly DispatcherTimer _filterDebounce;
     private List<TypeChoice> _types = [];
     private bool _suppressSelection;
@@ -82,8 +83,9 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
     [ObservableProperty]
     private TypeFilter? _activeFilter;
 
-    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments, MediaCache media)
+    public EntitiesViewModel(IEntityService entities, ITaxonomyService taxonomy, EditSessions sessions, DialogService dialogs, INotifier notifier, IRelationshipService relationships, ISearchService search, RecordNavigator navigator, AttachmentsFactory attachments, MediaCache media, IPlatformServices platform)
     {
+        _platform = platform;
         _media = media;
         _entities = entities;
         _taxonomy = taxonomy;
@@ -304,7 +306,7 @@ public sealed partial class EntitiesViewModel : PageViewModel, IDisposable
 
         var tags = (await _taxonomy.ListTagsAsync()).Select(t => t.Name).ToList();
         Detail?.Dispose();
-        var vm = new EntityDetailViewModel(detail, _entities, _types, tags);
+        var vm = new EntityDetailViewModel(detail, _entities, _types, tags, new ProfileFieldServices(_search, _navigator, _platform));
         vm.Saved += async (_, _) => await ReloadAsync();
         Detail = vm;
         await vm.AttachConnectionsAsync(new ConnectionsViewModel(vm.Id, _relationships, _search, _navigator, _notifier), _relationships, _search);

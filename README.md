@@ -46,6 +46,14 @@ offline, keeps no telemetry, and makes no network connections.
 **Dossiers and entities**
 - Case reference codes (`DOS-2026-0001`, `ENT-2026-0001`), status, sensitivity labels, categories, tags, pinning, archive.
 - Six built-in entity types with profile pages.
+- **Profile fields** for each type. People have date of birth (partial dates like `1971` or `1971-03` allowed, age
+  calculated), place of birth, nationality, aliases, residence, last seen, phone numbers, email, online handles,
+  occupation, employer, ID numbers and a description. Companies and organisations have registration, founding date,
+  headquarters and website; locations have an address.
+- Fields can point to other records: choosing an employer or a place of residence links the record and creates the
+  connection ("works for", "lives in") automatically. All field values are searchable.
+- The person header sums the profile up in a sentence ("55, born 2 March 1971 in Gdańsk. Lives in Vellmar.") and shows
+  a passport-style identity line generated from the profile.
 - A native rich-text editor: headings, lists, checklists, quotes, dividers, inline code, highlights, links,
   undo/redo, Markdown shortcuts (`# `, `- `, `1. `, `[] `, `> `, `---`).
 - **@-mentions**: type `@` to reference another record; it appears as a chip and links the records automatically.
@@ -92,6 +100,8 @@ offline, keeps no telemetry, and makes no network connections.
 | **Connections.** Links read from the record's side; @-mentions link automatically. | **Network.** The shortest path between two records, highlighted. |
 | <img src="docs/screenshots/documents.png" alt="Documents page with a PDF preview" /> | <img src="docs/screenshots/search.png" alt="Full-text search results" /> |
 | **Documents.** Encrypted files with native PDF and image previews. | **Search.** Prefix and accent-insensitive, including text inside files. |
+| <img src="docs/screenshots/person-profile.png" alt="Person profile with fact sheet and identity line" /> | |
+| **People.** Profile fields, a summary sentence, and links that create connections. | |
 | <img src="docs/screenshots/media-profile.png" alt="Entity profile with photo and media gallery" /> | <img src="docs/screenshots/media-viewer.png" alt="Media viewer playing a video" /> |
 | **Photos.** Profile photo and a gallery of attached images and videos. | **Viewer.** Full-window photos and in-app video playback, decrypted in memory. |
 | <img src="docs/screenshots/settings-german.png" alt="Settings in German" /> | |
@@ -204,7 +214,7 @@ docs/                        architecture, editor format, progress
 - [x] **Phase 1:** dossiers, entities, notes editor, tags, categories, full-text search
 - [x] **Phase 2:** connections, network graph, path finding, @-mentions
 - [x] **Phase 3:** encrypted documents and attachments, previews, search inside files, photos and in-app video
-- [ ] **Phase 4:** custom entity types and fields, advanced filters, tables and images in notes
+- [ ] **Phase 4:** custom entity types and fields (built-in profile fields done), advanced filters, tables and images in notes
 - [ ] **Phase 5:** backup and restore, export, vault maintenance
 - [ ] **Phase 6:** polish, packaging for Linux, Windows and macOS
 

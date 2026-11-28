@@ -127,8 +127,8 @@
       <ContentControl Content="{Binding Detail}">
         <ContentControl.ContentTemplate>
           <DataTemplate x:DataType="vm:EntityDetailViewModel">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="28,14,28,12">
-              <r:RecordHeader Record="{Binding}"
+            <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,18,330" Margin="28,14,28,12">
+              <r:RecordHeader Grid.ColumnSpan="3" Record="{Binding}"
                               PinCommand="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).TogglePinCommand}"
                               ArchiveCommand="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).ToggleArchiveCommand}"
                               DeleteCommand="{Binding $parent[r:EntitiesView].((vm:EntitiesViewModel)DataContext).DeleteCommand}">
@@ -140,41 +140,85 @@
                 </r:RecordHeader.MiddleContent>
               </r:RecordHeader>
 
-              <Border Grid.Row="1" Margin="0,12,0,0" Padding="12,6" Background="#1FF5A524" BorderBrush="{StaticResource Warning}" BorderThickness="2,0,0,0" IsVisible="{Binding IsArchived}">
+              <Border Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,0" Padding="12,6" Background="#1FF5A524" BorderBrush="{StaticResource Warning}" BorderThickness="2,0,0,0" IsVisible="{Binding IsArchived}">
                 <TextBlock Classes="small" Foreground="{StaticResource Warning}" Text="{l:Tr Record.ArchivedBanner}" />
               </Border>
 
-              <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,14,0,0">
-                <Panel Width="58" Height="58" Margin="0,0,16,0" VerticalAlignment="Top" IsVisible="{Binding !HasPortrait}">
-                  <Path Data="M0,9 L9,0 L58,0 L58,49 L49,58 L0,58 Z" Fill="{StaticResource BgRaised}" Stroke="{Binding Type.Brush}" StrokeThickness="1.2" />
-                  <c:Icon Kind="{Binding Type.Icon}" Size="24" Foreground="{Binding Type.Brush}" />
-                </Panel>
-                <!-- Profile photo: click to view it full size -->
-                <Button x:Name="PortraitButton" Width="88" Height="88" Margin="0,0,16,0" Padding="0" VerticalAlignment="Top" Background="Transparent" BorderThickness="0"
-                        Cursor="Hand" IsVisible="{Binding HasPortrait}" Command="{Binding OpenPortraitCommand}" ToolTip.Tip="{l:Tr Media.IsProfile}">
-                  <Panel>
-                    <Image Source="{Binding Portrait}" Stretch="UniformToFill" Clip="M0,13 L13,0 L88,0 L88,75 L75,88 L0,88 Z" />
-                    <Path Data="M0.6,13 L13,0.6 L87.4,0.6 L87.4,75 L75,87.4 L0.6,87.4 Z" Stroke="{Binding Type.Brush}" StrokeThickness="1.4" />
-                    <Path Data="M0,13 L13,0 L13,4 L4,13 Z" Fill="{Binding Type.Brush}" />
-                  </Panel>
-                </Button>
-                <StackPanel Grid.Column="1">
-                  <TextBox x:Name="TitleBox" Classes="inline titleField" Text="{Binding Title}" PlaceholderText="{l:Tr Record.NamePlaceholder}" />
-                  <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  <TextBlock Classes="small" Foreground="{Binding Type.Brush}" Text="{Binding Type.Label}" />
+              <!-- ===== Profile column: who they are, the fact sheet, then notes ===== -->
+              <ScrollViewer Grid.Row="2" Margin="0,18,0,0" Padding="0,0,14,0" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <!-- Portrait (ID-photo proportions); without a photo, the type mark and an add button -->
+                    <Panel Width="136" Height="170" VerticalAlignment="Top" Margin="0,0,26,0">
+                      <Panel IsVisible="{Binding !HasPortrait}">
+                        <Path Data="M0.6,16 L16,0.6 L135.4,0.6 L135.4,154 L120,169.4 L0.6,169.4 Z" Fill="{StaticResource BgRaised}" Stroke="{StaticResource BorderStrong}" StrokeThickness="1" />
+                        <c:Icon Kind="{Binding Type.Icon}" Size="38" Foreground="{Binding Type.Brush}" Margin="0,0,0,26" />
+                        <Button Classes="ghost" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,12" Padding="10,3" MinHeight="0"
+                                Command="{Binding AddPhotoCommand}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon Kind="image" Size="12" Foreground="{StaticResource Accent}" />
+                            <TextBlock Text="{l:Tr Profile.AddPhoto}" FontSize="11.5" />
+                          </StackPanel>
+                        </Button>
+                      </Panel>
+                      <Button x:Name="PortraitButton" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand" IsVisible="{Binding HasPortrait}"
+                              Command="{Binding OpenPortraitCommand}" ToolTip.Tip="{l:Tr Media.IsProfile}">
+                        <Panel>
+                          <Image Source="{Binding Portrait}" Stretch="UniformToFill" Width="136" Height="170" Clip="M0,16 L16,0 L136,0 L136,154 L120,170 L0,170 Z" />
+                          <Path Data="M0.6,16 L16,0.6 L135.4,0.6 L135.4,154 L120,169.4 L0.6,169.4 Z" Stroke="{Binding Type.Brush}" StrokeThickness="1.4" />
+                          <Path Data="M0,16 L16,0 L16,5 L5,16 Z" Fill="{Binding Type.Brush}" />
+                        </Panel>
+                      </Button>
+                    </Panel>
+
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="small" Foreground="{Binding Type.Brush}" Text="{Binding Type.Label}" />
+                      <TextBox x:Name="TitleBox" Classes="inline titleField" FontSize="36" Text="{Binding Title}" PlaceholderText="{l:Tr Record.NamePlaceholder}" />
+                      <TextBlock Classes="error" Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding AliasesLine}" IsVisible="{Binding AliasesLine, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                 Foreground="{StaticResource TextSecondary}" FontSize="13.5" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding LifeLine}" IsVisible="{Binding LifeLine, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                 FontSize="15" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                      <WrapPanel IsVisible="{Binding HasWork}" Orientation="Horizontal">
+                        <TextBlock Text="{Binding WorkPrefix}" FontSize="15" VerticalAlignment="Center" Margin="0,0,5,0" />
+                        <Button Classes="link" Command="{Binding OpenEmployerCommand}" IsVisible="{Binding Employer.IsLinked, FallbackValue=False}" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand">
+                          <TextBlock Text="{Binding Employer.Text, FallbackValue=''}" FontSize="15" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
+                        </Button>
+                        <TextBlock Text="{Binding Employer.Text, FallbackValue=''}" FontSize="15" VerticalAlignment="Center"
+                                   IsVisible="{Binding !Employer.IsLinked, FallbackValue=False}" />
+                      </WrapPanel>
+                      <TextBox Classes="inline" Margin="0,6,0,0" Text="{Binding Summary}" PlaceholderText="{l:Tr Record.SummaryPlaceholder}"
+                               AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" Foreground="{StaticResource TextSecondary}" />
+                      <r:TagEditor Margin="0,6,0,0" />
+                    </StackPanel>
+                  </Grid>
+
+                  <!-- Identity line in passport style, generated from the profile -->
+                  <Border IsVisible="{Binding HasMrz}" Margin="0,20,0,0" Padding="16,9" Background="{StaticResource BgSidebar}"
+                          BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,1" ToolTip.Tip="{l:Tr Profile.IdentityStrip}">
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding MrzLine1}" FontFamily="{StaticResource MonoFont}" FontSize="14" LetterSpacing="2.6" Foreground="#A6C9D3" FontFeatures="-calt, -liga" />
+                        <TextBlock Text="{Binding MrzLine2}" FontFamily="{StaticResource MonoFont}" FontSize="14" LetterSpacing="2.6" Foreground="#A6C9D3" FontFeatures="-calt, -liga" />
+                      </StackPanel>
+                    </Viewbox>
+                  </Border>
+
+                  <r:ProfileFields DataContext="{Binding Fields}" Margin="0,26,0,0" IsVisible="{Binding HasFields}" />
+
+                  <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,8">
+                    <TextBlock Text="{l:Tr Profile.Notes}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" />
+                    <Border Grid.Column="1" Classes="hairline" Margin="12,2,0,0" VerticalAlignment="Center" />
+                  </Grid>
+                  <c:NotesEditor Height="440" Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" />
                 </StackPanel>
+              </ScrollViewer>
+
+              <Grid Grid.Row="2" Grid.Column="2" RowDefinitions="Auto,14,*" Margin="0,18,0,0">
+                <r:AttachmentsPanel DataContext="{Binding Attachments}" />
+                <r:ConnectionsPanel Grid.Row="2" DataContext="{Binding Connections}" />
               </Grid>
-              <TextBox Grid.Row="3" Classes="inline" Margin="0,10,0,0" Text="{Binding Summary}" PlaceholderText="{l:Tr Record.SummaryPlaceholder}"
-                       AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" Foreground="{StaticResource TextSecondary}" />
-              <r:TagEditor Grid.Row="4" Margin="0,12,0,10" />
-              <Grid Grid.Row="5" ColumnDefinitions="*,14,330">
-                <c:NotesEditor Document="{Binding Document}" MentionProvider="{Binding MentionProvider}" />
-                <Grid Grid.Column="2" RowDefinitions="Auto,14,*">
-                  <r:AttachmentsPanel DataContext="{Binding Attachments}" />
-                  <r:ConnectionsPanel Grid.Row="2" DataContext="{Binding Connections}" />
-                </Grid>
-              </Grid>
-              <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="18" Margin="0,8,0,0">
+              <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="18" Margin="0,8,0,0">
                 <TextBlock Classes="meta"><Run Text="{l:Tr Record.Created}" /><Run Text=" " /><Run Text="{Binding CreatedLabel}" /></TextBlock>
                 <TextBlock Classes="meta"><Run Text="{l:Tr Record.Updated}" /><Run Text=" " /><Run Text="{Binding UpdatedLabel}" /></TextBlock>
               </StackPanel>

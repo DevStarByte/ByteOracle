@@ -1,0 +1,195 @@
+<!--
+  Fact sheet: typed profile fields in two columns of sections. Every value is edited in place and
+  saved with the record. DataContext: ProfileFieldsViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteOracle.Desktop.ViewModels.Records"
+             xmlns:c="using:ByteOracle.Desktop.Controls"
+             xmlns:l="using:ByteOracle.Desktop.Localization"
+             x:Class="ByteOracle.Desktop.Views.Records.ProfileFields"
+             x:DataType="vm:ProfileFieldsViewModel">
+  <UserControl.Styles>
+    <!-- Values read like text until hovered or focused -->
+    <Style Selector="TextBox.field">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="2,5" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+      <Setter Property="SelectionBrush" Value="#3300E5FF" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.field /template/ Border#PART_BorderElement, TextBox.field:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="TextBox.field:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}" />
+    </Style>
+    <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource BgInput}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="TextBox.field.linked">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="TextBox.field.invalid /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{StaticResource Warning}" />
+    </Style>
+    <Style Selector="TextBox.tag">
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+      <Setter Property="Width" Value="76" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="TextBlock.meta.warn">
+      <Setter Property="Foreground" Value="{StaticResource Warning}" />
+    </Style>
+    <Style Selector="TextBlock.fieldName">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,7,12,0" />
+    </Style>
+    <!-- Row tools appear on hover so the sheet stays calm -->
+    <Style Selector="Grid.valueRow StackPanel.tools">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.valueRow:pointerover StackPanel.tools">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.approx">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.approx.on">
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.suggestion">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+    </Style>
+    <Style Selector="Button.suggestion:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BgHover}" />
+    </Style>
+    <Style Selector="Button.more">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="2,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="LetterSpacing" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+    </Style>
+    <Style Selector="Button.more:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:FieldSectionViewModel">
+      <StackPanel Margin="0,0,0,18">
+        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+          <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" />
+          <Border Grid.Column="1" Classes="hairline" Margin="12,2,0,0" VerticalAlignment="Center" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:FieldViewModel">
+      <Grid ColumnDefinitions="128,*">
+        <TextBlock Classes="fieldName" Text="{Binding Label}" />
+        <StackPanel Grid.Column="1">
+          <ItemsControl ItemsSource="{Binding Values}" />
+          <Button Classes="more" Command="{Binding AddValueCommand}" IsVisible="{Binding CanAddMore}" HorizontalAlignment="Left" Margin="0,0,0,4">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <c:Icon Kind="plus" Size="11" Foreground="{Binding $parent[Button].Foreground}" />
+              <TextBlock Text="{l:Tr Profile.AddAnother}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:FieldValueViewModel">
+      <StackPanel>
+        <Grid Classes="valueRow" ColumnDefinitions="Auto,*,Auto,Auto" Background="Transparent">
+          <TextBox Classes="field tag" Text="{Binding Label}" PlaceholderText="{Binding LabelPlaceholder}" IsVisible="{Binding HasLabel}" />
+          <Panel Grid.Column="1">
+            <TextBox Classes="field" Classes.linked="{Binding IsLinked}" Classes.invalid="{Binding IsInvalid}"
+                     Text="{Binding Text}" PlaceholderText="{Binding Placeholder}"
+                     AcceptsReturn="{Binding IsMultiline}" TextWrapping="Wrap" MaxHeight="160"
+                     GotFocus="OnValueFocus" LostFocus="OnValueBlur" Loaded="OnValueLoaded" />
+            <!-- Copy / remove float over the value on hover, so they take no width -->
+            <StackPanel Classes="tools" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Background="{StaticResource BgPanel}">
+              <Button Classes="icon ghost" Width="24" Height="26" IsVisible="{Binding CanCopy}"
+                      Command="{Binding CopyCommand}" ToolTip.Tip="{l:Tr Profile.CopyValue}">
+                <c:Icon Kind="copy" Size="12" Foreground="{StaticResource TextSecondary}" />
+              </Button>
+              <Button Classes="icon ghost" Width="24" Height="26" IsVisible="{Binding CanRemove}"
+                      Command="{Binding RemoveCommand}" ToolTip.Tip="{l:Tr Profile.RemoveValue}">
+                <c:Icon Kind="x" Size="12" Foreground="{StaticResource TextMuted}" />
+              </Button>
+            </StackPanel>
+          </Panel>
+          <Button Grid.Column="2" Classes="approx" Classes.on="{Binding Approximate}" Content="~" IsVisible="{Binding IsDate}"
+                  Command="{Binding ToggleApproximateCommand}" ToolTip.Tip="{l:Tr Profile.Approx}" />
+          <Button Grid.Column="3" Classes="icon ghost" Width="24" Height="24" IsVisible="{Binding IsLinked}"
+                  Command="{Binding OpenLinkedCommand}" ToolTip.Tip="{l:Tr Profile.OpenLinked}">
+            <c:Icon Kind="external-link" Size="12" Foreground="{StaticResource Accent}" />
+          </Button>
+        </Grid>
+        <TextBlock Classes="meta" Text="{Binding Hint}" IsVisible="{Binding HasHint}" Classes.warn="{Binding IsInvalid}"
+                   Margin="2,1,0,4" TextWrapping="Wrap" />
+        <!-- Records matching what is typed into a linkable field -->
+        <Border IsVisible="{Binding HasSuggestions}" Background="{StaticResource BgRaised}" BorderBrush="{StaticResource BorderStrong}" BorderThickness="1" Margin="0,2,0,6">
+          <ItemsControl ItemsSource="{Binding Suggestions}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FieldSuggestion">
+                <Button Classes="suggestion" Command="{Binding Owner.PickCommand}" CommandParameter="{Binding Candidate}">
+                  <StackPanel Orientation="Horizontal" Spacing="9">
+                    <c:Icon Kind="{Binding Candidate.Icon}" Size="12" Foreground="{Binding Candidate.IconBrush}" />
+                    <TextBlock Text="{Binding Candidate.Hit.Title}" FontSize="12.5" />
+                    <TextBlock Classes="meta" Text="{Binding Candidate.Hit.RefCode}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <!-- Two columns when there is room, otherwise one (see code-behind) -->
+  <Grid x:Name="Sheet" ColumnDefinitions="*,32,*" RowDefinitions="Auto,Auto">
+    <ItemsControl ItemsSource="{Binding LeftSections}" />
+    <ItemsControl x:Name="RightColumn" Grid.Column="2" ItemsSource="{Binding RightSections}" />
+  </Grid>
+</UserControl>

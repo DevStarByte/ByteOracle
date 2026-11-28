@@ -322,6 +322,11 @@ public sealed partial class VideoPlayback : ObservableObject, IDisposable
             return;
         }
 
+        // Decoders may hand over frames padded to a multiple of 16 lines; show only the visible picture.
+        // Queried outside the frame lock: VLC's own threads take that lock while decoding.
+        uint visibleWidth = 0, visibleHeight = 0;
+        _player.Size(0, ref visibleWidth, ref visibleHeight);
+
         lock (_frameGate)
         {
             if (_buffer == IntPtr.Zero)
@@ -329,17 +334,19 @@ public sealed partial class VideoPlayback : ObservableObject, IDisposable
                 return;
             }
 
+            var width = visibleWidth is > 0 && visibleWidth <= _width ? (int)visibleWidth : _width;
+            var height = visibleHeight is > 0 && visibleHeight <= _height ? (int)visibleHeight : _height;
             var frame = Frame;
-            var replace = frame is null || frame.PixelSize.Width != _width || frame.PixelSize.Height != _height;
+            var replace = frame is null || frame.PixelSize.Width != width || frame.PixelSize.Height != height;
             if (replace)
             {
-                frame = new WriteableBitmap(new PixelSize(_width, _height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
+                frame = new WriteableBitmap(new PixelSize(width, height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
             }
 
             using (var target = frame!.Lock())
             {
-                var rowBytes = Math.Min(_pitch, target.RowBytes);
-                for (var y = 0; y < _height; y++)
+                var rowBytes = Math.Min(width * 4, target.RowBytes);
+                for (var y = 0; y < height; y++)
                 {
                     Buffer.MemoryCopy((void*)(_buffer + (y * _pitch)), (void*)(target.Address + (y * target.RowBytes)), target.RowBytes, rowBytes);
                 }

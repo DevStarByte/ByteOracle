@@ -51,7 +51,7 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
     {
         await using var context = database.CreateContext();
         var e = await context.Entities.AsNoTracking().Include(x => x.Tags).Include(x => x.EntityType).FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        return e is null ? null : ToDetail(e);
+        return e is null ? null : await ToDetailAsync(context, e, cancellationToken);
     }
 
     public async Task<EntityDetail> CreateAsync(EntityInput input, CancellationToken cancellationToken = default)
@@ -68,12 +68,17 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
         RecordSupport.ReplaceTags(entity, await RecordSupport.ResolveTagsAsync(context, input.Tags, cancellationToken));
         entity.Touch(now);
         context.Entities.Add(entity);
+        if (input.Fields is { } fields)
+        {
+            await EntityFields.ApplyAsync(context, entity, type.Key, fields, cancellationToken);
+        }
+
         await RecordSupport.LogAsync(context, ActivityAction.Created, entity, now, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
-        await RecordSupport.IndexAsync(context, entity, input.ContentText, cancellationToken);
+        await RecordSupport.IndexAsync(context, entity, IndexBody(entity), cancellationToken);
         await tx.CommitAsync(cancellationToken);
         entity.EntityType = type;
-        return ToDetail(entity);
+        return await ToDetailAsync(context, entity, cancellationToken);
     }
 
     public async Task<EntityDetail> UpdateAsync(Guid id, EntityInput input, CancellationToken cancellationToken = default)
@@ -89,13 +94,18 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
         entity.Rename(title);
         Apply(entity, input, summary);
         RecordSupport.ReplaceTags(entity, await RecordSupport.ResolveTagsAsync(context, input.Tags, cancellationToken));
+        if (input.Fields is { } fields)
+        {
+            await EntityFields.ApplyAsync(context, entity, type.Key, fields, cancellationToken);
+        }
+
         entity.Touch(now);
         await RecordSupport.LogAsync(context, ActivityAction.Updated, entity, now, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
-        await RecordSupport.IndexAsync(context, entity, input.ContentText, cancellationToken);
+        await RecordSupport.IndexAsync(context, entity, IndexBody(entity), cancellationToken);
         await tx.CommitAsync(cancellationToken);
         entity.EntityType = type;
-        return ToDetail(entity);
+        return await ToDetailAsync(context, entity, cancellationToken);
     }
 
     public async Task SetArchivedAsync(Guid id, bool archived, CancellationToken cancellationToken = default)
@@ -179,7 +189,11 @@ internal sealed class EntityService(IVaultDatabase database, IClock clock) : IEn
 
     internal static EntityTypeInfo ToInfo(EntityType t) => new(t.Id, t.Key, t.Label, t.Icon, t.Color);
 
-    private static EntityDetail ToDetail(Entity e) => new(
+    /// <summary>Search text: notes plus profile field values.</summary>
+    internal static string IndexBody(Entity e) => e.ContentText + "\n" + EntityFields.SearchText(e.FieldsJson);
+
+    private static async Task<EntityDetail> ToDetailAsync(ByteOracleDbContext context, Entity e, CancellationToken cancellationToken) => new(
         e.Id, e.RefCode, e.Title, e.Summary, ToInfo(e.EntityType!), e.Sensitivity, RecordSupport.TagInfos(e.Tags),
-        e.ContentJson, e.IsPinned, e.IsArchived, e.CreatedAtUtc, e.UpdatedAtUtc, e.ProfileImageId);
+        e.ContentJson, e.IsPinned, e.IsArchived, e.CreatedAtUtc, e.UpdatedAtUtc, e.ProfileImageId,
+        await EntityFields.ToModelAsync(context, e.FieldsJson, cancellationToken));
 }

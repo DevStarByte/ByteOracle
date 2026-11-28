@@ -198,7 +198,13 @@ public abstract partial class RecordDetailViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _debounce.Stop();
+        OnDisposing();
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Releases subscriptions of derived view models.</summary>
+    protected virtual void OnDisposing()
+    {
     }
 
     /// <summary>Persists the current values. Returns the new update time.</summary>

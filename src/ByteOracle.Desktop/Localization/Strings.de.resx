@@ -388,4 +388,73 @@
   <data name="Media.PlayerUnavailable" xml:space="preserve"><value>Für die Videowiedergabe wird VLC benötigt. Installiere das Paket „vlc“ (Linux) und starte ByteOracle neu.</value></data>
   <data name="Media.PlaybackFailed" xml:space="preserve"><value>Dieses Video kann nicht abgespielt werden.</value></data>
   <data name="Media.NoPicture" xml:space="preserve"><value>Es konnte kein Bild dekodiert werden. Für dieses Videoformat fehlt eine VLC-Komponente (unter Arch Linux: das Paket „vlc-plugin-ffmpeg“).</value></data>
+  <data name="FieldSection.identity" xml:space="preserve"><value>Identität</value></data>
+  <data name="FieldSection.whereabouts" xml:space="preserve"><value>Aufenthalt</value></data>
+  <data name="FieldSection.contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="FieldSection.work" xml:space="preserve"><value>Beruf</value></data>
+  <data name="FieldSection.documents" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="FieldSection.description" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="FieldSection.registry" xml:space="preserve"><value>Register</value></data>
+  <data name="FieldSection.place" xml:space="preserve"><value>Ort</value></data>
+  <data name="FieldSection.period" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="Field.full_name" xml:space="preserve"><value>Vollständiger Name</value></data>
+  <data name="Field.aliases" xml:space="preserve"><value>Aliasnamen</value></data>
+  <data name="Field.birth_date" xml:space="preserve"><value>Geburtsdatum</value></data>
+  <data name="Field.birth_place" xml:space="preserve"><value>Geburtsort</value></data>
+  <data name="Field.nationality" xml:space="preserve"><value>Staatsangehörigkeit</value></data>
+  <data name="Field.gender" xml:space="preserve"><value>Geschlecht</value></data>
+  <data name="Field.death_date" xml:space="preserve"><value>Sterbedatum</value></data>
+  <data name="Field.residence" xml:space="preserve"><value>Wohnort</value></data>
+  <data name="Field.last_seen" xml:space="preserve"><value>Zuletzt gesehen in</value></data>
+  <data name="Field.last_seen_date" xml:space="preserve"><value>Zuletzt gesehen am</value></data>
+  <data name="Field.phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Field.email" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="Field.handle" xml:space="preserve"><value>Online</value></data>
+  <data name="Field.occupation" xml:space="preserve"><value>Tätigkeit</value></data>
+  <data name="Field.employer" xml:space="preserve"><value>Arbeitgeber</value></data>
+  <data name="Field.description" xml:space="preserve"><value>Aussehen und Merkmale</value></data>
+  <data name="Field.id_document" xml:space="preserve"><value>Ausweisnummern</value></data>
+  <data name="Field.registration" xml:space="preserve"><value>Registernummer</value></data>
+  <data name="Field.founded" xml:space="preserve"><value>Gegründet</value></data>
+  <data name="Field.headquarters" xml:space="preserve"><value>Sitz</value></data>
+  <data name="Field.website" xml:space="preserve"><value>Website</value></data>
+  <data name="Field.address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Field.coordinates" xml:space="preserve"><value>Koordinaten</value></data>
+  <data name="Field.start_date" xml:space="preserve"><value>Beginn</value></data>
+  <data name="Field.end_date" xml:space="preserve"><value>Ende</value></data>
+  <data name="FieldHint.Date" xml:space="preserve"><value>1971, 03.1971 oder 02.03.1971</value></data>
+  <data name="FieldHint.Phone" xml:space="preserve"><value>+49 30 1234567</value></data>
+  <data name="FieldHint.Email" xml:space="preserve"><value>name@beispiel.de</value></data>
+  <data name="FieldHint.Handle" xml:space="preserve"><value>@name oder Profil-Link</value></data>
+  <data name="FieldHint.Url" xml:space="preserve"><value>beispiel.de</value></data>
+  <data name="FieldHint.Link" xml:space="preserve"><value>Tippen, um einen Eintrag zu finden, oder ausschreiben</value></data>
+  <data name="FieldHint.Text" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="FieldHint.InvalidDate" xml:space="preserve"><value>Noch kein Datum, daher nicht gespeichert. Zum Beispiel 1971, 03.1971 oder 02.03.1971.</value></data>
+  <data name="FieldHint.Age" xml:space="preserve"><value>{0}, {1} Jahre alt</value></data>
+  <data name="FieldHint.AgeAbout" xml:space="preserve"><value>{0}, etwa {1} Jahre alt</value></data>
+  <data name="FieldLabel.Phone" xml:space="preserve"><value>mobil</value></data>
+  <data name="FieldLabel.Email" xml:space="preserve"><value>beruflich</value></data>
+  <data name="FieldLabel.Handle" xml:space="preserve"><value>Plattform</value></data>
+  <data name="FieldLabel.Document" xml:space="preserve"><value>Reisepass</value></data>
+  <data name="FieldLabel.Generic" xml:space="preserve"><value>Bezeichnung</value></data>
+  <data name="Profile.Aka" xml:space="preserve"><value>Auch bekannt als {0}</value></data>
+  <data name="Profile.AboutAge" xml:space="preserve"><value>etwa {0}</value></data>
+  <data name="Profile.BornAge" xml:space="preserve"><value>{0}, geb. {1}.</value></data>
+  <data name="Profile.BornAgePlace" xml:space="preserve"><value>{0}, geb. {1} in {2}.</value></data>
+  <data name="Profile.BornPlace" xml:space="preserve"><value>Geboren in {0}.</value></data>
+  <data name="Profile.Died" xml:space="preserve"><value>Gestorben {0}.</value></data>
+  <data name="Profile.LivesIn" xml:space="preserve"><value>Wohnt in {0}.</value></data>
+  <data name="Profile.LivesAt" xml:space="preserve"><value>Anschrift: {0}.</value></data>
+  <data name="Profile.WorksAt" xml:space="preserve"><value>{0} bei</value></data>
+  <data name="Profile.WorksFor" xml:space="preserve"><value>Arbeitet für</value></data>
+  <data name="Profile.Around" xml:space="preserve"><value>um {0}</value></data>
+  <data name="Profile.AddPhoto" xml:space="preserve"><value>Foto hinzufügen</value></data>
+  <data name="Profile.Facts" xml:space="preserve"><value>Profil</value></data>
+  <data name="Profile.Notes" xml:space="preserve"><value>Notizen</value></data>
+  <data name="Profile.AddAnother" xml:space="preserve"><value>Weitere hinzufügen</value></data>
+  <data name="Profile.Approx" xml:space="preserve"><value>Ungefähres Datum</value></data>
+  <data name="Profile.CopyValue" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Profile.OpenLinked" xml:space="preserve"><value>Verknüpften Eintrag öffnen</value></data>
+  <data name="Profile.RemoveValue" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Profile.IdentityStrip" xml:space="preserve"><value>Aus diesem Profil erzeugte Identitätszeile (Name, Staatsangehörigkeit, Geburtsdatum). Kein echtes Dokument.</value></data>
 </root>

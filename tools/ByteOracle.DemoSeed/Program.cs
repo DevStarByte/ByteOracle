@@ -220,6 +220,74 @@ await using (var db = database.CreateContext())
     await db.SaveChangesAsync();
 }
 
+// ------------------------------------------------------------------ profile fields (all invented)
+async Task Fields(string key, params (string Field, FieldValue[] Values)[] values)
+{
+    var current = (await entities.GetAsync(e[key]))!;
+    await entities.UpdateAsync(current.Id, new EntityInput(current.Title, current.Summary, current.Type.Id, current.Sensitivity,
+        [.. current.Tags.Select(t => t.Name)], current.ContentJson, EditorDocumentSerializer.ToPlainText(EditorDocumentSerializer.Deserialize(current.ContentJson)),
+        values.ToDictionary(v => v.Field, v => (IReadOnlyList<FieldValue>)v.Values)));
+}
+
+FieldValue V(string text, string? label = null, bool approx = false) => new(text, label, approx);
+FieldValue Ln(string key) => new(string.Empty, LinkedId: e[key]);
+
+await Fields("hale",
+    (FieldCatalog.FullName, [V("Viktor Aleksander Hale")]),
+    (FieldCatalog.Aliases, [V("the broker"), V("V. Hale")]),
+    (FieldCatalog.BirthDate, [V("1971-03-02")]),
+    (FieldCatalog.BirthPlace, [V("Gdańsk")]),
+    (FieldCatalog.Nationality, [V("Polish"), V("German")]),
+    (FieldCatalog.Gender, [V("male")]),
+    (FieldCatalog.Residence, [V("Hafenstraße 12, Vellmar")]),
+    (FieldCatalog.LastSeen, [Ln("cafe")]),
+    (FieldCatalog.LastSeenDate, [V("2026-11-24")]),
+    (FieldCatalog.Phone, [V("+49 151 5550 1971", "mobile"), V("+49 40 5550 7700", "office")]),
+    (FieldCatalog.Email, [V("v.hale@northgate.example", "work")]),
+    (FieldCatalog.Occupation, [V("Consultant")]),
+    (FieldCatalog.Employer, [Ln("northgate")]),
+    (FieldCatalog.Description, [V("About 1.85 m, grey hair, reading glasses. Drives a dark grey sedan (VL-7…).")]));
+await Fields("lindqvist",
+    (FieldCatalog.BirthDate, [V("1984-07")]),
+    (FieldCatalog.Nationality, [V("Swedish")]),
+    (FieldCatalog.Gender, [V("female")]),
+    (FieldCatalog.Occupation, [V("Logistics manager")]),
+    (FieldCatalog.Employer, [Ln("helix")]),
+    (FieldCatalog.Email, [V("m.lindqvist@helix-logistics.example", "work")]));
+await Fields("brandt",
+    (FieldCatalog.BirthDate, [V("1979", approx: true)]),
+    (FieldCatalog.Nationality, [V("German")]),
+    (FieldCatalog.Occupation, [V("Customs officer, night shift")]),
+    (FieldCatalog.Employer, [Ln("portauthority")]),
+    (FieldCatalog.LastSeen, [Ln("pier41")]),
+    (FieldCatalog.LastSeenDate, [V("2026-11-14")]),
+    (FieldCatalog.IdDocument, [V("VPA-0412", "service badge")]));
+await Fields("sokolova",
+    (FieldCatalog.BirthDate, [V("1988-11-03")]),
+    (FieldCatalog.BirthPlace, [V("Riga")]),
+    (FieldCatalog.Nationality, [V("Latvian")]),
+    (FieldCatalog.Gender, [V("female")]),
+    (FieldCatalog.Occupation, [V("Accountant")]),
+    (FieldCatalog.Employer, [Ln("northgate")]),
+    (FieldCatalog.Email, [V("sokolova@ledger-partners.example", "work")]));
+await Fields("courier",
+    (FieldCatalog.LastSeen, [Ln("pier41")]),
+    (FieldCatalog.LastSeenDate, [V("2026-11-28")]),
+    (FieldCatalog.Description, [V("Male, about 30, grey backpack. Arrives on foot from the tram stop around 22:40.")]));
+await Fields("helix",
+    (FieldCatalog.Registration, [V("HRB 48112", "trade register")]),
+    (FieldCatalog.Founded, [V("2009")]),
+    (FieldCatalog.Headquarters, [Ln("pier41")]),
+    (FieldCatalog.Website, [V("helix-logistics.example")]));
+await Fields("northgate",
+    (FieldCatalog.Registration, [V("12 345 678", "company number")]),
+    (FieldCatalog.Founded, [V("2014-05")]),
+    (FieldCatalog.Website, [V("northgate.example")]));
+await Fields("pier41",
+    (FieldCatalog.Address, [V("Kai 41, 18055 Vellmar")]));
+await Fields("cafe",
+    (FieldCatalog.Address, [V("Hafentor 3, 18055 Vellmar")]));
+
 // ------------------------------------------------------------------ documents (encrypted in the vault)
 var files = services.GetRequiredService<ByteOracle.Application.Files.IFileService>();
 await files.ImportAsync(new MemoryStream(DemoPdf(
