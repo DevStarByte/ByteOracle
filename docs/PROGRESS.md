@@ -74,6 +74,11 @@ Last updated: 2026-11-28 (Phase 3 complete, plus photos and videos)
   Before, locking on exit depended on Avalonia's ShutdownRequested event, which a normal window
   close does not raise.
 
+- **Requested batch (2026-11-28)**: user asked for Timeline, Filters, Map, video thumbnails, editor v3
+  (images and tables in notes), custom entity types and fields; then push. Not wanted: backup,
+  export/reports. Done so far: video thumbnails, custom types and fields (Types & fields page),
+  entity filters and saved views. Still to do: Timeline, Map, editor v3. Push after all.
+
 ## Next: Phase 4 · Flexibility
 
 - Custom entity types and field schemas (editor in settings; built-in fields exist, see `FieldCatalog`)
